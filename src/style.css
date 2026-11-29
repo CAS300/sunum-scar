@@ -1,0 +1,105 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #f3f3f3;
+  background: black;
+}
+
+* { box-sizing: border-box; }
+[hidden], .notes { display: none !important; }
+body { margin: 0; }
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: center;
+  overflow: hidden;
+  background: #202224;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  padding: 100px 140px;
+  font-size: 32px;
+}
+
+.slide h1 {
+  margin: 0;
+  max-width: 32ch;
+  font-size: 80px;
+  line-height: 1.12;
+  font-weight: 600;
+}
+
+[data-step]:not(.is-on) { visibility: hidden; }
+
+#deck-ui { font-size: clamp(16px, 1.6vw, 28px); }
+#progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  background: #c4c8cc;
+  transform-origin: left;
+}
+
+.portal-link, #counter {
+  position: fixed;
+  padding: .35em .7em;
+  background: #151617;
+  color: #f3f3f3;
+}
+
+.portal-link { top: 12px; left: 14px; text-decoration: none; }
+#counter { bottom: 12px; right: 14px; font-variant-numeric: tabular-nums; }
+
+#notes-drawer, #overview {
+  position: fixed;
+  z-index: 2;
+  overflow: auto;
+  padding: clamp(18px, 2.5vw, 44px);
+  font-size: clamp(20px, 1.8vw, 32px);
+  line-height: 1.45;
+  background: #161819;
+}
+
+#notes-drawer { inset: auto 0 0; max-height: 45vh; border-top: 1px solid #777; }
+#notes-drawer p { max-width: 85ch; margin: 0 auto .5em; }
+#overview {
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+}
+
+#overview button {
+  padding: .8em;
+  border: 1px solid #626568;
+  background: #252729;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#overview button[aria-current="step"], :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -3px;
+}
+
+html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

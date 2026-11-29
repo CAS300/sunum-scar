@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sekansı Tanımlanmış Çoğaltılmış Bölge (SCAR)</title>
+  <style>
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #f3f3f3;
+  background: black;
+}
+
+* { box-sizing: border-box; }
+[hidden], .notes { display: none !important; }
+body { margin: 0; }
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: center;
+  overflow: hidden;
+  background: #202224;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  padding: 100px 140px;
+  font-size: 32px;
+}
+
+.slide h1 {
+  margin: 0;
+  max-width: 32ch;
+  font-size: 80px;
+  line-height: 1.12;
+  font-weight: 600;
+}
+
+[data-step]:not(.is-on) { visibility: hidden; }
+
+#deck-ui { font-size: clamp(16px, 1.6vw, 28px); }
+#progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  background: #c4c8cc;
+  transform-origin: left;
+}
+
+.portal-link, #counter {
+  position: fixed;
+  padding: .35em .7em;
+  background: #151617;
+  color: #f3f3f3;
+}
+
+.portal-link { top: 12px; left: 14px; text-decoration: none; }
+#counter { bottom: 12px; right: 14px; font-variant-numeric: tabular-nums; }
+
+#notes-drawer, #overview {
+  position: fixed;
+  z-index: 2;
+  overflow: auto;
+  padding: clamp(18px, 2.5vw, 44px);
+  font-size: clamp(20px, 1.8vw, 32px);
+  line-height: 1.45;
+  background: #161819;
+}
+
+#notes-drawer { inset: auto 0 0; max-height: 45vh; border-top: 1px solid #777; }
+#notes-drawer p { max-width: 85ch; margin: 0 auto .5em; }
+#overview {
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+}
+
+#overview button {
+  padding: .8em;
+  border: 1px solid #626568;
+  background: #252729;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#overview button[aria-current="step"], :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -3px;
+}
+
+html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+</style>
+</head>
+<body>
+  <main id="viewport" aria-label="SCAR sunumu">
+    <div id="stage">
+      <section class="slide" data-id="S0" data-title="Sekansı Tanımlanmış Çoğaltılmış Bölge (SCAR)" hidden>
+  <h1>Sekansı Tanımlanmış Çoğaltılmış Bölge (SCAR)</h1>
+  <aside class="notes" hidden>
+    <p>"Normalde böyle anlatılır… ama süreci görelim."</p>
+  </aside>
+</section>
+
+<section class="slide" data-id="S1" data-title="SCAR" hidden>
+  <h1>SCAR</h1>
+  <aside class="notes" hidden>
+    <p>1993 · Paran &amp; Michelmore · marul (P93)</p>
+  </aside>
+</section>
+
+<section class="slide" data-id="S2" data-title="Markör ailesindeki yeri" hidden>
+  <h1>Markör ailesindeki yeri</h1>
+  <aside class="notes" hidden>
+    <p>hoca s.19 CAPS'ten hemen önce SCAR → sırayla geliyoruz</p>
+  </aside>
+</section>
+
+<section class="slide" data-id="S3" data-title="Problem: RAPD" hidden>
+  <h1>Problem: RAPD</h1>
+  <aside class="notes" hidden>
+    <p>D05: "RAPD profilleri bağımsız laboratuvarlarda tutarsız"</p>
+  </aside>
+</section>
+
+<section class="slide" data-id="S4" data-title="Fikir" hidden>
+  <h1>Fikir</h1>
+  <aside class="notes" hidden>
+  </aside>
+</section>
+
+<section class="slide" data-id="S5" data-title="RAPD jeli: aday bandı bul" data-scene="bench" data-scene-step="1" hidden>
+  <h1>RAPD jeli: aday bandı bul</h1>
+  <aside class="notes" hidden>
+  </aside>
+</section>
+
+<section class="slide" data-id="S6" data-title="Jelden kes, saflaştır" data-scene="bench" data-scene-step="2" hidden>
+  <h1>Jelden kes, saflaştır</h1>
+  <aside class="notes" hidden>
+  </aside>
+</section>
+
+<section class="slide" data-id="S7" data-title="Klonla" data-scene="bench" data-scene-step="3" hidden>
+  <h1>Klonla</h1>
+  <aside class="notes" hidden>
+    <p>beyaz = insert var (lacZ bozuldu)</p>
+  </aside>
+</section>
+
+<section class="slide" data-id="S8" data-title="Dizile" data-scene="bench" data-scene-step="4" hidden>
+  <h1>Dizile</h1>
+  <aside class="notes" hidden>
+  </aside>
+</section>
+
+<section class="slide" data-id="S9" data-title="SCAR primeri tasarla" data-scene="bench" data-scene-step="5" hidden>
+  <h1>SCAR primeri tasarla</h1>
+  <aside class="notes" hidden>
+  </aside>
+</section>
+
+<section class="slide" data-id="S10" data-title="Yeniden PCR" data-scene="bench" data-scene-step="6" hidden>
+  <h1>Yeniden PCR</h1>
+  <aside class="notes" hidden>
+  </aside>
+</section>
+
+<section class="slide" data-id="S11" data-title="SCAR jeli" data-scene="bench" data-scene-step="7" hidden>
+  <h1>SCAR jeli</h1>
+  <aside class="notes" hidden>
+  </aside>
+</section>
+
+<section class="slide" data-id="S12" data-title="Dominant mı, ko-dominant mı?" hidden>
+  <h1>Dominant mı, ko-dominant mı?</h1>
+  <aside class="notes" hidden>
+    <p>M15: 493 F2 + 476 BC1 bitki · 304 F3 ailesi · 5 farklı hatta BC2F3 ile doğrulama · SCAR, COSII markerından türetildi (RAPD'den değil) · TÜBİTAK destekli · Akdeniz Ü. + BATEM. Bağ: topraksız tarımda kök çürüklüğü bizim de konumuz → FCRR topraksız ürün substratlarında da çalışılıyor (L10). Biyostimülan–kök çürüklüğü ilişkisi = bizim saha gözlemimiz, kaynaklı değil → "kendi çalışmamızda gözlediğimiz" diye söyle, rakam verme.</p>
+    <p>P93: 8 SCAR'ın 5'i her iki ebeveynde de bant verdi → RAPD farkı primer uyumsuzluğundandı → polimorfizm SCAR'da kaybolabilir → çözüm: ürünü kes (CAPS, H s.19)</p>
+  </aside>
+</section>
+
+<section class="slide" data-id="S13" data-title="RAPD vs SCAR" hidden>
+  <h1>RAPD vs SCAR</h1>
+  <aside class="notes" hidden>
+  </aside>
+</section>
+
+<section class="slide" data-id="S14" data-title="Artı / eksi" hidden>
+  <h1>Artı / eksi</h1>
+  <aside class="notes" hidden>
+  </aside>
+</section>
+
+<section class="slide" data-id="S15" data-title="Nerelerde kullanılır?" hidden>
+  <h1>Nerelerde kullanılır?</h1>
+  <aside class="notes" hidden>
+  </aside>
+</section>
+
+<section class="slide" data-id="S16" data-title="Hurma fidanında SCAR ile cinsiyet tayini" hidden>
+  <h1>Hurma fidanında SCAR ile cinsiyet tayini</h1>
+  <aside class="notes" hidden>
+    <p>Fidan jeli Q18 Şekil 4: kuyucuk 2,3,5,7,11,13,15 = ♂ · 1,4,6,8,9,10,12,14 = ♀ (animasyon bu sırayla). Fayda: 5–7 yıl beklemeden fidanda seçim. Kral Suud Üniversitesi, Suudi Arabistan.</p>
+  </aside>
+</section>
+
+<section class="slide" data-id="S17" data-title="Özet" hidden>
+  <h1>Özet</h1>
+  <aside class="notes" hidden>
+  </aside>
+</section>
+
+<section class="slide" data-id="S18" data-title="Kaynaklar" hidden>
+  <h1>Kaynaklar</h1>
+  <aside class="notes" hidden>
+  </aside>
+</section>
+
+    </div>
+  </main>
+  <div id="deck-ui" hidden>
+    <div id="progress" aria-hidden="true"></div>
+    <a class="portal-link" href="/">← Sunum Portalı</a>
+    <output id="counter" aria-label="Slayt numarası"></output>
+  </div>
+  <aside id="notes-drawer" aria-label="Konuşmacı notları" hidden></aside>
+  <nav id="overview" aria-label="Slayt seçimi" hidden></nav>
+  <script>
+(() => {
+  "use strict";
+
+  const factories = new Map();
+  window.registerScene = (id, factory) => {
+    if (typeof factory !== "function" || factories.has(id)) {
+      throw new Error(`Geçersiz veya yinelenen sahne: ${id}`);
+    }
+    factories.set(id, factory);
+  };
+  window.deckSceneFactory = id => factories.get(id);
+})();
+
+</script>
+<script>
+(() => {
+  "use strict";
+
+  const get = id => document.getElementById(id);
+  const viewport = get("viewport");
+  const stage = get("stage");
+  const drawer = get("notes-drawer");
+  const overview = get("overview");
+  const slides = Array.from(stage.querySelectorAll(".slide[data-id]"));
+  const indices = new Map(slides.map((slide, i) => [slide.dataset.id, i]));
+  const scenes = new Map();
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const staticQuery = new URLSearchParams(location.search).get("static") === "1";
+  let active = null;
+  let scene = null;
+  let running = false;
+
+  function setStatic() {
+    if (staticQuery || reducedMotion.matches) document.documentElement.dataset.static = "1";
+    else delete document.documentElement.dataset.static;
+  }
+
+  function resize() {
+    const scale = Math.min(viewport.clientWidth / 1920, viewport.clientHeight / 1080);
+    stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+
+  function emit(type, state, dir) {
+    const { id, step } = state;
+    document.dispatchEvent(new CustomEvent(type, { detail: { id, step, dir } }));
+  }
+
+  function canPlay() {
+    return !document.hidden && overview.hidden && document.documentElement.dataset.static !== "1";
+  }
+
+  function syncPlayback() {
+    const play = Boolean(scene && canPlay());
+    if (play === running) return;
+    running = play;
+    if (play) scene.api.resume?.();
+    else scene?.api.pause?.();
+  }
+
+  function attachScene(key, slide) {
+    const factory = window.deckSceneFactory(key);
+    if (!factory) return null;
+    const slot = slide.querySelector("[data-scene-slot]") || slide;
+    let entry = scenes.get(key);
+    if (entry) {
+      if (entry.host.parentElement !== slot) slot.append(entry.host);
+      return entry;
+    }
+
+    const host = document.createElement("div");
+    host.className = "scene-host";
+    slot.append(host);
+    const api = factory(host);
+    api.mount?.(host);
+    entry = { host, api, key };
+    scenes.set(key, entry);
+    return entry;
+  }
+
+  const stepNumber = value => Math.max(0, Math.trunc(Number(value)) || 0);
+  function bounds(slide) {
+    const fragments = Array.from(slide.querySelectorAll("[data-step]"));
+    const fragmentEnd = Math.max(0, ...fragments.map(el => stepNumber(el.dataset.step)));
+    const sceneEnd = stepNumber(scene?.api.steps);
+    const firstStep = stepNumber(slide.dataset.sceneStep);
+    if (!slide.hasAttribute("data-scene-step")) {
+      const steps = Math.max(fragmentEnd, sceneEnd);
+      return { firstStep, lastStep: steps, steps };
+    }
+
+    // One frame per mapped slide on the normal route. A hash may select
+    // another shared frame directly, even before a scene is registered.
+    const mappedSteps = slides.filter(el => el.dataset.scene === slide.dataset.scene)
+      .map(el => stepNumber(el.dataset.sceneStep));
+    const lastStep = firstStep + fragmentEnd;
+    return { firstStep, lastStep, steps: Math.max(lastStep, sceneEnd, ...mappedSteps) };
+  }
+
+  function renderNotes(slide) {
+    drawer.replaceChildren();
+    const notes = slide.querySelector("aside.notes");
+    if (notes) drawer.append(...Array.from(notes.childNodes, node => node.cloneNode(true)));
+  }
+
+  function move(index, requested, dir, atEnd = false) {
+    const slide = slides[index];
+    if (!slide) return;
+    const id = slide.dataset.id;
+    const changed = index !== active?.index;
+    const key = slide.dataset.scene || id;
+    if (changed && active) {
+      emit("slide:leave", active, dir);
+      if (scene && scene.key !== key) {
+        if (running) scene.api.pause?.();
+        running = false;
+      }
+      const previous = slides[active.index];
+      previous.hidden = true;
+      previous.classList.remove("is-active");
+    }
+
+    slide.hidden = false;
+    slide.classList.add("is-active");
+    const previousScene = scene;
+    scene = attachScene(key, slide);
+    const { firstStep, lastStep, steps } = bounds(slide);
+    const step = requested == null ? (atEnd ? lastStep : firstStep)
+      : Math.min(stepNumber(requested), steps);
+    if (scene !== previousScene) scene?.api.reset?.();
+    active = { id, index, step, steps, firstStep, lastStep };
+
+    for (const el of slide.querySelectorAll("[data-step]")) {
+      const visible = stepNumber(el.dataset.step) <= step - firstStep;
+      el.classList.toggle("is-on", visible);
+      el.setAttribute("aria-hidden", String(!visible));
+    }
+    if (scene && scene !== previousScene && !canPlay()) {
+      scene.api.pause?.();
+    }
+    scene?.api.step?.(step, dir);
+    syncPlayback();
+    if (changed) renderNotes(slide);
+    get("deck-ui").hidden = index === 0;
+    get("counter").textContent = `${index + 1} / ${slides.length}`;
+    get("progress").style.transform = `scaleX(${(index + 1) / slides.length})`;
+    for (const button of overview.querySelectorAll("button")) {
+      if (button.dataset.target === id) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    }
+    const hash = `#${id}${step === firstStep ? "" : "/" + step}`;
+    if (location.hash !== hash) history.replaceState(null, "", hash);
+    if (changed) emit("slide:enter", active, dir);
+    emit("step", active, dir);
+  }
+
+  function go(id, step) {
+    const index = indices.get(id);
+    if (index === undefined) return;
+    const delta = index - (active?.index ?? index);
+    const dir = Math.sign(delta || ((step ?? stepNumber(slides[index].dataset.sceneStep)) - (active?.step ?? 0)));
+    move(index, step, dir);
+  }
+
+  function next() {
+    const { index, step, lastStep } = active;
+    if (step < lastStep) move(index, step + 1, 1);
+    else if (index + 1 < slides.length) move(index + 1, undefined, 1);
+  }
+
+  function prev() {
+    const { index, step, firstStep, lastStep } = active;
+    if (step > firstStep && step <= lastStep) move(index, step - 1, -1);
+    else if (index > 0) move(index - 1, undefined, -1, true);
+  }
+
+  function fromHash() {
+    const match = /^#(S\d+)(?:\/(\d+))?$/.exec(location.hash);
+    if (match && indices.has(match[1])) go(match[1], match[2]);
+    else go(slides[0].dataset.id);
+  }
+
+  function toggleOverview() {
+    overview.hidden = !overview.hidden;
+    if (!overview.hidden) overview.querySelector('[aria-current="step"]')?.focus();
+    syncPlayback();
+  }
+
+  setStatic();
+  reducedMotion.addEventListener("change", () => {
+    setStatic();
+    if (!canPlay()) syncPlayback();
+    scene?.api.step?.(active.step, 0);
+    syncPlayback();
+  });
+  for (const slide of slides) {
+    slide.hidden = true;
+    const notes = slide.querySelector("aside.notes");
+    if (notes) notes.hidden = true;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.target = slide.dataset.id;
+    button.textContent = slide.dataset.title;
+    button.addEventListener("click", () => {
+      overview.hidden = true;
+      go(slide.dataset.id);
+    });
+    overview.append(button);
+  }
+  overview.hidden = true;
+  drawer.hidden = true;
+  window.__deck = { go, next, prev, state: () => ({ ...active }) };
+  window.addEventListener("hashchange", fromHash);
+  document.addEventListener("visibilitychange", syncPlayback);
+  window.addEventListener("pagehide", event => {
+    if (running) scene.api.pause?.();
+    running = false;
+    if (!event.persisted) {
+      for (const entry of scenes.values()) entry.api.destroy?.();
+    }
+  });
+  window.addEventListener("pageshow", syncPlayback);
+  document.addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+        event.target.isContentEditable || event.target.closest?.("input, textarea, select")) return;
+    const key = event.key.toLowerCase();
+    if (key === "o" || (key === "escape" && !overview.hidden)) toggleOverview();
+    else if (!overview.hidden) return;
+    else if (key === "n") drawer.hidden = !drawer.hidden;
+    else if (key === "escape" && !drawer.hidden) drawer.hidden = true;
+    else if (key === "f") {
+      const request = document.fullscreenElement ? document.exitFullscreen() :
+        document.documentElement.requestFullscreen?.();
+      request?.catch(() => {});
+    } else if (["arrowright", "pagedown", " "].includes(key)) next();
+    else if (["arrowleft", "pageup"].includes(key)) prev();
+    else if (key === "home") go(slides[0].dataset.id);
+    else if (key === "end") move(slides.length - 1, undefined, 1, true);
+    else return;
+    event.preventDefault();
+  });
+  new ResizeObserver(resize).observe(viewport);
+  resize();
+  fromHash();
+})();
+
+</script>
+</body>
+</html>
