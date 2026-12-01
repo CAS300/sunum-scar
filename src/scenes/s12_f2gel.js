@@ -4,7 +4,7 @@
   const W = 1050;
   const H = 840;
 
-  // Exact hoca_s36.png F2 gel patterns
+  // Exact hoca_s36.png F2 gel patterns (LOCKED — DO NOT CHANGE)
   // Co-dominant: A=upper, B=lower; F2: 1,10=lower; 4,6,9=upper; 2,3,5,7,8=both
   const CODOM = [
     { label: "A",  parent: true,  top: true,  bot: false },
@@ -62,7 +62,6 @@
     }
 
     function laneX(idx) {
-      // Parents A, B on left (indices 0,1), clear gap, then F2 1..10 (indices 2..11)
       if (idx === 0) return 96;
       if (idx === 1) return 174;
       return 294 + (idx - 2) * 74;
@@ -75,30 +74,28 @@
       ctx.fillText(title, 36, y);
 
       ctx.textAlign = "right";
-      ctx.fillStyle = "#b8cae6";
-      ctx.font = '600 22px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = "#dbeafe";
+      ctx.font = '600 24px "Segoe UI", system-ui, sans-serif';
       ctx.fillText(subtitle, W - 36, y);
     }
 
     function drawCodominant(p) {
       const py = 20, ph = 392;
-      box(20, py, W - 40, ph, 20, "rgba(9, 22, 42, 0.92)", "rgba(52, 211, 153, 0.45)", 2);
+      box(20, py, W - 40, ph, 20, "rgba(9, 22, 42, 0.92)", "rgba(52, 211, 153, 0.5)", 2);
       drawPanelHeader(py + 44, "Ko-dominant Markör", "#6ee7b7", "Heterozigot (2, 3, 5, 7, 8): iki bant → ayrılır");
 
-      // Group labels
+      // High-contrast group headers (>= 24px)
       ctx.textAlign = "center";
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = '700 21px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = "#dbeafe";
+      ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
       ctx.fillText("Ebeveynler", 135, py + 84);
       ctx.fillText("F2 Bitkileri", 627, py + 84);
 
-      // Gel slab
-      const gx = 42, gy = py + 100, gw = W - 84, gh = 228;
-      box(gx, gy, gw, gh, 14, "#061224", "rgba(56, 189, 248, 0.28)", 1.5);
+      const gx = 42, gy = py + 98, gw = W - 84, gh = 228;
+      box(gx, gy, gw, gh, 14, "#061224", "rgba(56, 189, 248, 0.35)", 1.6);
 
-      // Subtle vertical separator between parents and F2
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.38)";
+      ctx.lineWidth = 1.6;
       ctx.setLineDash([5, 5]);
       ctx.beginPath();
       ctx.moveTo(234, gy + 12);
@@ -116,21 +113,24 @@
         const isHet = lane.top && lane.bot;
         const laneP = easeOutCubic((p * 1.45) - i * 0.045);
 
-        // Soft emerald backdrop for heterozygote columns
         if (isHet) {
-          box(x - 28, gy + 8, 56, gh - 16, 10, "rgba(52, 211, 153, 0.11)", "rgba(52, 211, 153, 0.35)", 1.2);
+          box(x - 28, gy + 8, 56, gh - 16, 10, "rgba(52, 211, 153, 0.13)", "rgba(52, 211, 153, 0.42)", 1.3);
         }
 
-        // Lane label
+        // Parent labels match their band colors: A = blue (#38bdf8), B = orange (#fb923c)
+        let labelColor = "#e2e8f0";
+        if (lane.label === "A") labelColor = "#38bdf8";
+        else if (lane.label === "B") labelColor = "#fb923c";
+        else if (isHet) labelColor = "#6ee7b7";
+
         ctx.textAlign = "center";
-        ctx.fillStyle = lane.parent ? "#fca5a5" : (isHet ? "#6ee7b7" : "#e2e8f0");
-        ctx.font = '800 24px "Segoe UI", system-ui, sans-serif';
-        ctx.fillText(lane.label, x, gy + 34);
+        ctx.fillStyle = labelColor;
+        ctx.font = '800 25px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(lane.label, x, gy + 35);
 
-        // Well slot
-        box(x - 20, wellY, 40, 10, 3, "#1e3a5f", null);
+        // High-contrast well slot bar
+        box(x - 20, wellY, 40, 11, 3, "#4b79b8", "#93c5fd", 1.2);
 
-        // Upper band (Allele A - blue)
         if (lane.top && laneP > 0.01) {
           const curY = wellY + 12 + (topBandY - (wellY + 12)) * laneP;
           ctx.save();
@@ -140,7 +140,6 @@
           ctx.restore();
         }
 
-        // Lower band (Allele B - orange)
         if (lane.bot && laneP > 0.01) {
           const curY = wellY + 12 + (botBandY - (wellY + 12)) * laneP;
           ctx.save();
@@ -151,40 +150,40 @@
         }
       }
 
-      // Legend row inside bottom of panel
-      const ly = py + 362;
-      ctx.font = '600 21px "Segoe UI", system-ui, sans-serif';
+      // Bottom legend row (>= 24px)
+      const ly = py + 365;
+      ctx.font = '600 24px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = "left";
-      box(46, ly - 14, 28, 12, 3, "#38bdf8", null);
+      box(42, ly - 15, 28, 12, 3, "#38bdf8", null);
       ctx.fillStyle = "#bae6fd";
-      ctx.fillText("Üst bant (A: 4, 6, 9)", 84, ly - 2);
+      ctx.fillText("Üst bant (A: 4, 6, 9)", 80, ly - 1);
 
-      box(336, ly - 14, 28, 12, 3, "#fb923c", null);
+      box(350, ly - 15, 28, 12, 3, "#fb923c", null);
       ctx.fillStyle = "#fed7aa";
-      ctx.fillText("Alt bant (B: 1, 10)", 374, ly - 2);
+      ctx.fillText("Alt bant (B: 1, 10)", 388, ly - 1);
 
-      box(620, ly - 14, 28, 12, 3, "rgba(52, 211, 153, 0.35)", "#34d399", 1.5);
+      box(634, ly - 15, 28, 12, 3, "rgba(52, 211, 153, 0.35)", "#34d399", 1.5);
       ctx.fillStyle = "#a7f3d0";
-      ctx.fillText("İki bant (2, 3, 5, 7, 8)", 658, ly - 2);
+      ctx.fillText("İki bant (2, 3, 5, 7, 8)", 672, ly - 1);
     }
 
     function drawDominant(p) {
       const py = 432, ph = 388;
-      box(20, py, W - 40, ph, 20, "rgba(9, 22, 42, 0.92)", "rgba(251, 191, 36, 0.4)", 2);
+      box(20, py, W - 40, ph, 20, "rgba(9, 22, 42, 0.92)", "rgba(251, 191, 36, 0.45)", 2);
       drawPanelHeader(py + 44, "Dominant Markör", "#fde68a", "Bant var / yok → heterozigot ayrılamaz");
 
-      // Group labels
+      // High-contrast group headers (>= 24px)
       ctx.textAlign = "center";
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = '700 21px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = "#dbeafe";
+      ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
       ctx.fillText("Ebeveynler", 135, py + 84);
       ctx.fillText("F2 Bitkileri", 627, py + 84);
 
-      const gx = 42, gy = py + 100, gw = W - 84, gh = 220;
-      box(gx, gy, gw, gh, 14, "#061224", "rgba(251, 191, 36, 0.25)", 1.5);
+      const gx = 42, gy = py + 98, gw = W - 84, gh = 222;
+      box(gx, gy, gw, gh, 14, "#061224", "rgba(251, 191, 36, 0.32)", 1.6);
 
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.38)";
+      ctx.lineWidth = 1.6;
       ctx.setLineDash([5, 5]);
       ctx.beginPath();
       ctx.moveTo(234, gy + 12);
@@ -201,12 +200,13 @@
         const laneP = easeOutCubic((p * 1.45) - 0.12 - i * 0.045);
 
         ctx.textAlign = "center";
-        ctx.fillStyle = lane.parent ? "#fde68a" : (lane.has ? "#fef08a" : "#64748b");
-        ctx.font = '800 24px "Segoe UI", system-ui, sans-serif';
-        ctx.fillText(lane.label, x, gy + 34);
+        // High-contrast lane numbers even for absent lanes (3, 6, 7, 10)
+        ctx.fillStyle = lane.parent ? "#fde68a" : (lane.has ? "#fef08a" : "#cbd5e1");
+        ctx.font = '800 25px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(lane.label, x, gy + 35);
 
-        // Well slot
-        box(x - 20, wellY, 40, 10, 3, "#1e3a5f", null);
+        // High-contrast well slot bar
+        box(x - 20, wellY, 40, 11, 3, "#4b79b8", "#93c5fd", 1.2);
 
         if (lane.has && laneP > 0.01) {
           const curY = wellY + 12 + (bandY - (wellY + 12)) * laneP;
@@ -216,22 +216,23 @@
           box(x - 21, curY - 7, 42, 14, 4, "#fbbf24", "#fef9c3", 1);
           ctx.restore();
         } else if (!lane.has && laneP > 0.5) {
-          ctx.fillStyle = "rgba(148, 163, 184, 0.45)";
-          ctx.font = '700 22px "Segoe UI", system-ui, sans-serif';
-          ctx.fillText("—", x, bandY + 6);
+          // High-contrast em-dash for absent bands (>= 24px)
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = '700 26px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText("—", x, bandY + 8);
         }
       }
 
-      // Legend row inside bottom of panel
-      const ly = py + 356;
-      ctx.font = '600 21px "Segoe UI", system-ui, sans-serif';
+      // Bottom legend row (>= 24px, high contrast)
+      const ly = py + 360;
+      ctx.font = '600 24px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = "left";
-      box(46, ly - 14, 28, 12, 3, "#fbbf24", null);
+      box(42, ly - 15, 28, 12, 3, "#fbbf24", null);
       ctx.fillStyle = "#fde68a";
-      ctx.fillText("Var (B · 1, 2, 4, 5, 8, 9)", 84, ly - 2);
+      ctx.fillText("Var (B · 1, 2, 4, 5, 8, 9)", 80, ly - 1);
 
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillText("—  Yok (A · 3, 6, 7, 10)", 452, ly - 2);
+      ctx.fillStyle = "#dbeafe";
+      ctx.fillText("—  Yok (A · 3, 6, 7, 10)", 452, ly - 1);
     }
 
     function draw() {
