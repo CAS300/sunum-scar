@@ -1,8 +1,8 @@
 (() => {
   "use strict";
 
-  const W = 796;
-  const H = 446;
+  const W = 852;
+  const H = 438;
 
   // Exact Q18 Figure 4 pattern from SUNUM_METNI.md S16:
   // Males (186 bp band + ♂): 2, 3, 5, 7, 11, 13, 15
@@ -10,85 +10,54 @@
   const MALES = new Set([2, 3, 5, 7, 11, 13, 15]);
   const COUNT = 15;
 
-  function easeOutBack(t) {
-    const x = Math.max(0, Math.min(1, t));
-    const c1 = 1.70158;
-    const c3 = c1 + 1;
-    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
-  }
-
-  function easeOutCubic(t) {
-    const x = Math.max(0, Math.min(1, t));
-    return 1 - Math.pow(1 - x, 3);
-  }
-
   window.registerScene("S16", host => {
+    const Paper = window.Paper;
+    const PAL = Paper.PAL;
     const canvas = document.createElement("canvas");
     canvas.width = W;
     canvas.height = H;
-    const ctx = canvas.getContext("2d");
 
-    let animT = 1;
-    let lastTs = 0;
-    let rafId = 0;
+    function drawSeedling(ctx, cx, baseY, isMale, badgeT, seed) {
+      // Terracotta cut-paper nursery pot
+      Paper.drawShape(ctx, c => {
+        c.beginPath();
+        c.moveTo(cx - 13, baseY - 22);
+        c.lineTo(cx + 13, baseY - 22);
+        c.lineTo(cx + 10, baseY);
+        c.lineTo(cx - 10, baseY);
+        c.closePath();
+      }, { fill: PAL.terracotta, shadow: 0.4, seed });
+      Paper.drawRect(ctx, cx - 15, baseY - 27, 30, 7, { fill: PAL.terraDk, shadow: 0.15, seed: seed + 1, jitter: 0.5 });
 
-    const isStatic = () => document.documentElement.dataset.static === "1";
-
-    function box(x, y, w, h, r, fill, stroke, lw = 1.5) {
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, r);
-      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-    }
-
-    function drawSeedling(cx, baseY, isMale, revealT) {
-      // Small nursery pot
-      ctx.fillStyle = "#92400e";
-      ctx.strokeStyle = "#d97706";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(cx - 12, baseY - 18);
-      ctx.lineTo(cx + 12, baseY - 18);
-      ctx.lineTo(cx + 9, baseY);
-      ctx.lineTo(cx - 9, baseY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Date palm fronds (crisp stylized leaves)
-      const leafColor = revealT > 0.5 ? (isMale ? "#38bdf8" : "#34d399") : "#4ade80";
-      ctx.strokeStyle = leafColor;
-      ctx.lineWidth = 2.6;
+      // Sage cut-paper palm fronds
+      const leafCol = (badgeT > 0.5 && isMale) ? PAL.sageDk : PAL.sage;
+      ctx.save();
+      ctx.strokeStyle = leafCol;
+      ctx.lineWidth = 3.5;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(cx, baseY - 18);
-      ctx.lineTo(cx, baseY - 52);
-      ctx.moveTo(cx, baseY - 26);
-      ctx.quadraticCurveTo(cx - 10, baseY - 40, cx - 16, baseY - 44);
-      ctx.moveTo(cx, baseY - 34);
-      ctx.quadraticCurveTo(cx - 8, baseY - 48, cx - 13, baseY - 56);
-      ctx.moveTo(cx, baseY - 26);
-      ctx.quadraticCurveTo(cx + 10, baseY - 40, cx + 16, baseY - 44);
-      ctx.moveTo(cx, baseY - 34);
-      ctx.quadraticCurveTo(cx + 8, baseY - 48, cx + 13, baseY - 56);
+      ctx.moveTo(cx, baseY - 26); ctx.lineTo(cx, baseY - 64);
+      ctx.moveTo(cx, baseY - 34); ctx.quadraticCurveTo(cx - 10, baseY - 50, cx - 16, baseY - 56);
+      ctx.moveTo(cx, baseY - 42); ctx.quadraticCurveTo(cx - 8,  baseY - 58, cx - 13, baseY - 68);
+      ctx.moveTo(cx, baseY - 34); ctx.quadraticCurveTo(cx + 10, baseY - 50, cx + 16, baseY - 56);
+      ctx.moveTo(cx, baseY - 42); ctx.quadraticCurveTo(cx + 8,  baseY - 58, cx + 13, baseY - 68);
       ctx.stroke();
+      ctx.restore();
 
-      // Dropping ♂ (blue) or ♀ (pink) badge above seedling
-      if (revealT > 0.05) {
-        const drop = easeOutBack(revealT);
-        const by = baseY - 118 + drop * 34;
+      // Dropping ♂ (dusty blue) or ♀ (light terracotta) cut-paper badge (Stage 8+ = step >= 8)
+      if (badgeT > 0.04) {
+        const drop = Paper.easeOutBack(badgeT);
+        const by = baseY - 126 + drop * 32;
         ctx.save();
-        ctx.globalAlpha = Math.min(1, revealT * 1.6);
-        ctx.beginPath();
-        ctx.arc(cx, by, 17, 0, Math.PI * 2);
-        ctx.fillStyle = isMale ? "rgba(59, 130, 246, 0.28)" : "rgba(236, 72, 153, 0.28)";
-        ctx.fill();
-        ctx.strokeStyle = isMale ? "#60a5fa" : "#f472b6";
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-
-        ctx.fillStyle = isMale ? "#bae6fd" : "#fbcfe8";
-        ctx.font = '800 24px "Segoe UI", system-ui, sans-serif';
+        ctx.globalAlpha = Math.min(1, badgeT * 1.5);
+        Paper.drawShape(ctx, c => { c.beginPath(); c.arc(cx, by, 17, 0, Math.PI * 2); }, {
+          fill: isMale ? PAL.dustyBlue : PAL.terraLight,
+          shadow: 0.55,
+          stroke: isMale ? PAL.blueDk : PAL.terraDk,
+          strokeWidth: 1.6
+        });
+        ctx.fillStyle = isMale ? PAL.cardstock : PAL.ink;
+        ctx.font = Paper.fSans(24, 800);
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(isMale ? "♂" : "♀", cx, by + 1);
@@ -96,133 +65,110 @@
       }
     }
 
-    function draw() {
+    // Stages on S16:
+    // step 0..5: scene container hidden (data-step="6")
+    // step 6 (stage 7): 15 seedlings in pots + 15 gel wells appear
+    // step 7 (stage 8): gel runs, 186 bp sage bands appear on wells 2,3,5,7,11,13,15
+    // step 8 (stage 9): ♂/♀ badges drop onto all 15 seedlings
+    // step 9 (stage 10): settled gel + finding cards below appear
+    function draw(ctx, stage, p) {
       ctx.clearRect(0, 0, W, H);
-      const p = isStatic() ? 1 : animT;
+      const t = Paper.easeOutCubic(p);
 
-      const leftPad = 112;
-      const rightPad = 16;
+      const leftPad = 122;
+      const rightPad = 18;
       const usableW = W - leftPad - rightPad;
       const stepX = usableW / COUNT;
 
-      // Top header + high-contrast ♂/♀ legend (all >= 24px design)
+      // Top header + high-contrast cut-paper legend (all >= 24px)
       ctx.textAlign = "left";
       ctx.textBaseline = "alphabetic";
-      ctx.fillStyle = "#eef4ff";
-      ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = PAL.ink;
+      ctx.font = Paper.fSans(24, 800);
       ctx.fillText("15 hurma fidanı (Q18 Şekil 4)", 14, 28);
 
-      ctx.fillStyle = "#93c5fd";
-      ctx.fillText("♂ Erkek (7): bant var", 14, 60);
-      ctx.fillStyle = "#f9a8d4";
-      ctx.fillText("♀ Dişi (8): bant yok", 316, 60);
+      Paper.drawTag(ctx, 376, 20, "♂ Erkek (7): var", {
+        fill: PAL.bluePale, textColor: PAL.ink, fontSize: 24, padX: 14, padY: 4, seed: 1601, shadow: 0.25
+      });
+      Paper.drawTag(ctx, 616, 20, "♀ Dişi (8): yok", {
+        fill: PAL.terraPale, textColor: PAL.ink, fontSize: 24, padX: 14, padY: 4, seed: 1602, shadow: 0.25
+      });
 
-      // Gel tank rectangle below seedlings
-      const gelX = leftPad - 8;
-      const gelY = 264;
-      const gelW = usableW + 16;
-      const gelH = 168;
-      box(gelX, gelY, gelW, gelH, 14, "#051120", "rgba(52, 211, 153, 0.55)", 2);
+      const gelX = leftPad - 10;
+      const gelY = 248;
+      const gelW = usableW + 20;
+      const gelH = 178;
 
-      // Left axis single-line label for 186 bp (>= 24px)
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#6ee7b7";
-      ctx.font = '800 24px "Cascadia Mono", Consolas, monospace';
-      ctx.fillText("186 bp", gelX - 8, gelY + 123);
+      Paper.drawRect(ctx, gelX, gelY, gelW, gelH, {
+        fill: PAL.cardstock, shadow: 0.6, stroke: PAL.charcoal, strokeWidth: 2.2, seed: 1610
+      });
 
-      // High-contrast 186 bp dashed guide line (visible on projector)
-      ctx.strokeStyle = "rgba(52, 211, 153, 0.78)";
-      ctx.lineWidth = 2.2;
+      const bandY = gelY + 122;
+      const runT   = stage < 7 ? 0 : (stage === 7 ? t : 1);
+      const badgeT = stage < 8 ? 0 : (stage === 8 ? t : 1);
+
+      // Single-line "186 bp" paper tag on left of gel + dotted guide line
+      Paper.drawTag(ctx, gelX - 8, bandY, "186 bp", {
+        fill: PAL.sage, textColor: PAL.cardstock, fontSize: 24, padX: 11, padY: 5, align: "right", mono: true, seed: 1611, shadow: 0.35
+      });
+
+      ctx.save();
+      ctx.strokeStyle = PAL.sageDk;
+      ctx.lineWidth = 2.4;
       ctx.setLineDash([7, 5]);
       ctx.beginPath();
-      ctx.moveTo(gelX + 4, gelY + 115);
-      ctx.lineTo(gelX + gelW - 4, gelY + 115);
+      ctx.moveTo(gelX + 4, bandY);
+      ctx.lineTo(gelX + gelW - 4, bandY);
       ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.restore();
+
+      const potIn = stage <= 6 ? t : 1;
 
       for (let i = 0; i < COUNT; i++) {
         const well = i + 1;
         const isMale = MALES.has(well);
         const cx = leftPad + i * stepX + stepX * 0.5;
 
-        const localRaw = (p * 1.55) - (i / COUNT) * 0.55;
-        const bandT = easeOutCubic(localRaw);
-        const badgeT = easeOutCubic((localRaw - 0.18) / 0.82);
+        const localBand  = Paper.easeOutCubic(runT * 1.45 - (i / COUNT) * 0.45);
+        const localBadge = Paper.easeOutCubic(badgeT * 1.45 - (i / COUNT) * 0.45);
 
-        // Seedling above well
-        drawSeedling(cx, 208, isMale, badgeT);
+        ctx.save();
+        ctx.globalAlpha = potIn;
+        drawSeedling(ctx, cx, 194, isMale, localBadge, 1700 + i * 3);
 
-        // Well number 1..15 (>= 24px)
+        // Well numbers 1..15 (>= 24px)
         ctx.textAlign = "center";
         ctx.textBaseline = "alphabetic";
-        ctx.fillStyle = badgeT > 0.2 ? (isMale ? "#93c5fd" : "#fbcfe8") : "#cbd5e1";
-        ctx.font = '800 24px "Segoe UI", system-ui, sans-serif';
-        ctx.fillText(String(well), cx, 246);
+        ctx.fillStyle = localBadge > 0.2 ? (isMale ? PAL.blueDk : PAL.terraDk) : PAL.ink;
+        ctx.font = Paper.fSans(24, 800);
+        ctx.fillText(String(well), cx, 232);
 
-        // High-contrast gel well slot
-        box(cx - 14, gelY + 16, 28, 11, 3, "#4b79b8", "#93c5fd", 1.3);
+        // High-contrast charcoal gel well cutout
+        Paper.drawRect(ctx, cx - 13, gelY + 16, 26, 11, {
+          fill: PAL.charcoal, shadow: 0.15, darkGrain: true, seed: 1750 + i, jitter: 0.5
+        });
 
-        // Band (186 bp) ONLY in male wells (2,3,5,7,11,13,15)
-        if (isMale && bandT > 0.02) {
-          const curY = gelY + 30 + (gelY + 115 - (gelY + 30)) * bandT;
-          ctx.save();
-          ctx.shadowColor = "#34d399";
-          ctx.shadowBlur = 12;
-          box(cx - 14, curY - 7, 28, 14, 4, "#34d399", "#ecfdf5", 1.2);
-          ctx.restore();
+        // Sage 186 bp band ONLY in male wells (2, 3, 5, 7, 11, 13, 15)
+        if (isMale && localBand > 0.02) {
+          const curY = gelY + 28 + (bandY - (gelY + 28)) * localBand;
+          Paper.drawRect(ctx, cx - 14, curY - 7, 28, 15, {
+            fill: PAL.sage, shadow: 0.55, stroke: PAL.sageDk, strokeWidth: 1.5, seed: 1780 + i, jitter: 0.7
+          });
         }
+        ctx.restore();
       }
     }
 
-    function tick(ts) {
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
-      if (animT < 1) {
-        animT = Math.min(1, animT + dt / 2.2);
-      }
-      draw();
-      if (animT < 1) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        rafId = 0;
-      }
-    }
+    const runner = Paper.createStepRunner(canvas, draw, { duration: 820, revDuration: 650, initialStage: 6 });
 
     return {
-      steps: 0,
-      mount() {
-        host.append(canvas);
-        draw();
-      },
-      step() {
-        draw();
-      },
-      reset() {
-        animT = isStatic() ? 1 : 0;
-        lastTs = 0;
-        draw();
-      },
-      pause() {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-        lastTs = 0;
-      },
-      resume() {
-        if (!rafId && !isStatic() && animT < 1) {
-          lastTs = 0;
-          rafId = requestAnimationFrame(tick);
-        }
-      },
-      destroy() {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-        canvas.remove();
-      }
+      steps: 9,
+      mount() { host.append(canvas); runner.snap(); },
+      step(n, dir) { runner.setStage(n, dir); },
+      reset() { runner.reset(0); },
+      pause() { runner.pause(); },
+      resume() { runner.resume(); },
+      destroy() { runner.destroy(); canvas.remove(); }
     };
   });
 })();

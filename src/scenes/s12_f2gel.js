@@ -1,10 +1,10 @@
 (() => {
   "use strict";
 
-  const W = 1050;
-  const H = 840;
+  const W = 1020;
+  const H = 820;
 
-  // Exact hoca_s36.png F2 gel patterns (LOCKED — DO NOT CHANGE)
+  // Exact hoca_s36.png F2 gel patterns (LOCKED)
   // Co-dominant: A=upper, B=lower; F2: 1,10=lower; 4,6,9=upper; 2,3,5,7,8=both
   const CODOM = [
     { label: "A",  parent: true,  top: true,  bot: false },
@@ -37,260 +37,235 @@
     { label: "10", parent: false, has: false }
   ];
 
-  function easeOutCubic(t) {
-    const x = Math.max(0, Math.min(1, t));
-    return 1 - Math.pow(1 - x, 3);
-  }
-
   window.registerScene("S12", host => {
+    const Paper = window.Paper;
+    const PAL = Paper.PAL;
     const canvas = document.createElement("canvas");
     canvas.width = W;
     canvas.height = H;
-    const ctx = canvas.getContext("2d");
-
-    let animT = 1;
-    let lastTs = 0;
-    let rafId = 0;
-
-    const isStatic = () => document.documentElement.dataset.static === "1";
-
-    function box(x, y, w, h, r, fill, stroke, lw = 1.5) {
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, r);
-      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-    }
 
     function laneX(idx) {
-      if (idx === 0) return 96;
-      if (idx === 1) return 174;
-      return 294 + (idx - 2) * 74;
+      if (idx === 0) return 94;
+      if (idx === 1) return 168;
+      return 282 + (idx - 2) * 72;
     }
 
-    function drawPanelHeader(y, title, accentColor, subtitle) {
+    // Stages 0..7:
+    // 0: parents A, B on co-dominant gel | 1: co-dominant F2 1..10
+    // 2: heterozygotes 2,3,5,7,8 highlighted | 3: dominant gel A,B,1..10
+    // 4..7: gels stay settled while right-side cards reveal via DOM data-step
+    function draw(ctx, stage, p) {
+      ctx.clearRect(0, 0, W, H);
+      const t = Paper.easeOutCubic(p);
+
+      // --- TOP PANEL: Co-dominant F2 Gel ---
+      const py = 12, ph = 390;
+      Paper.drawRect(ctx, 12, py, W - 24, ph, {
+        fill: PAL.cardstock, shadow: 1.0, stroke: PAL.sage, strokeWidth: 2.5, seed: 1201
+      });
+
       ctx.textAlign = "left";
-      ctx.fillStyle = accentColor;
-      ctx.font = '800 30px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText(title, 36, y);
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = PAL.sageDk;
+      ctx.font = Paper.fSerif(30, 700);
+      ctx.fillText("Ko-dominant Markör", 32, py + 42);
 
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#dbeafe";
-      ctx.font = '600 24px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText(subtitle, W - 36, y);
-    }
+      if (stage >= 2) {
+        ctx.save();
+        ctx.globalAlpha = stage === 2 ? t : 1;
+        ctx.textAlign = "right";
+        ctx.fillStyle = PAL.ink;
+        ctx.font = Paper.fSans(24, 700);
+        ctx.fillText("Heterozigot (2, 3, 5, 7, 8): iki bant → ayrılır", W - 32, py + 40);
+        ctx.restore();
+      }
 
-    function drawCodominant(p) {
-      const py = 20, ph = 392;
-      box(20, py, W - 40, ph, 20, "rgba(9, 22, 42, 0.92)", "rgba(52, 211, 153, 0.5)", 2);
-      drawPanelHeader(py + 44, "Ko-dominant Markör", "#6ee7b7", "Heterozigot (2, 3, 5, 7, 8): iki bant → ayrılır");
-
-      // High-contrast group headers (>= 24px)
       ctx.textAlign = "center";
-      ctx.fillStyle = "#dbeafe";
-      ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Ebeveynler", 135, py + 84);
-      ctx.fillText("F2 Bitkileri", 627, py + 84);
+      ctx.fillStyle = PAL.ink;
+      ctx.font = Paper.fSans(24, 700);
+      ctx.fillText("Ebeveynler", 131, py + 82);
+      if (stage >= 1) ctx.fillText("F2 Bitkileri", 606, py + 82);
 
-      const gx = 42, gy = py + 98, gw = W - 84, gh = 228;
-      box(gx, gy, gw, gh, 14, "#061224", "rgba(56, 189, 248, 0.35)", 1.6);
+      const gx = 32, gy = py + 94, gw = W - 64, gh = 228;
+      Paper.drawRect(ctx, gx, gy, gw, gh, {
+        fill: PAL.cream, shadow: 0.35, stroke: PAL.charcoal, strokeWidth: 2, seed: 1202
+      });
 
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.38)";
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([5, 5]);
+      ctx.save();
+      ctx.strokeStyle = "rgba(36, 49, 57, 0.32)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
       ctx.beginPath();
-      ctx.moveTo(234, gy + 12);
-      ctx.lineTo(234, gy + gh - 12);
+      ctx.moveTo(226, gy + 12);
+      ctx.lineTo(226, gy + gh - 12);
       ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.restore();
 
-      const wellY = gy + 50;
-      const topBandY = gy + 120;
+      const wellY = gy + 48;
+      const topBandY = gy + 118;
       const botBandY = gy + 178;
+
+      const parentT = stage === 0 ? t : 1;
+      const f2T     = stage < 1 ? 0 : (stage === 1 ? t : 1);
+      const hetT    = stage < 2 ? 0 : (stage === 2 ? t : 1);
 
       for (let i = 0; i < CODOM.length; i++) {
         const lane = CODOM[i];
+        if (!lane.parent && stage < 1) continue;
         const x = laneX(i);
         const isHet = lane.top && lane.bot;
-        const laneP = easeOutCubic((p * 1.45) - i * 0.045);
+        const runT = lane.parent ? parentT : Paper.easeOutCubic(f2T * 1.35 - (i - 2) * 0.04);
 
-        if (isHet) {
-          box(x - 28, gy + 8, 56, gh - 16, 10, "rgba(52, 211, 153, 0.13)", "rgba(52, 211, 153, 0.42)", 1.3);
+        // Stage 2: Highlight heterozygotes with soft sage paper backing
+        if (isHet && hetT > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = hetT;
+          Paper.drawRect(ctx, x - 28, gy + 8, 56, gh - 16, {
+            fill: PAL.sagePale, shadow: 0.25, stroke: PAL.sageDk, strokeWidth: 1.8, seed: 1210 + i, jitter: 0.8
+          });
+          ctx.restore();
         }
 
-        // Parent labels match their band colors: A = blue (#38bdf8), B = orange (#fb923c)
-        let labelColor = "#e2e8f0";
-        if (lane.label === "A") labelColor = "#38bdf8";
-        else if (lane.label === "B") labelColor = "#fb923c";
-        else if (isHet) labelColor = "#6ee7b7";
+        // Parent labels match band colors: A = dusty blue, B = terracotta
+        let lblCol = PAL.ink;
+        if (lane.label === "A") lblCol = PAL.blueDk;
+        else if (lane.label === "B") lblCol = PAL.terraDk;
+        else if (isHet && hetT > 0.2) lblCol = PAL.sageDk;
 
         ctx.textAlign = "center";
-        ctx.fillStyle = labelColor;
-        ctx.font = '800 25px "Segoe UI", system-ui, sans-serif';
-        ctx.fillText(lane.label, x, gy + 35);
+        ctx.fillStyle = lblCol;
+        ctx.font = Paper.fSans(25, 800);
+        ctx.fillText(lane.label, x, gy + 34);
 
-        // High-contrast well slot bar
-        box(x - 20, wellY, 40, 11, 3, "#4b79b8", "#93c5fd", 1.2);
+        // Well slot
+        Paper.drawRect(ctx, x - 20, wellY, 40, 11, {
+          fill: PAL.charcoal, shadow: 0.15, darkGrain: true, seed: 1220 + i, jitter: 0.5
+        });
 
-        if (lane.top && laneP > 0.01) {
-          const curY = wellY + 12 + (topBandY - (wellY + 12)) * laneP;
-          ctx.save();
-          ctx.shadowColor = "#38bdf8";
-          ctx.shadowBlur = 10;
-          box(x - 21, curY - 7, 42, 14, 4, "#38bdf8", "#e0f2fe", 1);
-          ctx.restore();
+        // Upper band (Allele A — dusty blue)
+        if (lane.top && runT > 0.01) {
+          const curY = wellY + 12 + (topBandY - (wellY + 12)) * runT;
+          Paper.drawRect(ctx, x - 21, curY - 7, 42, 15, {
+            fill: PAL.dustyBlue, shadow: 0.45, stroke: PAL.blueDk, strokeWidth: 1.5, seed: 1230 + i, jitter: 0.7
+          });
         }
 
-        if (lane.bot && laneP > 0.01) {
-          const curY = wellY + 12 + (botBandY - (wellY + 12)) * laneP;
-          ctx.save();
-          ctx.shadowColor = "#fb923c";
-          ctx.shadowBlur = 10;
-          box(x - 21, curY - 7, 42, 14, 4, "#fb923c", "#ffedd5", 1);
-          ctx.restore();
+        // Lower band (Allele B — terracotta)
+        if (lane.bot && runT > 0.01) {
+          const curY = wellY + 12 + (botBandY - (wellY + 12)) * runT;
+          Paper.drawRect(ctx, x - 21, curY - 7, 42, 15, {
+            fill: PAL.terracotta, shadow: 0.45, stroke: PAL.terraDk, strokeWidth: 1.5, seed: 1245 + i, jitter: 0.7
+          });
         }
       }
 
-      // Bottom legend row (>= 24px)
-      const ly = py + 365;
-      ctx.font = '600 24px "Segoe UI", system-ui, sans-serif';
+      // Legend bottom of co-dominant panel
+      const ly = py + 362;
+      ctx.font = Paper.fSans(24, 700);
       ctx.textAlign = "left";
-      box(42, ly - 15, 28, 12, 3, "#38bdf8", null);
-      ctx.fillStyle = "#bae6fd";
-      ctx.fillText("Üst bant (A: 4, 6, 9)", 80, ly - 1);
+      Paper.drawRect(ctx, 34, ly - 15, 28, 13, { fill: PAL.dustyBlue, shadow: 0.2, seed: 1260 });
+      ctx.fillStyle = PAL.ink;
+      ctx.fillText("Üst bant (A: 4, 6, 9)", 72, ly - 1);
 
-      box(350, ly - 15, 28, 12, 3, "#fb923c", null);
-      ctx.fillStyle = "#fed7aa";
-      ctx.fillText("Alt bant (B: 1, 10)", 388, ly - 1);
+      Paper.drawRect(ctx, 336, ly - 15, 28, 13, { fill: PAL.terracotta, shadow: 0.2, seed: 1261 });
+      ctx.fillText("Alt bant (B: 1, 10)", 374, ly - 1);
 
-      box(634, ly - 15, 28, 12, 3, "rgba(52, 211, 153, 0.35)", "#34d399", 1.5);
-      ctx.fillStyle = "#a7f3d0";
-      ctx.fillText("İki bant (2, 3, 5, 7, 8)", 672, ly - 1);
-    }
+      Paper.drawRect(ctx, 622, ly - 15, 28, 13, { fill: PAL.sagePale, shadow: 0.2, stroke: PAL.sageDk, strokeWidth: 1.5, seed: 1262 });
+      ctx.fillText("İki bant (2, 3, 5, 7, 8)", 660, ly - 1);
 
-    function drawDominant(p) {
-      const py = 432, ph = 388;
-      box(20, py, W - 40, ph, 20, "rgba(9, 22, 42, 0.92)", "rgba(251, 191, 36, 0.45)", 2);
-      drawPanelHeader(py + 44, "Dominant Markör", "#fde68a", "Bant var / yok → heterozigot ayrılamaz");
+      // --- BOTTOM PANEL: Dominant F2 Gel (Stage 3+) ---
+      if (stage >= 3) {
+        const domT = stage === 3 ? t : 1;
+        const py2 = 418, ph2 = 390;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, domT * 1.4);
+        Paper.drawRect(ctx, 12, py2, W - 24, ph2, {
+          fill: PAL.cardstock, shadow: 1.0, stroke: PAL.mustardDk, strokeWidth: 2.5, seed: 1270
+        });
 
-      // High-contrast group headers (>= 24px)
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#dbeafe";
-      ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Ebeveynler", 135, py + 84);
-      ctx.fillText("F2 Bitkileri", 627, py + 84);
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#8F6112";
+        ctx.font = Paper.fSerif(30, 700);
+        ctx.fillText("Dominant Markör", 32, py2 + 42);
 
-      const gx = 42, gy = py + 98, gw = W - 84, gh = 222;
-      box(gx, gy, gw, gh, 14, "#061224", "rgba(251, 191, 36, 0.32)", 1.6);
-
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.38)";
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([5, 5]);
-      ctx.beginPath();
-      ctx.moveTo(234, gy + 12);
-      ctx.lineTo(234, gy + gh - 12);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      const wellY = gy + 50;
-      const bandY = gy + 150;
-
-      for (let i = 0; i < DOM.length; i++) {
-        const lane = DOM[i];
-        const x = laneX(i);
-        const laneP = easeOutCubic((p * 1.45) - 0.12 - i * 0.045);
+        ctx.textAlign = "right";
+        ctx.fillStyle = PAL.ink;
+        ctx.font = Paper.fSans(24, 700);
+        ctx.fillText("Bant var / yok → heterozigot ayrılamaz", W - 32, py2 + 40);
 
         ctx.textAlign = "center";
-        // High-contrast lane numbers even for absent lanes (3, 6, 7, 10)
-        ctx.fillStyle = lane.parent ? "#fde68a" : (lane.has ? "#fef08a" : "#cbd5e1");
-        ctx.font = '800 25px "Segoe UI", system-ui, sans-serif';
-        ctx.fillText(lane.label, x, gy + 35);
+        ctx.fillStyle = PAL.ink;
+        ctx.font = Paper.fSans(24, 700);
+        ctx.fillText("Ebeveynler", 131, py2 + 82);
+        ctx.fillText("F2 Bitkileri", 606, py2 + 82);
 
-        // High-contrast well slot bar
-        box(x - 20, wellY, 40, 11, 3, "#4b79b8", "#93c5fd", 1.2);
+        const gy2 = py2 + 94, gh2 = 224;
+        Paper.drawRect(ctx, gx, gy2, gw, gh2, {
+          fill: PAL.cream, shadow: 0.35, stroke: PAL.charcoal, strokeWidth: 2, seed: 1271
+        });
 
-        if (lane.has && laneP > 0.01) {
-          const curY = wellY + 12 + (bandY - (wellY + 12)) * laneP;
-          ctx.save();
-          ctx.shadowColor = "#fbbf24";
-          ctx.shadowBlur = 10;
-          box(x - 21, curY - 7, 42, 14, 4, "#fbbf24", "#fef9c3", 1);
-          ctx.restore();
-        } else if (!lane.has && laneP > 0.5) {
-          // High-contrast em-dash for absent bands (>= 24px)
-          ctx.fillStyle = "#cbd5e1";
-          ctx.font = '700 26px "Segoe UI", system-ui, sans-serif';
-          ctx.fillText("—", x, bandY + 8);
+        ctx.save();
+        ctx.strokeStyle = "rgba(36, 49, 57, 0.32)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(226, gy2 + 12);
+        ctx.lineTo(226, gy2 + gh2 - 12);
+        ctx.stroke();
+        ctx.restore();
+
+        const wellY2 = gy2 + 48;
+        const bandY2 = gy2 + 150;
+
+        for (let i = 0; i < DOM.length; i++) {
+          const lane = DOM[i];
+          const x = laneX(i);
+          const runT = Paper.easeOutCubic(domT * 1.35 - i * 0.035);
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = lane.has ? PAL.ink : PAL.inkSoft;
+          ctx.font = Paper.fSans(25, 800);
+          ctx.fillText(lane.label, x, gy2 + 34);
+
+          Paper.drawRect(ctx, x - 20, wellY2, 40, 11, {
+            fill: PAL.charcoal, shadow: 0.15, darkGrain: true, seed: 1280 + i, jitter: 0.5
+          });
+
+          if (lane.has && runT > 0.01) {
+            const curY = wellY2 + 12 + (bandY2 - (wellY2 + 12)) * runT;
+            Paper.drawRect(ctx, x - 21, curY - 7, 42, 15, {
+              fill: PAL.mustard, shadow: 0.45, stroke: PAL.mustardDk, strokeWidth: 1.5, seed: 1295 + i, jitter: 0.7
+            });
+          } else if (!lane.has && runT > 0.4) {
+            ctx.fillStyle = PAL.inkSoft;
+            ctx.font = Paper.fSans(26, 800);
+            ctx.fillText("—", x, bandY2 + 8);
+          }
         }
-      }
 
-      // Bottom legend row (>= 24px, high contrast)
-      const ly = py + 360;
-      ctx.font = '600 24px "Segoe UI", system-ui, sans-serif';
-      ctx.textAlign = "left";
-      box(42, ly - 15, 28, 12, 3, "#fbbf24", null);
-      ctx.fillStyle = "#fde68a";
-      ctx.fillText("Var (B · 1, 2, 4, 5, 8, 9)", 80, ly - 1);
+        const ly2 = py2 + 360;
+        ctx.font = Paper.fSans(24, 700);
+        ctx.textAlign = "left";
+        Paper.drawRect(ctx, 34, ly2 - 15, 28, 13, { fill: PAL.mustard, shadow: 0.2, seed: 1310 });
+        ctx.fillStyle = PAL.ink;
+        ctx.fillText("Var (B · 1, 2, 4, 5, 8, 9)", 72, ly2 - 1);
 
-      ctx.fillStyle = "#dbeafe";
-      ctx.fillText("—  Yok (A · 3, 6, 7, 10)", 452, ly - 1);
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-      const p = isStatic() ? 1 : animT;
-      drawCodominant(p);
-      drawDominant(p);
-    }
-
-    function tick(ts) {
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
-      if (animT < 1) {
-        animT = Math.min(1, animT + dt / 1.8);
-      }
-      draw();
-      if (animT < 1) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        rafId = 0;
+        ctx.fillStyle = PAL.inkSoft;
+        ctx.fillText("—  Yok (A · 3, 6, 7, 10)", 452, ly2 - 1);
+        ctx.restore();
       }
     }
+
+    const runner = Paper.createStepRunner(canvas, draw, { duration: 750, revDuration: 620, initialStage: 0 });
 
     return {
-      steps: 0,
-      mount() {
-        host.append(canvas);
-        draw();
-      },
-      step() {
-        draw();
-      },
-      reset() {
-        animT = isStatic() ? 1 : 0;
-        lastTs = 0;
-        draw();
-      },
-      pause() {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-        lastTs = 0;
-      },
-      resume() {
-        if (!rafId && !isStatic() && animT < 1) {
-          lastTs = 0;
-          rafId = requestAnimationFrame(tick);
-        }
-      },
-      destroy() {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-        canvas.remove();
-      }
+      steps: 7,
+      mount() { host.append(canvas); runner.snap(); },
+      step(n, dir) { runner.setStage(n, dir); },
+      reset() { runner.reset(0); },
+      pause() { runner.pause(); },
+      resume() { runner.resume(); },
+      destroy() { runner.destroy(); canvas.remove(); }
     };
   });
 })();

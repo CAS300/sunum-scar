@@ -1,1199 +1,1068 @@
 (() => {
   "use strict";
 
-  const W = 1176;
-  const H = 840;
+  const W = 1120;
+  const H = 760;
 
-  // Consistent color dictionary
-  const C = {
-    rapd:   "#fbbf24", // yellow
-    scar:   "#34d399", // green
-    target: "#f43f5e", // red ring
-    dnaA:   "#fb923c", // orange strand
-    dnaB:   "#38bdf8", // blue strand
-    text:   "#eef4ff",
-    soft:   "#b8cae6",
-    muted:  "#8ea5c9",
-    panel:  "rgba(13, 25, 48, 0.88)",
-    border: "rgba(116, 174, 255, 0.34)"
-  };
-
-  // RAPD gel bands matching hoca_s20.png (lanes 1(+), 2(-), 3(+); target at y=0.46)
+  // RAPD gel lanes matching hoca_s20.png (lanes 1(+), 2(-), 3(+); target at y=0.47)
   const RAPD_LANES = [
-    { label: "1 (+)", trait: true,  bands: [0.14, 0.30, 0.46, 0.60, 0.74, 0.89] },
-    { label: "2 (−)", trait: false, bands: [0.14, 0.60, 0.74, 0.89] },
-    { label: "3 (+)", trait: true,  bands: [0.14, 0.30, 0.46, 0.60, 0.74, 0.89] }
+    { label: "1 (+)", sub: "taşıyan",   trait: true,  bands: [0.15, 0.31, 0.47, 0.62, 0.76, 0.90] },
+    { label: "2 (−)", sub: "taşımayan", trait: false, bands: [0.15, 0.62, 0.76, 0.90] },
+    { label: "3 (+)", sub: "taşıyan",   trait: true,  bands: [0.15, 0.31, 0.47, 0.62, 0.76, 0.90] }
   ];
-  const TARGET_Y = 0.46;
+  const TARGET_Y = 0.47;
 
-  // Deterministic Sanger trace sequence (first 10 nt = RAPD, middle = insert, last 10 nt = RAPD)
-  const SEQ_LEFT  = "GTTTCGCTCC";
-  const SEQ_MID   = "AGTGCATGCTAGCTAG";
-  const SEQ_RIGHT = "GGAGCGAAAC";
-  const FULL_SEQ  = SEQ_LEFT + SEQ_MID + SEQ_RIGHT; // 36 bases displayed clearly
-  const BASE_COLOR = { A: "#34d399", C: "#38bdf8", G: "#fbbf24", T: "#f43f5e" };
+  // Deterministic Sanger sequence (first 10 nt = RAPD, middle 16 nt = insert, last 10 nt = RAPD)
+  const FULL_SEQ = "GTTTCGCTCCAGTGCATGCTAGCTAGGGAGCGAAAC"; // 36 bases
+  const S8_BASES = ["A", "C", "G", "T"];
+  const S8_PATHS = (() => {
+    const plotX = 60, plotW = W - 120, baseY = 348, stepX = plotW / (FULL_SEQ.length - 1);
+    return S8_BASES.map(chBase => {
+      const path = new Path2D();
+      for (let px = 0; px <= plotW; px += 4) {
+        let val = 0;
+        for (let k = 0; k < FULL_SEQ.length; k++) {
+          if (FULL_SEQ[k] !== chBase) continue;
+          const d = (px - k * stepX) / (stepX * 0.36);
+          if (Math.abs(d) < 3.2) val += (145 + ((k * 37) % 66)) * Math.exp(-d * d);
+        }
+        const y = baseY - Math.min(242, val);
+        if (px === 0) path.moveTo(plotX + px, y);
+        else path.lineTo(plotX + px, y);
+      }
+      return path;
+    });
+  })();
 
-  function easeOutCubic(t) {
-    return 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
-  }
-
-  function easeInOutCubic(t) {
-    const x = Math.max(0, Math.min(1, t));
-    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-  }
+  const sharedCanvas = document.createElement("canvas");
+  sharedCanvas.width = W;
+  sharedCanvas.height = H;
 
   window.registerScene("bench", host => {
-    const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext("2d");
+    const Paper = window.Paper;
+    const PAL = Paper.PAL;
+    const BASE_COL = { A: PAL.sageDk, C: PAL.blueDk, G: PAL.mustardDk, T: PAL.terracotta };
 
-    let currentStep = 1;
-    let animT = 1;
-    let idleTime = 0;
-    let lastTs = 0;
-    let rafId = 0;
-
-    const isStatic = () => document.documentElement.dataset.static === "1";
-
-    function box(x, y, w, h, r, fill, stroke, lw = 1.5) {
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, r);
-      if (fill) {
-        ctx.fillStyle = fill;
-        ctx.fill();
-      }
-      if (stroke) {
-        ctx.strokeStyle = stroke;
-        ctx.lineWidth = lw;
-        ctx.stroke();
-      }
-    }
-
-    function arrow(x1, y1, x2, y2, color, lw = 3.5) {
-      const ang = Math.atan2(y2 - y1, x2 - x1);
-      const head = 14;
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.lineWidth = lw;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2 - Math.cos(ang) * 8, y2 - Math.sin(ang) * 8);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - head * Math.cos(ang - 0.45), y2 - head * Math.sin(ang - 0.45));
-      ctx.lineTo(x2 - head * Math.cos(ang + 0.45), y2 - head * Math.sin(ang + 0.45));
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawBenchGrid() {
-      ctx.clearRect(0, 0, W, H);
-      // Subtle workbench ruler ticks along top and bottom edges
-      ctx.strokeStyle = "rgba(116, 174, 255, 0.08)";
-      ctx.lineWidth = 1;
-      for (let x = 48; x < W; x += 48) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, H);
-        ctx.stroke();
-      }
-      for (let y = 48; y < H; y += 48) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(W, y);
-        ctx.stroke();
-      }
-    }
+    const canvas = sharedCanvas;
+    Paper.getPatterns(canvas.getContext("2d"));
 
     // -----------------------------------------------------------------------
-    // STEP 1 (S5) — RAPD gel: find polymorphic candidate band
+    // S5 (slide 1) — RAPD Gel: stages 0..3
+    // 0: cassette + wells | 1: samples drip | 2: bands migrate | 3: terracotta ring
     // -----------------------------------------------------------------------
-    function drawStep1(p, idle) {
-      const migrate = easeOutCubic(Math.min(1, p / 0.65));
-      const ringT = easeOutCubic(Math.max(0, (p - 0.55) / 0.45));
+    function drawS5(ctx, st, t) {
+      const trayX = 36, trayY = 16, trayW = 1048, trayH = 724;
+      Paper.drawRect(ctx, trayX, trayY, trayW, trayH, {
+        fill: PAL.dustyBlue,
+        shadow: 1.4,
+        seed: 501,
+        angle: -0.004
+      });
 
-      // Header badge
-      ctx.textAlign = "left";
-      ctx.fillStyle = C.rapd;
-      ctx.font = '700 28px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("RAPD Jeli · Rastgele 10 nt Primerler", 46, 56);
+      Paper.drawTag(ctx, trayX + trayW * 0.5, trayY + 34, "RAPD JELİ · RASTGELE 10 nt PRİMERLER", {
+        fill: PAL.cardstock,
+        textColor: PAL.ink,
+        fontSize: 25,
+        padX: 28,
+        padY: 9,
+        align: "center",
+        seed: 502
+      });
 
-      // Gel tank
-      const gx = 104, gy = 92, gw = 540, gh = 678;
-      box(gx, gy, gw, gh, 22, "#071326", "rgba(56, 189, 248, 0.4)", 2);
+      const gelX = trayX + 96, gelY = trayY + 84, gelW = trayW - 144, gelH = trayH - 118;
+      Paper.drawRect(ctx, gelX, gelY, gelW, gelH, {
+        fill: PAL.cream,
+        shadow: 0.45,
+        seed: 503,
+        stroke: PAL.blueDk,
+        strokeWidth: 2
+      });
 
-      // Polarity labels
-      ctx.fillStyle = "#93c5fd";
-      ctx.font = '800 32px "Segoe UI", system-ui, sans-serif';
-      ctx.textAlign = "center";
-      ctx.fillText("−", gx - 34, gy + 46);
-      ctx.fillText("+", gx - 34, gy + gh - 24);
-      arrow(gx - 34, gy + 74, gx - 34, gy + gh - 64, "rgba(147, 197, 253, 0.45)", 3);
+      // Polarity badges (- top -> + bottom)
+      Paper.drawShape(ctx, c => Paper.hexPath(c, trayX + 48, gelY + 46, 23, 510), { fill: PAL.cardstock, shadow: 0.55 });
+      ctx.fillStyle = PAL.ink; ctx.font = Paper.fSans(30, 800); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("−", trayX + 48, gelY + 47);
 
-      // Lane headers & wells
-      const laneW = gw / 3;
-      let targetCenterX = 0;
-      let targetCenterY = 0;
+      Paper.drawShape(ctx, c => Paper.hexPath(c, trayX + 48, gelY + gelH - 46, 23, 511), { fill: PAL.terracotta, shadow: 0.55 });
+      ctx.fillStyle = PAL.cardstock;
+      ctx.fillText("+", trayX + 48, gelY + gelH - 45);
+      Paper.drawArrow(ctx, trayX + 48, gelY + 82, trayX + 48, gelY + gelH - 80, PAL.cardstock, 3.5, true);
+
+      const laneW = gelW / 3;
+      const dripT = st < 1 ? 0 : (st === 1 ? t : 1);
+      const runT  = st < 2 ? 0 : (st === 2 ? t : 1);
+      const ringT = st < 3 ? 0 : (st === 3 ? t : 1);
+      let targetX = 0, targetY = 0;
 
       for (let i = 0; i < 3; i++) {
         const lane = RAPD_LANES[i];
-        const lx = gx + i * laneW + laneW * 0.5;
+        const lx = gelX + i * laneW + laneW * 0.5;
 
-        ctx.fillStyle = lane.trait ? "#a7f3d0" : "#cbd5e1";
-        ctx.font = '700 28px "Segoe UI", system-ui, sans-serif';
-        ctx.textAlign = "center";
-        ctx.fillText(lane.label, lx, gy + 42);
+        if (i > 0) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(36, 49, 57, 0.13)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 8]);
+          ctx.beginPath();
+          ctx.moveTo(gelX + i * laneW, gelY + 22);
+          ctx.lineTo(gelX + i * laneW, gelY + gelH - 22);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        Paper.drawTag(ctx, lx, gelY + 34, `${lane.label} ${lane.sub}`, {
+          fill: lane.trait ? PAL.sagePale : PAL.cardstock,
+          textColor: PAL.ink,
+          fontSize: 24,
+          padX: 16,
+          padY: 7,
+          align: "center",
+          seed: 520 + i,
+          shadow: 0.4
+        });
 
         // Well slot
-        box(lx - 46, gy + 58, 92, 16, 4, "#1e3a5f", "rgba(148, 163, 184, 0.4)", 1);
+        Paper.drawRect(ctx, lx - 58, gelY + 72, 116, 22, {
+          fill: PAL.charcoal,
+          shadow: 0.2,
+          darkGrain: true,
+          seed: 530 + i,
+          jitter: 1.0
+        });
 
-        // Bands migrating down
-        for (let b = 0; b < lane.bands.length; b++) {
-          const frac = lane.bands[b];
-          const isTarget = Math.abs(frac - TARGET_Y) < 0.01;
-          const destY = gy + 96 + frac * (gh - 134);
-          const curY = gy + 74 + (destY - (gy + 74)) * migrate;
-
+        // Stage 1: Sample droplets entering wells
+        if (dripT > 0.02 && runT < 0.25) {
+          const dropY = gelY + 46 + dripT * 36;
           ctx.save();
-          ctx.fillStyle = isTarget ? C.rapd : C.dnaB;
-          ctx.shadowColor = isTarget ? C.rapd : C.dnaB;
-          ctx.shadowBlur = isTarget ? 14 : 7;
-          box(lx - 42, curY - 6, 84, isTarget ? 13 : 10, 4, ctx.fillStyle, null);
+          ctx.globalAlpha = 1 - runT * 4;
+          Paper.drawShape(ctx, c => {
+            c.beginPath();
+            c.moveTo(lx, dropY - 14);
+            c.quadraticCurveTo(lx + 14, dropY + 4, lx, dropY + 12);
+            c.quadraticCurveTo(lx - 14, dropY + 4, lx, dropY - 14);
+            c.closePath();
+          }, { fill: PAL.mustard, shadow: 0.4 });
           ctx.restore();
-
-          if (isTarget && i === 2) {
-            targetCenterX = lx;
-            targetCenterY = destY;
-          }
         }
-      }
 
-      // Animated red target ring around Lane 3 polymorphic band (matching hoca_s20.png)
-      if (ringT > 0.01) {
-        const pulse = isStatic() ? 1 : 1 + Math.sin(idle * 4) * 0.04;
-        ctx.save();
-        ctx.translate(targetCenterX, targetCenterY);
-        ctx.scale(pulse, pulse);
-        ctx.strokeStyle = C.target;
-        ctx.lineWidth = 5;
-        ctx.shadowColor = C.target;
-        ctx.shadowBlur = 16;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 62, 26, 0, 0, Math.PI * 2 * ringT);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Right callout panel explaining target band
-      const cx = 716, cy = 224, cw = 420, ch = 350;
-      box(cx, cy, cw, ch, 20, C.panel, C.border, 1.5);
-
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#fda4af";
-      ctx.font = '800 28px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Aday Polimorfik Bant", cx + 28, cy + 54);
-
-      ctx.fillStyle = C.text;
-      ctx.font = '500 25px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("• Kuyucuk 1 (+) ve 3 (+) : var", cx + 28, cy + 114);
-      ctx.fillText("• Kuyucuk 2 (−) : yok", cx + 28, cy + 158);
-      ctx.fillStyle = C.soft;
-      ctx.fillText("Özellikle ilişkili bu bant", cx + 28, cy + 224);
-      ctx.fillText("SCAR'a dönüştürülecek.", cx + 28, cy + 262);
-
-      // Legend pill inside callout
-      box(cx + 28, cy + 286, 360, 42, 12, "rgba(244, 63, 94, 0.16)", C.target, 1.5);
-      ctx.fillStyle = "#fecdd3";
-      ctx.font = '700 23px "Segoe UI", system-ui, sans-serif';
-      ctx.textAlign = "center";
-      ctx.fillText("Kırmızı halka = hedef bant", cx + 208, cy + 314);
-
-      // Clean pointer arrow from callout to red ring (no text overlap)
-      if (ringT > 0.3) {
-        arrow(cx - 12, targetCenterY, targetCenterX + 74, targetCenterY, C.target, 4);
-      }
-    }
-
-    // -----------------------------------------------------------------------
-    // STEP 2 (S6) — Excise band from gel & purify in tube
-    // -----------------------------------------------------------------------
-    function drawStep2(p, idle) {
-      const cutT = easeInOutCubic(Math.min(1, p / 0.45));
-      const moveT = easeInOutCubic(Math.max(0, (p - 0.38) / 0.42));
-      const glowT = easeOutCubic(Math.max(0, (p - 0.72) / 0.28));
-
-      ctx.textAlign = "left";
-      ctx.fillStyle = C.dnaB;
-      ctx.font = '700 28px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("UV Jel Kesimi → Mikrosantrifüj Tüpü → DNA Saflaştırma", 46, 56);
-
-      // Left: UV gel block closeup
-      const gx = 54, gy = 128, gw = 430, gh = 610;
-      box(gx, gy, gw, gh, 22, "#07152a", "rgba(56, 189, 248, 0.45)", 2);
-      ctx.fillStyle = "#93c5fd";
-      ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
-      ctx.textAlign = "center";
-      ctx.fillText("Agaroz / Poliakrilamit Jel", gx + gw * 0.5, gy + 44);
-
-      // Context bands in zoomed lane
-      const bandPositions = [216, 314, 412, 524, 628];
-      for (let i = 0; i < bandPositions.length; i++) {
-        const by = bandPositions[i];
-        if (i === 2) continue; // target band handled separately
-        box(gx + 130, by, 170, 14, 5, "rgba(56, 189, 248, 0.45)", null);
-      }
-
-      // Excised target band origin slot
-      const origX = gx + 125;
-      const origY = 404;
-      // Dashed cutout hole once lifted
-      if (moveT > 0.05) {
-        ctx.save();
-        ctx.strokeStyle = "rgba(244, 63, 94, 0.7)";
-        ctx.lineWidth = 2.5;
-        ctx.setLineDash([7, 5]);
-        box(origX - 10, origY - 12, 200, 46, 8, "rgba(244, 63, 94, 0.08)", "rgba(244, 63, 94, 0.7)", 2.5);
-        ctx.restore();
-      } else {
-        // Red ring before cut
-        ctx.strokeStyle = C.target;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.ellipse(origX + 90, origY + 10, 118, 34, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // Scalpel slicing along the target band during cutT
-      const scalpelX = origX - 20 + cutT * 220;
-      const scalpelY = origY - 14 - Math.sin(cutT * Math.PI) * 14;
-      const scalpelAlpha = moveT > 0.4 ? Math.max(0.25, 1 - (moveT - 0.4) * 1.4) : 1;
-      ctx.save();
-      ctx.globalAlpha = scalpelAlpha;
-      ctx.translate(scalpelX, scalpelY);
-      ctx.rotate(-0.55);
-      // Blade
-      ctx.fillStyle = "#e2e8f0";
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(54, -14);
-      ctx.lineTo(54, 4);
-      ctx.closePath();
-      ctx.fill();
-      // Handle
-      box(52, -12, 130, 18, 6, "#64748b", "#cbd5e1", 1.5);
-      ctx.restore();
-
-      // Right: Microcentrifuge (Eppendorf) tube
-      const tx = 860, ty = 210;
-      // Tube cap (open)
-      ctx.save();
-      ctx.strokeStyle = "#94a3b8";
-      ctx.fillStyle = "rgba(148, 163, 184, 0.16)";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(tx - 92, ty - 54, 108, 22, 8);
-      ctx.fill();
-      ctx.stroke();
-
-      // Tube conical body
-      ctx.beginPath();
-      ctx.moveTo(tx - 88, ty);
-      ctx.lineTo(tx + 88, ty);
-      ctx.lineTo(tx + 82, ty + 230);
-      ctx.quadraticCurveTo(tx + 72, ty + 390, tx, ty + 420);
-      ctx.quadraticCurveTo(tx - 72, ty + 390, tx - 82, ty + 230);
-      ctx.closePath();
-      ctx.fillStyle = "rgba(18, 36, 66, 0.72)";
-      ctx.fill();
-      ctx.strokeStyle = "#93c5fd";
-      ctx.lineWidth = 3.5;
-      ctx.stroke();
-
-      // Buffer liquid inside bottom of tube
-      ctx.save();
-      ctx.clip();
-      const liqY = ty + 245;
-      ctx.fillStyle = glowT > 0.2 ? "rgba(52, 211, 153, 0.26)" : "rgba(56, 189, 248, 0.22)";
-      ctx.fillRect(tx - 95, liqY, 190, 200);
-      ctx.strokeStyle = glowT > 0.2 ? C.scar : C.dnaB;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(tx - 85, liqY);
-      ctx.quadraticCurveTo(tx, liqY + Math.sin(idle * 3) * 5, tx + 85, liqY);
-      ctx.stroke();
-      ctx.restore();
-      ctx.restore();
-
-      // Moving gel slice -> drops into tube!
-      const sx0 = origX + 90, sy0 = origY + 10;
-      const sx1 = tx, sy1 = ty + 318;
-      const pieceX = sx0 + (sx1 - sx0) * moveT;
-      const pieceY = sy0 + (sy1 - sy0) * moveT - Math.sin(moveT * Math.PI) * 260;
-
-      // Dashed trajectory arc
-      ctx.save();
-      ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
-      ctx.lineWidth = 3;
-      ctx.setLineDash([8, 8]);
-      ctx.beginPath();
-      ctx.moveTo(sx0 + 100, sy0 - 40);
-      ctx.quadraticCurveTo((sx0 + sx1) * 0.5, 96, tx, ty - 18);
-      ctx.stroke();
-      ctx.restore();
-
-      // Gel slice cube
-      const sliceScale = 1 - glowT * 0.35;
-      ctx.save();
-      ctx.translate(pieceX, pieceY);
-      ctx.scale(sliceScale, sliceScale);
-      box(-88, -14, 176, 28, 6, "rgba(251, 191, 36, 0.24)", C.target, 2.5);
-      box(-74, -6, 148, 12, 4, C.rapd, null);
-      ctx.restore();
-
-      // Purified DNA strands emerging cleanly below/inside tube
-      if (glowT > 0.1) {
-        ctx.save();
-        ctx.globalAlpha = glowT;
-        for (let k = 0; k < 2; k++) {
-          const dy = ty + 280 + k * 28;
-          ctx.strokeStyle = k === 0 ? C.dnaA : C.dnaB;
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.moveTo(tx - 44, dy);
-          ctx.lineTo(tx + 44, dy);
-          ctx.stroke();
+        // Filled sample glow inside well once dripped
+        if (dripT > 0.6) {
+          ctx.fillStyle = PAL.mustard;
+          ctx.fillRect(lx - 50, gelY + 78, 100, 10);
         }
-        ctx.restore();
-      }
 
-      // Clean tube label
-      box(656, 680, 412, 72, 16, C.panel, glowT > 0.4 ? C.scar : C.border, 2);
-      ctx.fillStyle = "#d1fae5";
-      ctx.font = '700 25px "Segoe UI", system-ui, sans-serif';
-      ctx.textAlign = "center";
-      ctx.fillText("Tüpte Saflaştırılmış DNA", 862, 725);
-    }
+        // Stage 2+: Bands migrate down
+        if (runT > 0.01) {
+          for (let b = 0; b < lane.bands.length; b++) {
+            const frac = lane.bands[b];
+            const isTarget = Math.abs(frac - TARGET_Y) < 0.01;
+            const destY = gelY + 114 + frac * (gelH - 148);
+            const curY = gelY + 90 + (destY - (gelY + 90)) * runT;
 
-    // -----------------------------------------------------------------------
-    // STEP 3 (S7) — Clone: Plasmid ligation -> E. coli -> White colony
-    // -----------------------------------------------------------------------
-    function drawStep3(p, idle) {
-      const s1 = easeOutCubic(Math.min(1, p / 0.38));
-      const s2 = easeOutCubic(Math.max(0, (p - 0.28) / 0.38));
-      const s3 = easeOutCubic(Math.max(0, (p - 0.56) / 0.44));
+            Paper.drawRect(ctx, lx - 54, curY - 8, 108, isTarget ? 19 : 14, {
+              fill: isTarget ? PAL.mustard : PAL.charcoal,
+              shadow: isTarget ? 0.8 : 0.4,
+              darkGrain: !isTarget,
+              seed: 540 + i * 20 + b,
+              jitter: 1.0
+            });
 
-      ctx.textAlign = "left";
-      ctx.fillStyle = C.scar;
-      ctx.font = '700 28px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Plazmid Ligasyonu → E. coli Transformasyonu → Beyaz Koloni Seçimi", 46, 56);
-
-      // 3 clean stage boxes
-      const yTop = 104, boxH = 668, boxW = 340;
-      const x1 = 36, x2 = 418, x3 = 800;
-
-      // Stage 1: Plasmid + Insert ligation
-      box(x1, yTop, boxW, boxH, 20, C.panel, C.border, 1.5);
-      ctx.fillStyle = "#bae6fd";
-      ctx.font = '700 26px "Segoe UI", system-ui, sans-serif';
-      ctx.textAlign = "center";
-      ctx.fillText("1. Plazmid + Ligasyon", x1 + boxW * 0.5, yTop + 48);
-
-      const pcx = x1 + boxW * 0.5, pcy = yTop + 335, pr = 112;
-      // Plasmid backbone arc (leaves gap at top for insert)
-      ctx.strokeStyle = C.dnaB;
-      ctx.lineWidth = 14;
-      ctx.beginPath();
-      ctx.arc(pcx, pcy, pr, -Math.PI * 0.28, Math.PI * 1.28);
-      ctx.stroke();
-
-      // lacZ marker arc label cleanly below ring
-      ctx.fillStyle = C.muted;
-      ctx.font = '600 22px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Plazmid vektör (lacZ)", pcx, pcy + pr + 54);
-
-      // Insert fragment sliding smoothly into the top gap
-      const insOffsetY = (1 - s1) * -130;
-      ctx.save();
-      ctx.translate(0, insOffsetY);
-      ctx.strokeStyle = C.dnaA;
-      ctx.lineWidth = 15;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.arc(pcx, pcy, pr, -Math.PI * 0.70, -Math.PI * 0.30);
-      ctx.stroke();
-      // Yellow RAPD ends on insert
-      ctx.fillStyle = C.rapd;
-      ctx.beginPath();
-      ctx.arc(pcx + Math.cos(-Math.PI * 0.70) * pr, pcy + Math.sin(-Math.PI * 0.70) * pr, 9, 0, Math.PI * 2);
-      ctx.arc(pcx + Math.cos(-Math.PI * 0.30) * pr, pcy + Math.sin(-Math.PI * 0.30) * pr, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      ctx.fillStyle = "#fed7aa";
-      ctx.font = '700 23px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Hedef DNA (insert)", pcx, yTop + 132);
-
-      // Arrow 1 -> 2
-      arrow(x1 + boxW + 4, yTop + boxH * 0.5, x2 - 4, yTop + boxH * 0.5, C.dnaB, 4);
-
-      // Stage 2: E. coli transformation
-      box(x2, yTop, boxW, boxH, 20, C.panel, C.border, 1.5);
-      ctx.fillStyle = "#bae6fd";
-      ctx.font = '700 26px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("2. E. coli içine aktar", x2 + boxW * 0.5, yTop + 48);
-
-      const ecx = x2 + boxW * 0.5, ecy = yTop + 335;
-      // Capsule bacterium
-      ctx.save();
-      ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
-      ctx.strokeStyle = "#60a5fa";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(ecx - 120, ecy - 68, 240, 136, 68);
-      ctx.fill();
-      ctx.stroke();
-      // Inner membrane
-      ctx.strokeStyle = "rgba(147, 197, 253, 0.4)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(ecx - 108, ecy - 56, 216, 112, 56);
-      ctx.stroke();
-      ctx.restore();
-
-      // Recombinant plasmid moving into E. coli
-      const pEnterX = ecx - 90 + s2 * 90;
-      const pEnterY = ecy - 140 + s2 * 140;
-      ctx.save();
-      ctx.translate(pEnterX, pEnterY);
-      ctx.rotate(isStatic() ? 0 : idle * 0.6);
-      ctx.strokeStyle = C.dnaB;
-      ctx.lineWidth = 7;
-      ctx.beginPath();
-      ctx.arc(0, 0, 32, -Math.PI * 0.25, Math.PI * 1.25);
-      ctx.stroke();
-      ctx.strokeStyle = C.dnaA;
-      ctx.beginPath();
-      ctx.arc(0, 0, 32, -Math.PI * 0.72, -Math.PI * 0.28);
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.fillStyle = C.soft;
-      ctx.font = 'italic 700 26px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("E. coli", ecx, ecy + 114);
-      ctx.font = '600 22px "Segoe UI", system-ui, sans-serif';
-      ctx.fillStyle = C.muted;
-      ctx.fillText("Rekombinant hücre", ecx, ecy + 150);
-
-      // Arrow 2 -> 3
-      arrow(x2 + boxW + 4, yTop + boxH * 0.5, x3 - 4, yTop + boxH * 0.5, C.scar, 4);
-
-      // Stage 3: Petri dish blue/white screening
-      box(x3, yTop, boxW, boxH, 20, C.panel, C.scar, 2);
-      ctx.fillStyle = "#a7f3d0";
-      ctx.font = '700 26px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("3. Mavi / Beyaz Koloni", x3 + boxW * 0.5, yTop + 48);
-
-      const dcx = x3 + boxW * 0.5, dcy = yTop + 310, dr = 132;
-      // Agar plate
-      ctx.beginPath();
-      ctx.arc(dcx, dcy, dr, 0, Math.PI * 2);
-      ctx.fillStyle = "#0a1c34";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
-      ctx.lineWidth = 4;
-      ctx.stroke();
-
-      // Colonies: blue (empty vector) & white (insert present)
-      const colonies = [
-        { dx: -68, dy: -56, white: false },
-        { dx: -16, dy: -74, white: false },
-        { dx:  56, dy: -48, white: true  },
-        { dx: -74, dy:  18, white: false },
-        { dx:   8, dy:   6, white: true, pick: true },
-        { dx:  74, dy:  32, white: false },
-        { dx: -38, dy:  74, white: true  },
-        { dx:  34, dy:  82, white: false }
-      ];
-
-      for (let i = 0; i < colonies.length; i++) {
-        const col = colonies[i];
-        const rx = dcx + col.dx;
-        const ry = dcy + col.dy;
-        const r = col.pick ? 15 : 12;
-        ctx.save();
-        ctx.globalAlpha = Math.min(1, s3 * 1.4);
-        ctx.beginPath();
-        ctx.arc(rx, ry, r, 0, Math.PI * 2);
-        ctx.fillStyle = col.white ? "#f8fafc" : "#2563eb";
-        ctx.fill();
-        ctx.strokeStyle = col.white ? "#cbd5e1" : "#60a5fa";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Highlight selected white colony with emerald ring
-        if (col.pick && s3 > 0.35) {
-          const pulse = isStatic() ? 1 : 1 + Math.sin(idle * 4.5) * 0.08;
-          ctx.strokeStyle = C.scar;
-          ctx.lineWidth = 4;
-          ctx.shadowColor = C.scar;
-          ctx.shadowBlur = 14;
-          ctx.beginPath();
-          ctx.arc(rx, ry, 28 * pulse, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // Legend clearly below petri dish
-      ctx.textAlign = "left";
-      ctx.beginPath();
-      ctx.arc(x3 + 48, yTop + 504, 10, 0, Math.PI * 2);
-      ctx.fillStyle = "#2563eb";
-      ctx.fill();
-      ctx.fillStyle = C.muted;
-      ctx.font = '600 22px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Mavi: boş vektör", x3 + 70, yTop + 512);
-
-      ctx.beginPath();
-      ctx.arc(x3 + 48, yTop + 550, 10, 0, Math.PI * 2);
-      ctx.fillStyle = "#f8fafc";
-      ctx.fill();
-      ctx.fillStyle = "#a7f3d0";
-      ctx.font = '700 23px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Beyaz: insert var ✓", x3 + 70, yTop + 558);
-
-      box(x3 + 28, yTop + 586, boxW - 56, 52, 12, "rgba(52, 211, 153, 0.16)", C.scar, 1.5);
-      ctx.fillStyle = "#ecfdf5";
-      ctx.font = '700 23px "Segoe UI", system-ui, sans-serif';
-      ctx.textAlign = "center";
-      ctx.fillText("Beyaz koloni seçilir", x3 + boxW * 0.5, yTop + 620);
-    }
-
-    // -----------------------------------------------------------------------
-    // STEP 4 (S8) — Sanger Chromatogram + Typewriter Sequence (10 nt yellow ends)
-    // -----------------------------------------------------------------------
-    function drawStep4(p) {
-      const sweep = easeOutCubic(Math.min(1, p / 0.85));
-      const typedCount = Math.max(1, Math.round(FULL_SEQ.length * sweep));
-
-      ctx.textAlign = "left";
-      ctx.fillStyle = C.dnaB;
-      ctx.font = '700 28px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Sanger Kromatogramı ve Okunan DNA Dizisi", 46, 56);
-
-      // Legend for 4 bases (top-right, no overlap)
-      const bases = ["A", "C", "G", "T"];
-      for (let i = 0; i < 4; i++) {
-        const bx = W - 280 + i * 62;
-        box(bx, 28, 48, 34, 8, "rgba(15, 29, 56, 0.9)", BASE_COLOR[bases[i]], 2);
-        ctx.fillStyle = BASE_COLOR[bases[i]];
-        ctx.font = '800 22px "Cascadia Mono", Consolas, monospace';
-        ctx.textAlign = "center";
-        ctx.fillText(bases[i], bx + 24, 53);
-      }
-
-      // Top panel: Chromatogram
-      const cx = 36, cy = 88, cw = W - 72, ch = 368;
-      box(cx, cy, cw, ch, 20, "#071326", C.border, 1.5);
-
-      const baselineY = cy + ch - 44;
-      const plotX = cx + 38;
-      const plotW = cw - 76;
-      const stepX = plotW / (FULL_SEQ.length - 1);
-
-      // Yellow shaded zones under first 10 nt and last 10 nt in chromatogram
-      ctx.fillStyle = "rgba(251, 191, 36, 0.11)";
-      ctx.fillRect(plotX - 10, cy + 20, stepX * 9 + 20, ch - 42);
-      ctx.fillRect(plotX + stepX * (FULL_SEQ.length - 10) - 10, cy + 20, stepX * 9 + 20, ch - 42);
-
-      // Baseline
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(plotX - 12, baselineY);
-      ctx.lineTo(plotX + plotW + 12, baselineY);
-      ctx.stroke();
-
-      // Draw Gaussian peaks for each of the 4 channels
-      const visibleX = plotX + plotW * sweep;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(plotX - 16, cy + 12, visibleX - (plotX - 16) + 12, ch - 24);
-      ctx.clip();
-
-      for (let bi = 0; bi < 4; bi++) {
-        const chBase = bases[bi];
-        ctx.strokeStyle = BASE_COLOR[chBase];
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        for (let px = 0; px <= plotW; px += 4) {
-          let val = 0;
-          for (let k = 0; k < FULL_SEQ.length; k++) {
-            if (FULL_SEQ[k] !== chBase) continue;
-            const center = k * stepX;
-            const d = (px - center) / (stepX * 0.36);
-            if (Math.abs(d) < 3.2) {
-              const amp = 155 + ((k * 37) % 68);
-              val += amp * Math.exp(-d * d);
+            if (isTarget && i === 2) {
+              targetX = lx;
+              targetY = destY + 1;
             }
           }
-          const y = baselineY - Math.min(265, val);
-          if (px === 0) ctx.moveTo(plotX + px, y);
-          else ctx.lineTo(plotX + px, y);
         }
+      }
+
+      // Stage 3: Hand-cut terracotta oval ring around Lane 3 polymorphic band
+      if (ringT > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = ringT;
+        const sc = 1.25 - 0.25 * ringT;
+        ctx.translate(targetX, targetY);
+        ctx.scale(sc, sc);
+        Paper.drawShape(ctx, c => {
+          c.beginPath();
+          c.ellipse(0, 0, 84, 36, -0.03, 0, Math.PI * 2);
+          c.moveTo(70, 0);
+          c.ellipse(0, 0, 70, 23, -0.03, 0, Math.PI * 2, true);
+        }, { fill: PAL.terracotta, shadow: 1.0 });
+        ctx.restore();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // S6 (slide 2) — Cut & Purify: stages 0..2
+    // 0: scalpel slices band | 1: slice arcs into tube | 2: gel tag & DNA purified
+    // -----------------------------------------------------------------------
+    function drawS6(ctx, st, t) {
+      const cutT  = st === 0 ? t : 1;
+      const moveT = st < 1 ? 0 : (st === 1 ? t : 1);
+      const tagT  = st < 2 ? 0 : (st === 2 ? t : 1);
+
+      // Left: Zoomed cut-paper gel block
+      const gx = 38, gy = 48, gw = 460, gh = 660;
+      Paper.drawRect(ctx, gx, gy, gw, gh, {
+        fill: PAL.cream,
+        shadow: 1.3,
+        seed: 601,
+        stroke: PAL.dustyBlue,
+        strokeWidth: 4,
+        angle: -0.005
+      });
+
+      Paper.drawTag(ctx, gx + gw * 0.5, gy + 40, "Jelden Hedef Bant Kesimi", {
+        fill: PAL.dustyBlue,
+        textColor: PAL.cardstock,
+        fontSize: 25,
+        padX: 22,
+        padY: 8,
+        align: "center",
+        seed: 602
+      });
+
+      const bandYs = [168, 266, 368, 480, 586];
+      for (let i = 0; i < bandYs.length; i++) {
+        if (i === 2) continue;
+        Paper.drawRect(ctx, gx + 135, bandYs[i], 190, 16, {
+          fill: PAL.charcoal,
+          shadow: 0.4,
+          darkGrain: true,
+          seed: 610 + i
+        });
+      }
+
+      const origX = gx + 130, origY = 360;
+      if (moveT > 0.05) {
+        ctx.save();
+        ctx.strokeStyle = PAL.terracotta;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 6]);
+        ctx.strokeRect(origX - 12, origY - 12, 224, 48);
+        ctx.restore();
+      } else {
+        Paper.drawShape(ctx, c => {
+          c.beginPath();
+          c.ellipse(origX + 100, origY + 12, 126, 38, 0, 0, Math.PI * 2);
+          c.moveTo(origX + 214, origY + 12);
+          c.ellipse(origX + 100, origY + 12, 114, 27, 0, 0, Math.PI * 2, true);
+        }, { fill: PAL.terracotta, shadow: 0.8 });
+      }
+
+      // Cut-paper scalpel gliding across band
+      const scX = origX - 24 + cutT * 238;
+      const scY = origY - 10 - Math.sin(cutT * Math.PI) * 18;
+      ctx.save();
+      ctx.globalAlpha = moveT > 0.4 ? 0.35 : 1;
+      ctx.translate(scX, scY);
+      ctx.rotate(-0.55);
+      Paper.drawShape(ctx, c => {
+        c.beginPath();
+        c.moveTo(0, 0); c.lineTo(62, -16); c.lineTo(62, 6); c.closePath();
+      }, { fill: PAL.bluePale, shadow: 0.7, stroke: PAL.blueDk, strokeWidth: 1.5 });
+      Paper.drawRect(ctx, 60, -14, 148, 22, { fill: PAL.terracotta, shadow: 0.8, seed: 620 });
+      ctx.restore();
+
+      // Right: Cut-paper Eppendorf microcentrifuge tube
+      const tx = 834, ty = 148;
+      // Open cap
+      Paper.drawRect(ctx, tx - 98, ty - 48, 114, 24, { fill: PAL.creamDeep, shadow: 0.7, stroke: PAL.charcoal, strokeWidth: 2.5, seed: 630 });
+      // Tube body
+      Paper.drawShape(ctx, c => {
+        c.beginPath();
+        c.moveTo(tx - 92, ty);
+        c.lineTo(tx + 92, ty);
+        c.lineTo(tx + 84, ty + 224);
+        c.quadraticCurveTo(tx + 74, ty + 382, tx, ty + 414);
+        c.quadraticCurveTo(tx - 74, ty + 382, tx - 84, ty + 224);
+        c.closePath();
+      }, { fill: PAL.cardstock, shadow: 1.3, stroke: PAL.charcoal, strokeWidth: 3.5 });
+
+      // Buffer liquid layer in bottom cone
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(tx - 84, ty + 236);
+      ctx.lineTo(tx + 84, ty + 236);
+      ctx.quadraticCurveTo(tx + 72, ty + 378, tx, ty + 408);
+      ctx.quadraticCurveTo(tx - 72, ty + 378, tx - 84, ty + 236);
+      ctx.closePath();
+      ctx.fillStyle = moveT > 0.7 ? PAL.sagePale : PAL.bluePale;
+      ctx.fill();
+      ctx.restore();
+
+      // Dotted trajectory arc
+      ctx.save();
+      ctx.strokeStyle = PAL.terracotta;
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([9, 8]);
+      ctx.beginPath();
+      ctx.moveTo(origX + 190, origY - 24);
+      ctx.quadraticCurveTo(590, 52, tx, ty - 16);
+      ctx.stroke();
+      ctx.restore();
+
+      // Excised gel slice moving into tube
+      const sx0 = origX + 100, sy0 = origY + 12;
+      const sx1 = tx, sy1 = ty + 310;
+      const px = sx0 + (sx1 - sx0) * moveT;
+      const py = sy0 + (sy1 - sy0) * moveT - Math.sin(moveT * Math.PI) * 250;
+      const sScale = 1 - moveT * 0.35;
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.scale(sScale, sScale);
+      Paper.drawRect(ctx, -96, -16, 192, 32, { fill: PAL.mustardPale, shadow: 0.9, stroke: PAL.terracotta, strokeWidth: 2.5, seed: 640 });
+      Paper.drawRect(ctx, -82, -7, 164, 14, { fill: PAL.mustard, shadow: 0.3, seed: 641 });
+      ctx.restore();
+
+      // Purified DNA strands visible inside tube at end of stage 1+
+      if (moveT > 0.75) {
+        Paper.drawRect(ctx, tx - 48, ty + 266, 96, 8, { fill: PAL.terracotta, shadow: 0.25, seed: 650, jitter: 0.6 });
+        Paper.drawRect(ctx, tx - 48, ty + 282, 96, 8, { fill: PAL.dustyBlue,  shadow: 0.25, seed: 651, jitter: 0.6 });
+      }
+
+      // Stage 2: Bottom paper badge ("Agaroz / poliakrilamit jel (H)")
+      if (tagT > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = tagT;
+        Paper.drawTag(ctx, tx, 648, "Saflaştırılmış DNA · Agaroz / poliakrilamit jel", {
+          fill: PAL.sage,
+          textColor: PAL.cardstock,
+          fontSize: 24,
+          padX: 22,
+          padY: 12,
+          align: "center",
+          seed: 660
+        });
+        ctx.restore();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // S7 (slide 3) — Clone: stages 0..4
+    // 0: plasmid opens | 1: fragment ligates | 2: enters E. coli | 3: petri colonies | 4: white selected
+    // -----------------------------------------------------------------------
+    function drawS7(ctx, st, t) {
+      const yTop = 26, boxH = 700, boxW = 336;
+      const x1 = 22, x2 = 392, x3 = 762;
+
+      // Panel 1: Plasmid opens (Stage 0) & Insert ligates (Stage 1)
+      Paper.drawRect(ctx, x1, yTop, boxW, boxH, { fill: PAL.cardstock, shadow: 1.2, seed: 701, angle: -0.004 });
+      Paper.drawTag(ctx, x1 + boxW * 0.5, yTop + 40, "1. Plazmid + Ligasyon", {
+        fill: PAL.dustyBlue, textColor: PAL.cardstock, fontSize: 24, padX: 18, padY: 8, align: "center", seed: 702
+      });
+
+      const pcx = x1 + boxW * 0.5, pcy = yTop + 344, pr = 108;
+      const openT = st === 0 ? t : 1;
+      const gapAng = 0.24 * openT;
+
+      // Dusty-blue plasmid ring
+      ctx.save();
+      ctx.strokeStyle = PAL.dustyBlue;
+      ctx.lineWidth = 18;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(pcx, pcy, pr, -Math.PI * 0.5 + gapAng + 0.14, Math.PI * 1.5 - gapAng - 0.14);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = PAL.inkSoft;
+      ctx.font = Paper.fSans(24, 700);
+      ctx.textAlign = "center";
+      ctx.fillText("Plazmid vektör (lacZ)", pcx, pcy + pr + 58);
+
+      // Stage 1+: Target insert slides in and ligates
+      if (st >= 1) {
+        const ligT = st === 1 ? t : 1;
+        const insY = (1 - ligT) * -130;
+        ctx.save();
+        ctx.translate(0, insY);
+        ctx.strokeStyle = PAL.terracotta;
+        ctx.lineWidth = 19;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(pcx, pcy, pr, -Math.PI * 0.5 - 0.34, -Math.PI * 0.5 + 0.34);
         ctx.stroke();
+        // Mustard RAPD ends
+        ctx.fillStyle = PAL.mustard;
+        ctx.beginPath();
+        ctx.arc(pcx + Math.cos(-Math.PI * 0.5 - 0.34) * pr, pcy + Math.sin(-Math.PI * 0.5 - 0.34) * pr, 10, 0, Math.PI * 2);
+        ctx.arc(pcx + Math.cos(-Math.PI * 0.5 + 0.34) * pr, pcy + Math.sin(-Math.PI * 0.5 + 0.34) * pr, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        Paper.drawTag(ctx, pcx, yTop + 132, "Hedef DNA (insert)", {
+          fill: PAL.terraPale, textColor: PAL.ink, fontSize: 24, padX: 16, padY: 6, align: "center", seed: 705
+        });
+      }
+
+      // Panel 2: E. coli transformation (Stage 2+)
+      if (st >= 2) {
+        const ecT = st === 2 ? t : 1;
+        Paper.drawArrow(ctx, x1 + boxW + 4, yTop + boxH * 0.5, x2 - 4, yTop + boxH * 0.5, PAL.terracotta, 4);
+        Paper.drawRect(ctx, x2, yTop, boxW, boxH, { fill: PAL.cardstock, shadow: 1.2, seed: 710, angle: 0.004 });
+        Paper.drawTag(ctx, x2 + boxW * 0.5, yTop + 40, "2. E. coli içine aktar", {
+          fill: PAL.dustyBlue, textColor: PAL.cardstock, fontSize: 24, padX: 18, padY: 8, align: "center", seed: 711
+        });
+
+        const ecx = x2 + boxW * 0.5, ecy = yTop + 344;
+        // Cut-paper capsule E. coli
+        Paper.drawShape(ctx, c => { c.beginPath(); c.roundRect(ecx - 122, ecy - 70, 244, 140, 70); }, {
+          fill: PAL.cream, shadow: 0.9, stroke: PAL.blueDk, strokeWidth: 4
+        });
+        Paper.drawShape(ctx, c => { c.beginPath(); c.roundRect(ecx - 106, ecy - 54, 212, 108, 54); }, {
+          fill: PAL.bluePale, shadow: 0, stroke: PAL.dustyBlue, strokeWidth: 2
+        });
+
+        // Plasmid entering cell
+        const px = ecx - 96 + ecT * 96;
+        const py = ecy - 135 + ecT * 135;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.strokeStyle = PAL.blueDk; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.arc(0, 0, 32, -Math.PI * 0.25, Math.PI * 1.25); ctx.stroke();
+        ctx.strokeStyle = PAL.terracotta;
+        ctx.beginPath(); ctx.arc(0, 0, 32, -Math.PI * 0.72, -Math.PI * 0.28); ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = PAL.ink;
+        ctx.font = 'italic 700 28px Georgia, serif';
+        ctx.textAlign = "center";
+        ctx.fillText("E. coli", ecx, ecy + 114);
+        ctx.font = Paper.fSans(24, 600);
+        ctx.fillStyle = PAL.inkSoft;
+        ctx.fillText("Rekombinant hücre", ecx, ecy + 150);
+      }
+
+      // Panel 3: Petri dish (Stage 3) & White colony selected (Stage 4)
+      if (st >= 3) {
+        const petT = st === 3 ? t : 1;
+        const pickT = st < 4 ? 0 : (st === 4 ? t : 1);
+        Paper.drawArrow(ctx, x2 + boxW + 4, yTop + boxH * 0.5, x3 - 4, yTop + boxH * 0.5, PAL.sageDk, 4);
+        Paper.drawRect(ctx, x3, yTop, boxW, boxH, { fill: PAL.cardstock, shadow: 1.2, seed: 720, stroke: PAL.sage, strokeWidth: 3 });
+        Paper.drawTag(ctx, x3 + boxW * 0.5, yTop + 40, "3. Mavi / Beyaz Koloni", {
+          fill: PAL.sage, textColor: PAL.cardstock, fontSize: 24, padX: 18, padY: 8, align: "center", seed: 721
+        });
+
+        const dcx = x3 + boxW * 0.5, dcy = yTop + 304, dr = 128;
+        Paper.drawShape(ctx, c => { c.beginPath(); c.arc(dcx, dcy, dr, 0, Math.PI * 2); }, {
+          fill: PAL.cream, shadow: 0.9, stroke: PAL.charcoal, strokeWidth: 3.5
+        });
+
+        const cols = [
+          { dx: -64, dy: -54, white: false },
+          { dx: -14, dy: -74, white: false },
+          { dx:  54, dy: -46, white: true  },
+          { dx: -72, dy:  20, white: false },
+          { dx:   8, dy:   6, white: true, pick: true },
+          { dx:  70, dy:  32, white: false },
+          { dx: -36, dy:  72, white: true  },
+          { dx:  34, dy:  80, white: false }
+        ];
+
+        for (let i = 0; i < cols.length; i++) {
+          const col = cols[i];
+          const r = (col.pick ? 16 : 13) * petT;
+          if (r < 1) continue;
+          Paper.drawShape(ctx, c => { c.beginPath(); c.arc(dcx + col.dx, dcy + col.dy, r, 0, Math.PI * 2); }, {
+            fill: col.white ? PAL.cardstock : PAL.dustyBlue,
+            shadow: 0.45,
+            stroke: col.white ? PAL.charcoal : PAL.blueDk,
+            strokeWidth: 2
+          });
+          if (col.pick && pickT > 0.05) {
+            ctx.save();
+            ctx.globalAlpha = pickT;
+            Paper.drawShape(ctx, c => {
+              c.beginPath();
+              c.arc(dcx + col.dx, dcy + col.dy, 31, 0, Math.PI * 2);
+              c.moveTo(dcx + col.dx + 23, dcy + col.dy);
+              c.arc(dcx + col.dx, dcy + col.dy, 23, 0, Math.PI * 2, true);
+            }, { fill: PAL.terracotta, shadow: 0.7 });
+            ctx.restore();
+          }
+        }
+
+        // Legend cleanly below petri dish
+        ctx.textAlign = "left";
+        ctx.fillStyle = PAL.blueDk;
+        ctx.beginPath(); ctx.arc(x3 + 40, yTop + 496, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = PAL.inkSoft; ctx.font = Paper.fSans(24, 600);
+        ctx.fillText("Mavi: boş vektör", x3 + 62, yTop + 504);
+
+        ctx.fillStyle = PAL.cardstock; ctx.strokeStyle = PAL.charcoal; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x3 + 40, yTop + 544, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = PAL.ink; ctx.font = Paper.fSans(24, 700);
+        ctx.fillText("Beyaz: insert var ✓", x3 + 62, yTop + 552);
+
+        if (pickT > 0.05) {
+          ctx.save();
+          ctx.globalAlpha = pickT;
+          Paper.drawTag(ctx, x3 + boxW * 0.5, yTop + 622, "Beyaz koloni seçilir", {
+            fill: PAL.sage, textColor: PAL.cardstock, fontSize: 25, padX: 24, padY: 11, align: "center", seed: 730
+          });
+          ctx.restore();
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // S8 (slide 4) — Sequence: stages 0..2
+    // 0: Sanger chromatogram peaks | 1: sequence types out | 2: 10 nt mustard ends
+    // -----------------------------------------------------------------------
+    function drawS8(ctx, st, t) {
+      const peakT = st === 0 ? t : 1;
+      const typeT = st < 1 ? 0 : (st === 1 ? t : 1);
+      const endT  = st < 2 ? 0 : (st === 2 ? t : 1);
+
+      // Top panel: Sanger Chromatogram on cream paper
+      const cx = 24, cy = 22, cw = W - 48, ch = 368;
+      Paper.drawRect(ctx, cx, cy, cw, ch, { fill: PAL.cardstock, shadow: 1.2, seed: 801 });
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = PAL.ink;
+      ctx.font = Paper.fSans(26, 800);
+      ctx.fillText("Sanger Kromatogramı (A · C · G · T)", cx + 28, cy + 44);
+
+      const bases = ["A", "C", "G", "T"];
+      for (let i = 0; i < 4; i++) {
+        Paper.drawTag(ctx, cx + cw - 246 + i * 58, cy + 40, bases[i], {
+          fill: BASE_COL[bases[i]],
+          textColor: PAL.cardstock,
+          fontSize: 24,
+          padX: 12,
+          padY: 5,
+          align: "center",
+          mono: true,
+          seed: 805 + i
+        });
+      }
+
+      const baseY = cy + ch - 42;
+      const plotX = cx + 36;
+      const plotW = cw - 72;
+      const stepX = plotW / (FULL_SEQ.length - 1);
+
+      // Mustard shaded paper bands under first & last 10 nt (appear Stage 2)
+      if (endT > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = endT * 0.45;
+        ctx.fillStyle = PAL.mustardPale;
+        ctx.fillRect(plotX - 8, cy + 72, stepX * 9 + 16, baseY - (cy + 72));
+        ctx.fillRect(plotX + stepX * 26 - 8, cy + 72, stepX * 9 + 16, baseY - (cy + 72));
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = PAL.inkSoft;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(plotX - 10, baseY); ctx.lineTo(plotX + plotW + 10, baseY); ctx.stroke();
+
+      // Pre-computed Sanger Gaussian peaks (drawn via Path2D at 60 FPS)
+      const clipW = (plotW + 24) * peakT;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(plotX - 12, cy + 70, clipW, ch - 84);
+      ctx.clip();
+      for (let bi = 0; bi < 4; bi++) {
+        ctx.strokeStyle = BASE_COL[S8_BASES[bi]];
+        ctx.lineWidth = 3.4;
+        ctx.stroke(S8_PATHS[bi]);
       }
       ctx.restore();
 
-      // Scanner playhead line during animation
-      if (!isStatic() && sweep < 0.99) {
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(visibleX, cy + 16);
-        ctx.lineTo(visibleX, baselineY);
-        ctx.stroke();
+      // Bottom panel: Typed DNA sequence (Stage 1+) & Mustard 10 nt end highlights (Stage 2)
+      if (st >= 1) {
+        const sx = 24, sy = 418, sw = W - 48, sh = 316;
+        Paper.drawRect(ctx, sx, sy, sw, sh, { fill: PAL.cardstock, shadow: 1.2, seed: 820 });
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = PAL.ink;
+        ctx.font = Paper.fSans(25, 800);
+        ctx.fillText("Okunan Dizi (5' → 3'):", sx + 28, sy + 44);
+
+        const cellW = 25.6;
+        const seqStartX = sx + 74;
+        const seqY = sy + 144;
+
+        ctx.font = Paper.fMono(24, 700);
+        ctx.fillStyle = PAL.terraDk;
+        ctx.textAlign = "right";
+        ctx.fillText("5'", seqStartX - 14, seqY + 8);
+        ctx.textAlign = "left";
+        ctx.fillText("3'", seqStartX + FULL_SEQ.length * cellW + 10, seqY + 8);
+
+        // Background strips behind ends & middle
+        Paper.drawRect(ctx, seqStartX - 4, seqY - 28, 10 * cellW + 6, 54, {
+          fill: endT > 0.2 ? PAL.mustard : PAL.cream,
+          shadow: endT > 0.2 ? 0.65 : 0.2,
+          stroke: endT > 0.2 ? PAL.mustardDk : PAL.creamDeep,
+          strokeWidth: 2,
+          seed: 830
+        });
+        Paper.drawRect(ctx, seqStartX + 10 * cellW + 4, seqY - 28, 16 * cellW - 8, 54, {
+          fill: PAL.cream,
+          shadow: 0.2,
+          stroke: PAL.dustyBlue,
+          strokeWidth: 1.8,
+          seed: 831
+        });
+        Paper.drawRect(ctx, seqStartX + 26 * cellW - 2, seqY - 28, 10 * cellW + 6, 54, {
+          fill: endT > 0.2 ? PAL.mustard : PAL.cream,
+          shadow: endT > 0.2 ? 0.65 : 0.2,
+          stroke: endT > 0.2 ? PAL.mustardDk : PAL.creamDeep,
+          strokeWidth: 2,
+          seed: 832
+        });
+
+        const typedCount = Math.max(1, Math.round(FULL_SEQ.length * typeT));
+        ctx.font = Paper.fMono(25, 700);
+        ctx.textAlign = "center";
+        for (let i = 0; i < typedCount; i++) {
+          const ch = FULL_SEQ[i];
+          const isEnd = i < 10 || i >= 26;
+          ctx.fillStyle = (isEnd && endT > 0.2) ? PAL.ink : BASE_COL[ch];
+          ctx.fillText(ch, seqStartX + i * cellW + cellW * 0.5, seqY + 8);
+        }
+
+        if (endT > 0.05) {
+          ctx.save();
+          ctx.globalAlpha = endT;
+          Paper.drawTag(ctx, seqStartX + 5 * cellW, sy + 244, "İlk 10 nt = RAPD", {
+            fill: PAL.mustardPale, textColor: PAL.ink, fontSize: 24, padX: 16, padY: 7, align: "center", seed: 840
+          });
+          Paper.drawTag(ctx, seqStartX + 18 * cellW, sy + 244, "İç özgül dizi", {
+            fill: PAL.bluePale, textColor: PAL.ink, fontSize: 24, padX: 16, padY: 7, align: "center", seed: 841
+          });
+          Paper.drawTag(ctx, seqStartX + 31 * cellW, sy + 244, "Son 10 nt = RAPD", {
+            fill: PAL.mustardPale, textColor: PAL.ink, fontSize: 24, padX: 16, padY: 7, align: "center", seed: 842
+          });
+          ctx.restore();
+        }
       }
-
-      // Bottom panel: Sequence readout (typewriter) with first & last 10 nt highlighted yellow
-      const sx = 36, sy = 486, sw = W - 72, sh = 310;
-      box(sx, sy, sw, sh, 20, C.panel, C.border, 1.5);
-
-      ctx.textAlign = "left";
-      ctx.fillStyle = C.soft;
-      ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Okunan Dizi (5' → 3'):", sx + 32, sy + 46);
-
-      // Draw 36 monospace characters cleanly in one row with distinct boxes for first 10 & last 10
-      const cellW = 28.5;
-      const seqStartX = sx + 74;
-      const seqY = sy + 148;
-
-      ctx.fillStyle = C.dnaA;
-      ctx.font = '700 24px "Cascadia Mono", Consolas, monospace';
-      ctx.textAlign = "right";
-      ctx.fillText("5'", seqStartX - 16, seqY + 8);
-      ctx.textAlign = "left";
-      ctx.fillText("3'", seqStartX + FULL_SEQ.length * cellW + 10, seqY + 8);
-
-      // Yellow box behind first 10 nt
-      box(seqStartX - 4, seqY - 30, 10 * cellW + 6, 54, 10, "rgba(251, 191, 36, 0.22)", C.rapd, 2.5);
-      // Blue/cyan box behind internal sequence
-      box(seqStartX + 10 * cellW + 4, seqY - 30, 16 * cellW - 8, 54, 10, "rgba(56, 189, 248, 0.10)", "rgba(56, 189, 248, 0.35)", 1.5);
-      // Yellow box behind last 10 nt
-      box(seqStartX + 26 * cellW - 2, seqY - 30, 10 * cellW + 6, 54, 10, "rgba(251, 191, 36, 0.22)", C.rapd, 2.5);
-
-      ctx.font = '800 27px "Cascadia Mono", Consolas, monospace';
-      ctx.textAlign = "center";
-      for (let i = 0; i < typedCount; i++) {
-        const ch = FULL_SEQ[i];
-        const isEnd = i < 10 || i >= 26;
-        ctx.fillStyle = isEnd ? "#fef08a" : BASE_COLOR[ch];
-        ctx.fillText(ch, seqStartX + i * cellW + cellW * 0.5, seqY + 8);
-      }
-
-      // Clean non-overlapping bracket labels below sequence
-      ctx.font = '700 23px "Segoe UI", system-ui, sans-serif';
-      ctx.fillStyle = C.rapd;
-      ctx.textAlign = "center";
-      ctx.fillText("İlk 10 nt = RAPD primeri", seqStartX + 5 * cellW, sy + 236);
-      ctx.fillText("Son 10 nt = RAPD primeri", seqStartX + 31 * cellW, sy + 236);
-
-      ctx.fillStyle = "#bae6fd";
-      ctx.fillText("İç özgül dizi (SCAR için yeni bilgi)", seqStartX + 18 * cellW, sy + 236);
-
-      // Subtle underline pointers under the 3 sections
-      ctx.strokeStyle = C.rapd;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(seqStartX + 4, sy + 196);
-      ctx.lineTo(seqStartX + 10 * cellW - 4, sy + 196);
-      ctx.moveTo(seqStartX + 26 * cellW + 4, sy + 196);
-      ctx.lineTo(seqStartX + 36 * cellW - 4, sy + 196);
-      ctx.stroke();
-
-      ctx.strokeStyle = C.dnaB;
-      ctx.beginPath();
-      ctx.moveTo(seqStartX + 10 * cellW + 10, sy + 196);
-      ctx.lineTo(seqStartX + 26 * cellW - 10, sy + 196);
-      ctx.stroke();
     }
 
     // -----------------------------------------------------------------------
-    // STEP 5 (S9) — Design SCAR Primers (2 paths) + Thermometer 36 -> 55 °C
+    // S9 (slide 5) — Design SCAR Primers: stages 0..4
+    // 0: Yol 1 (10+10=20-mer) | 1: Yol 2 (internal 20-21 nt) | 2: Thermometer 36->55 °C
+    // 3: 15-30 / 16-24 bp badge | 4: Takeaway stamp
     // -----------------------------------------------------------------------
-    function drawStep5(p) {
-      const snap = easeOutCubic(Math.min(1, p / 0.65));
-      const tempT = easeInOutCubic(Math.max(0, (p - 0.15) / 0.78));
-      const tempVal = Math.round(36 + (55 - 36) * tempT);
+    function drawS9(ctx, st, t) {
+      const snap1 = st === 0 ? t : 1;
+      const snap2 = st < 1 ? 0 : (st === 1 ? t : 1);
+      const tempT = st < 2 ? 0 : (st === 2 ? t : 1);
 
-      ctx.textAlign = "left";
-      ctx.fillStyle = C.scar;
-      ctx.font = '700 28px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("İki Primer Tasarım Yolu ve Bağlanma Sıcaklığı Artışı", 42, 54);
+      const lx = 20, lw = 768;
 
-      // Left panels (Path 1 top, Path 2 bottom)
-      const lx = 36, lw = 842;
+      // Top-left: Yol 1 (10 mustard + 10 sage = 20-mer)
+      Paper.drawRect(ctx, lx, 16, lw, 344, { fill: PAL.cardstock, shadow: 1.2, seed: 910, angle: -0.004 });
+      Paper.drawTag(ctx, lx + 24, 54, "Yol 1 · 10 + 10 = 20-mer (D05) · Marul 24-mer", {
+        fill: PAL.mustard, textColor: PAL.ink, fontSize: 24, padX: 18, padY: 8, seed: 911
+      });
 
-      // --- Path 1: Extend RAPD primer (10 yellow + 10 green = 20-mer) ---
-      box(lx, 84, lw, 336, 20, C.panel, "rgba(251, 191, 36, 0.42)", 2);
-      ctx.fillStyle = "#fde68a";
-      ctx.font = '800 26px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Yol 1 · RAPD Primerini Uzat (10 + 10 = 20-mer)", lx + 28, 128);
+      const dy1 = 192, dy2 = 248;
+      Paper.drawRect(ctx, lx + 38, dy1, lw - 76, 12, { fill: PAL.terracotta, shadow: 0.35, seed: 912, jitter: 0.9 });
+      Paper.drawRect(ctx, lx + 38, dy2, lw - 76, 12, { fill: PAL.dustyBlue,  shadow: 0.35, seed: 913, jitter: 0.9 });
+      ctx.strokeStyle = "rgba(36, 49, 57, 0.22)"; ctx.lineWidth = 2.5;
+      for (let rx = lx + 64; rx < lx + lw - 54; rx += 28) {
+        ctx.beginPath(); ctx.moveTo(rx, dy1 + 12); ctx.lineTo(rx, dy2); ctx.stroke();
+      }
 
-      // DNA strands
-      const dy1 = 232, dy2 = 286;
-      ctx.strokeStyle = C.dnaA;
-      ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.moveTo(lx + 42, dy1); ctx.lineTo(lx + lw - 42, dy1); ctx.stroke();
-      ctx.strokeStyle = C.dnaB;
-      ctx.beginPath(); ctx.moveTo(lx + 42, dy2); ctx.lineTo(lx + lw - 42, dy2); ctx.stroke();
+      const gap1 = (1 - snap1) * 58;
+      Paper.drawRect(ctx, lx + 42, dy1 - 40, 148, 32, { fill: PAL.mustard, shadow: 0.65, seed: 914, jitter: 1 });
+      Paper.drawRect(ctx, lx + 194 + gap1, dy1 - 40, 148, 32, { fill: PAL.sage, shadow: 0.65, seed: 915, jitter: 1 });
+      ctx.font = Paper.fSans(24, 800); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = PAL.ink; ctx.fillText("10 nt", lx + 116, dy1 - 24);
+      ctx.fillStyle = PAL.cardstock; ctx.fillText("+10 nt", lx + 268 + gap1, dy1 - 24);
 
-      // Forward primer (top-left): 10 nt yellow + sliding 10 nt green
-      const fYellowX = lx + 42;
-      const fGreenGap = (1 - snap) * 70;
-      box(fYellowX, dy1 - 36, 134, 24, 6, C.rapd, "#fef08a", 1.5);
-      box(fYellowX + 136 + fGreenGap, dy1 - 36, 134, 24, 6, C.scar, "#a7f3d0", 1.5);
+      Paper.drawTag(ctx, lx + 194, dy1 - 70, "20-mer F →", {
+        fill: PAL.cream, textColor: PAL.ink, fontSize: 24, padX: 14, padY: 4, align: "center", seed: 916, shadow: 0.3
+      });
 
-      ctx.font = '800 18px "Segoe UI", system-ui, sans-serif';
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#1c1917";
-      ctx.fillText("10 nt RAPD", fYellowX + 67, dy1 - 18);
-      ctx.fillText("+10 yeni nt", fYellowX + 136 + fGreenGap + 67, dy1 - 18);
+      const rEnd = lx + lw - 42;
+      Paper.drawRect(ctx, rEnd - 148, dy2 + 20, 148, 32, { fill: PAL.mustard, shadow: 0.65, seed: 917, jitter: 1 });
+      Paper.drawRect(ctx, rEnd - 300 - gap1, dy2 + 20, 148, 32, { fill: PAL.sage, shadow: 0.65, seed: 918, jitter: 1 });
+      ctx.fillStyle = PAL.ink; ctx.fillText("10 nt", rEnd - 74, dy2 + 36);
+      ctx.fillStyle = PAL.cardstock; ctx.fillText("+10 nt", rEnd - 226 - gap1, dy2 + 36);
 
-      ctx.fillStyle = "#a7f3d0";
-      ctx.font = '700 23px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("20-mer F →", fYellowX + 135, dy1 - 50);
+      Paper.drawTag(ctx, rEnd - 394, dy2 + 36, "← 20-mer R", {
+        fill: PAL.cream, textColor: PAL.ink, fontSize: 24, padX: 14, padY: 5, align: "center", seed: 919, shadow: 0.3
+      });
 
-      // Reverse primer (bottom-right): 10 nt yellow + sliding 10 nt green
-      const rRight = lx + lw - 42;
-      box(rRight - 134, dy2 + 12, 134, 24, 6, C.rapd, "#fef08a", 1.5);
-      box(rRight - 270 - fGreenGap, dy2 + 12, 134, 24, 6, C.scar, "#a7f3d0", 1.5);
+      // Bottom-left: Yol 2 (Internal Primer3 20-21 nt) — Stage 1+
+      if (st >= 1) {
+        ctx.save();
+        ctx.globalAlpha = snap2;
+        Paper.drawRect(ctx, lx, 384, lw, 356, { fill: PAL.cardstock, shadow: 1.2, seed: 920, angle: 0.004 });
+        Paper.drawTag(ctx, lx + 24, 422, "Yol 2 · İçten yeni primer: 20–21 nt (Primer3)", {
+          fill: PAL.sage, textColor: PAL.cardstock, fontSize: 24, padX: 18, padY: 8, seed: 921
+        });
 
-      ctx.font = '800 18px "Segoe UI", system-ui, sans-serif';
-      ctx.fillStyle = "#1c1917";
-      ctx.fillText("10 nt RAPD", rRight - 67, dy2 + 30);
-      ctx.fillText("+10 yeni nt", rRight - 203 - fGreenGap, dy2 + 30);
+        const iy1 = 548, iy2 = 626;
+        Paper.drawRect(ctx, lx + 38, iy1, lw - 76, 12, { fill: PAL.terracotta, shadow: 0.35, seed: 922, jitter: 0.9 });
+        Paper.drawRect(ctx, lx + 38, iy2, lw - 76, 12, { fill: PAL.dustyBlue,  shadow: 0.35, seed: 923, jitter: 0.9 });
 
-      ctx.fillStyle = "#a7f3d0";
-      ctx.font = '700 23px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("← 20-mer R", rRight - 135, dy2 + 68);
+        // Pale unused RAPD ends
+        Paper.drawRect(ctx, lx + 42, iy1 - 24, 96, 16, { fill: PAL.mustardPale, shadow: 0.2, seed: 924, jitter: 0.8 });
+        Paper.drawRect(ctx, lx + lw - 138, iy2 + 20, 96, 16, { fill: PAL.mustardPale, shadow: 0.2, seed: 925, jitter: 0.8 });
 
-      // Result note bottom-left of Path 1
-      ctx.textAlign = "left";
-      ctx.fillStyle = C.soft;
-      ctx.font = '600 22px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Aynı boyda ürün · D05: 20-mer · P93 marul: 24-mer", lx + 28, 396);
+        const inF = lx + 178, inR = lx + lw - 374;
+        const drop = (1 - snap2) * 30;
+        Paper.drawRect(ctx, inF, iy1 + 18, (inR + 196) - inF, iy2 - iy1 - 24, { fill: PAL.sagePale, shadow: 0.25, seed: 926 });
+        ctx.fillStyle = PAL.ink; ctx.font = Paper.fSans(24, 700); ctx.textAlign = "center";
+        ctx.fillText("Hurma 294 → 186 bp (ALAMERI F/R)", lx + lw * 0.5, (iy1 + iy2) * 0.5 + 6);
 
-      // --- Path 2: Internal new primers (Primer3 · 20-21 nt) ---
-      box(lx, 444, lw, 356, 20, C.panel, "rgba(52, 211, 153, 0.45)", 2);
-      ctx.fillStyle = "#6ee7b7";
-      ctx.font = '800 26px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Yol 2 · Dizinin İçinden Yeni Primer (Primer3 · 20–21 nt)", lx + 28, 488);
+        Paper.drawRect(ctx, inF, iy1 - 40 - drop, 196, 32, { fill: PAL.sage, shadow: 0.7, seed: 927 });
+        Paper.drawRect(ctx, inR, iy2 + 20 + drop, 196, 32, { fill: PAL.sage, shadow: 0.7, seed: 928 });
+        ctx.fillStyle = PAL.cardstock; ctx.font = Paper.fSans(24, 800);
+        ctx.fillText("20–21 nt F →", inF + 98, iy1 - 24 - drop);
+        ctx.fillText("← 20–21 nt R", inR + 98, iy2 + 36 + drop);
 
-      const iy1 = 596, iy2 = 650;
-      ctx.strokeStyle = C.dnaA;
-      ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.moveTo(lx + 42, iy1); ctx.lineTo(lx + lw - 42, iy1); ctx.stroke();
-      ctx.strokeStyle = C.dnaB;
-      ctx.beginPath(); ctx.moveTo(lx + 42, iy2); ctx.lineTo(lx + lw - 42, iy2); ctx.stroke();
+        ctx.fillStyle = PAL.inkSoft; ctx.font = Paper.fSans(24, 700); ctx.textAlign = "left";
+        ctx.fillText("Tm 60,5–61,3 °C · Q18", lx + 38, 706);
+        ctx.restore();
+      }
 
-      // Dim old RAPD ends
-      box(lx + 42, iy1 - 24, 90, 14, 4, "rgba(251, 191, 36, 0.28)", "rgba(251, 191, 36, 0.5)", 1);
-      box(lx + lw - 132, iy2 + 10, 90, 14, 4, "rgba(251, 191, 36, 0.28)", "rgba(251, 191, 36, 0.5)", 1);
+      // Right: Vertical Cut-Paper Thermometer (Stage 2+)
+      if (st >= 2) {
+        const tx = 812, ty = 16, tw = 290, th = 724;
+        const tempVal = Math.round(36 + (55 - 36) * tempT);
 
-      // New internal green primers sliding cleanly into inner target
-      const inF = lx + 206;
-      const inR = lx + lw - 384;
-      const drop = (1 - snap) * 32;
-      box(inF, iy1 - 36 - drop, 178, 24, 6, C.scar, "#ecfdf5", 1.8);
-      box(inR, iy2 + 12 + drop, 178, 24, 6, C.scar, "#ecfdf5", 1.8);
+        Paper.drawRect(ctx, tx, ty, tw, th, { fill: PAL.cardstock, shadow: 1.4, seed: 940, angle: 0.008 });
+        ctx.fillStyle = PAL.ink; ctx.font = Paper.fSans(25, 800); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("BAĞLANMA", tx + tw * 0.5, ty + 42);
 
-      ctx.font = '800 18px "Segoe UI", system-ui, sans-serif';
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#052e16";
-      ctx.fillText("20–21 nt F →", inF + 89, iy1 - 18 - drop);
-      ctx.fillText("← 20–21 nt R", inR + 89, iy2 + 30 + drop);
+        Paper.drawTag(ctx, tx + tw * 0.5, ty + 100, `${tempVal} °C`, {
+          fill: tempVal >= 50 ? PAL.sage : PAL.mustard,
+          textColor: tempVal >= 50 ? PAL.cardstock : PAL.ink,
+          fontSize: 38,
+          padX: 28,
+          padY: 10,
+          align: "center",
+          seed: 941
+        });
 
-      // Internal amplicon highlight band between primers
-      box(inF, iy1 + 12, (inR + 178) - inF, iy2 - iy1 - 24, 6, "rgba(52, 211, 153, 0.16)", "rgba(52, 211, 153, 0.5)", 1.5);
-      ctx.fillStyle = "#a7f3d0";
-      ctx.font = '700 22px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Daha kısa iç ürün · hurma 294 → 186 bp", lx + lw * 0.5, iy1 + 35);
+        const tubeX = tx + 86;
+        const tubeTop = ty + 166;
+        const tubeH = 420;
+        const bulbY = tubeTop + tubeH + 26;
 
-      ctx.textAlign = "left";
-      ctx.fillStyle = C.soft;
-      ctx.font = '600 22px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("ALAMERI F/R · Tm 60,5–61,3 °C (Q18)", lx + 28, 772);
+        Paper.drawShape(ctx, c => { c.beginPath(); c.roundRect(tubeX - 24, tubeTop, 48, tubeH + 22, 24); }, {
+          fill: PAL.charcoal, shadow: 0.5, darkGrain: true
+        });
+        Paper.drawShape(ctx, c => { c.beginPath(); c.roundRect(tubeX - 15, tubeTop + 8, 30, tubeH + 12, 15); }, {
+          fill: PAL.cream, shadow: 0
+        });
 
-      // --- Right panel: Digital Lab Thermometer (36 -> 55 °C) ---
-      const tx = 904, ty = 84, tw = 236, th = 716;
-      box(tx, ty, tw, th, 20, C.panel, C.border, 1.5);
+        const y36 = tubeTop + 286;
+        const y55 = tubeTop + 82;
+        const curTop = y36 - (y36 - y55) * tempT;
+        ctx.fillStyle = PAL.mustard;
+        ctx.fillRect(tubeX - 13, y36, 26, (tubeTop + tubeH + 20) - y36);
+        if (curTop < y36) {
+          ctx.fillStyle = PAL.sage;
+          ctx.fillRect(tubeX - 13, curTop, 26, y36 - curTop);
+        }
 
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Bağlanma", tx + tw * 0.5, ty + 42);
+        Paper.drawShape(ctx, c => { c.beginPath(); c.arc(tubeX, bulbY, 38, 0, Math.PI * 2); }, { fill: PAL.charcoal, shadow: 0.7, darkGrain: true });
+        Paper.drawShape(ctx, c => { c.beginPath(); c.arc(tubeX, bulbY, 28, 0, Math.PI * 2); }, { fill: PAL.terracotta, shadow: 0.2 });
 
-      // Live temperature readout
-      ctx.fillStyle = tempVal >= 50 ? C.scar : C.rapd;
-      ctx.font = '800 54px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText(`${tempVal} °C`, tx + tw * 0.5, ty + 108);
+        // Left-side calibration ticks (never colliding with right leaders!)
+        ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.6;
+        for (let k = 0; k <= 8; k++) {
+          const tyk = tubeTop + 34 + k * 45;
+          ctx.beginPath();
+          ctx.moveTo(tubeX - 30, tyk);
+          ctx.lineTo(tubeX - ((k === 1 || k === 5) ? 50 : 40), tyk);
+          ctx.stroke();
+        }
 
-      // Thermometer stem & bulb
-      const tubeX = tx + 84;
-      const tubeTop = ty + 148;
-      const tubeH = 440;
-      const bulbY = tubeTop + tubeH + 28;
+        Paper.drawTag(ctx, tubeX + 50, y55, "55 °C", { fill: PAL.sagePale, textColor: PAL.ink, fontSize: 24, padX: 12, padY: 6, seed: 945 });
+        Paper.drawLeader(ctx, tubeX + 50, y55, tubeX + 20, y55, PAL.ink);
 
-      box(tubeX - 18, tubeTop, 36, tubeH + 22, 18, "#081427", "#64748b", 3);
-      ctx.beginPath();
-      ctx.arc(tubeX, bulbY, 34, 0, Math.PI * 2);
-      ctx.fillStyle = tempVal >= 50 ? C.scar : C.rapd;
-      ctx.fill();
-      ctx.strokeStyle = "#94a3b8";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      // Rising fill column: 36°C sits at 32% height, 55°C sits at 82% height
-      const fillFrac = 0.32 + 0.50 * tempT;
-      const fillH = tubeH * fillFrac;
-      const fillY = tubeTop + tubeH - fillH;
-      const colGrad = ctx.createLinearGradient(0, tubeTop + tubeH, 0, tubeTop);
-      colGrad.addColorStop(0, C.rapd);
-      colGrad.addColorStop(1, C.scar);
-      box(tubeX - 10, fillY, 20, fillH + 20, 10, colGrad, null);
-
-      // Tick marks & labels (55 °C SCAR and 36 °C RAPD)
-      const y55 = tubeTop + tubeH * (1 - 0.82);
-      const y36 = tubeTop + tubeH * (1 - 0.32);
-
-      ctx.strokeStyle = C.scar;
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(tubeX + 22, y55); ctx.lineTo(tubeX + 44, y55); ctx.stroke();
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#6ee7b7";
-      ctx.font = '800 22px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("55 °C", tubeX + 50, y55 + 2);
-      ctx.font = '600 19px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("SCAR", tubeX + 50, y55 + 26);
-
-      ctx.strokeStyle = C.rapd;
-      ctx.beginPath(); ctx.moveTo(tubeX + 22, y36); ctx.lineTo(tubeX + 44, y36); ctx.stroke();
-      ctx.fillStyle = "#fde68a";
-      ctx.font = '800 22px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("36 °C", tubeX + 50, y36 + 2);
-      ctx.font = '600 19px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("RAPD", tubeX + 50, y36 + 26);
+        Paper.drawTag(ctx, tubeX + 50, y36, "36 °C", { fill: PAL.mustardPale, textColor: PAL.ink, fontSize: 24, padX: 12, padY: 6, seed: 946 });
+        Paper.drawLeader(ctx, tubeX + 50, y36, tubeX + 20, y36, PAL.ink);
+      }
     }
 
     // -----------------------------------------------------------------------
-    // STEP 6 (S10) — PCR Cycle (94 / 55 / 72 °C) + Exponential Copy Counter
+    // S10 (slide 6) — PCR Cycle: stages 0..4
+    // 0: 94°C denature | 1: 55°C anneal | 2: 72°C extend | 3: copy counter | 4: 36->55 summary
     // -----------------------------------------------------------------------
-    function drawStep6(p, idle) {
-      const cyclePhase = isStatic() ? 0.38 : ((idle * 0.45) % 1);
-      const countT = easeOutCubic(Math.min(1, p / 0.9));
+    function drawS10(ctx, st, t) {
+      // Left card: Circular 3-phase thermal cycler
+      const lx = 20, ly = 16, lw = 512, lh = 724;
+      Paper.drawRect(ctx, lx, ly, lw, lh, { fill: PAL.cardstock, shadow: 1.2, seed: 1001, angle: -0.004 });
 
-      ctx.textAlign = "left";
-      ctx.fillStyle = C.dnaB;
-      ctx.font = '700 28px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Yüksek Özgüllüklü SCAR-PCR Döngüsü", 42, 54);
-
-      // Left module: Thermal cycle ring
-      const lx = 36, ly = 86, lw = 490, lh = 710;
-      box(lx, ly, lw, lh, 20, C.panel, C.border, 1.5);
-
-      const rcx = lx + lw * 0.5, rcy = ly + 332, rr = 154;
-      // 3 thermal arcs
+      const rcx = lx + lw * 0.5, rcy = ly + 332, rr = 152;
       const arcs = [
-        { a0: -Math.PI * 0.85, a1: -Math.PI * 0.18, color: C.target, temp: "94 °C", label: "Ayrılma",  tx: rcx,       ty: rcy - 208 },
-        { a0: -Math.PI * 0.12, a1:  Math.PI * 0.50, color: C.scar,   temp: "55 °C", label: "Bağlanma", tx: rcx + 124, ty: rcy + 196 },
-        { a0:  Math.PI * 0.56, a1:  Math.PI * 1.12, color: C.dnaB,   temp: "72 °C", label: "Uzama",    tx: rcx - 124, ty: rcy + 196 }
+        { a0: -Math.PI * 0.85, a1: -Math.PI * 0.18, col: PAL.terracotta, temp: "94 °C", lbl: "Ayrılma",  tx: rcx,       ty: rcy - 216, on: st >= 0 },
+        { a0: -Math.PI * 0.12, a1:  Math.PI * 0.50, col: PAL.sage,       temp: "55 °C", lbl: "Bağlanma", tx: rcx + 128, ty: rcy + 194, on: st >= 1 },
+        { a0:  Math.PI * 0.56, a1:  Math.PI * 1.12, col: PAL.dustyBlue,  temp: "72 °C", lbl: "Uzama",    tx: rcx - 128, ty: rcy + 194, on: st >= 2 }
       ];
 
       for (let i = 0; i < 3; i++) {
         const a = arcs[i];
-        ctx.strokeStyle = a.color;
-        ctx.lineWidth = 14;
+        const active = (st === i);
+        ctx.save();
+        ctx.globalAlpha = a.on ? 1 : 0.28;
+        ctx.strokeStyle = a.col;
+        ctx.lineWidth = active ? 20 : 14;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.arc(rcx, rcy, rr, a.a0, a.a1);
         ctx.stroke();
 
         ctx.textAlign = "center";
-        ctx.fillStyle = a.color;
-        ctx.font = '800 32px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = a.on ? PAL.ink : PAL.inkSoft;
+        ctx.font = Paper.fSerif(30, 700);
         ctx.fillText(a.temp, a.tx, a.ty);
-        ctx.fillStyle = C.text;
-        ctx.font = '600 23px "Segoe UI", system-ui, sans-serif';
-        ctx.fillText(a.label, a.tx, a.ty + 30);
-      }
-
-      // Orbiting thermal marker dot
-      const dotAng = -Math.PI * 0.5 + cyclePhase * Math.PI * 2;
-      const dx = rcx + Math.cos(dotAng) * rr;
-      const dy = rcy + Math.sin(dotAng) * rr;
-      ctx.save();
-      ctx.fillStyle = "#ffffff";
-      ctx.shadowColor = C.scar;
-      ctx.shadowBlur = 18;
-      ctx.beginPath();
-      ctx.arc(dx, dy, 13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Center of ring: mini DNA + green SCAR primers
-      const sep = cyclePhase < 0.33 ? 28 : 22;
-      ctx.strokeStyle = C.dnaA;
-      ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(rcx - 86, rcy - sep); ctx.lineTo(rcx + 86, rcy - sep); ctx.stroke();
-      ctx.strokeStyle = C.dnaB;
-      ctx.beginPath(); ctx.moveTo(rcx - 86, rcy + sep); ctx.lineTo(rcx + 86, rcy + sep); ctx.stroke();
-
-      // Green primers bound tightly
-      box(rcx - 84, rcy - sep + 6, 48, 10, 3, C.scar, null);
-      box(rcx + 36, rcy + sep - 16, 48, 10, 3, C.scar, null);
-
-      // Bottom highlight inside ring card
-      box(lx + 34, ly + lh - 84, lw - 68, 56, 14, "rgba(52, 211, 153, 0.14)", C.scar, 1.5);
-      ctx.fillStyle = "#a7f3d0";
-      ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
-      ctx.textAlign = "center";
-      ctx.fillText("55 °C → yalnız tek hedef lokus", rcx, ly + lh - 48);
-
-      // Right module: Exponential amplification counter (2^n -> milyarlarca kopya)
-      const rx = 556, ry = 86, rw = 584, rh = 710;
-      box(rx, ry, rw, rh, 20, C.panel, C.border, 1.5);
-
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#bae6fd";
-      ctx.font = '800 28px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Üstel Çoğalma · 2ⁿ", rx + 32, ry + 54);
-
-      // Visual exponential ladder (1 -> 2 -> 4 -> 8 -> 16 -> milyarlarca)
-      const stages = [
-        { label: "Döngü 0", copies: "1",    bars: 1  },
-        { label: "Döngü 1", copies: "2",    bars: 2  },
-        { label: "Döngü 2", copies: "4",    bars: 4  },
-        { label: "Döngü 3", copies: "8",    bars: 8  },
-        { label: "Döngü 4", copies: "16",   bars: 16 }
-      ];
-
-      for (let i = 0; i < stages.length; i++) {
-        const st = stages[i];
-        const rowY = ry + 116 + i * 82;
-        const rowOn = countT >= i * 0.16;
-
-        ctx.save();
-        ctx.globalAlpha = rowOn ? 1 : 0.22;
-        ctx.textAlign = "left";
-        ctx.fillStyle = C.soft;
-        ctx.font = '600 23px "Segoe UI", system-ui, sans-serif';
-        ctx.fillText(st.label, rx + 32, rowY + 26);
-
-        // Draw miniature DNA duplex bars
-        const maxDraw = st.bars;
-        const availW = 300;
-        const gap = Math.min(26, availW / maxDraw);
-        for (let b = 0; b < maxDraw; b++) {
-          const bx = rx + 164 + b * gap;
-          ctx.fillStyle = b % 2 === 0 ? C.dnaA : C.dnaB;
-          ctx.fillRect(bx, rowY + 4, Math.max(5, gap - 6), 12);
-          ctx.fillStyle = C.scar;
-          ctx.fillRect(bx, rowY + 20, Math.max(5, gap - 6), 12);
-        }
-
-        ctx.textAlign = "right";
-        ctx.fillStyle = C.scar;
-        ctx.font = '800 28px "Cascadia Mono", Consolas, monospace';
-        ctx.fillText(st.copies, rx + rw - 34, rowY + 28);
+        ctx.font = Paper.fSans(24, 700);
+        ctx.fillStyle = a.col;
+        ctx.fillText(a.lbl, a.tx, a.ty + 30);
         ctx.restore();
       }
 
-      // Final big callout ("milyarlarca kopya" — NO 2^35 per SUNUM_METNI!)
-      const finalAlpha = easeOutCubic(Math.max(0, (countT - 0.6) / 0.4));
-      ctx.save();
-      ctx.globalAlpha = Math.max(0.25, finalAlpha);
-      box(rx + 32, ry + 542, rw - 64, 134, 18, "rgba(52, 211, 153, 0.16)", C.scar, 2.5);
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#ecfdf5";
-      ctx.font = '800 44px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("milyarlarca kopya", rx + rw * 0.5, ry + 606);
-      ctx.fillStyle = "#a7f3d0";
-      ctx.font = '600 24px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("1 → 2 → 4 → 8 → … tek hedef bölge", rx + rw * 0.5, ry + 650);
-      ctx.restore();
+      // Center DNA showing active PCR stage
+      const sep = st === 0 ? (10 + 26 * t) : 36;
+      Paper.drawRect(ctx, rcx - 88, rcy - sep, 176, 10, { fill: PAL.terracotta, shadow: 0.35, seed: 1010, jitter: 0.8 });
+      Paper.drawRect(ctx, rcx - 88, rcy + sep - 10, 176, 10, { fill: PAL.dustyBlue, shadow: 0.35, seed: 1011, jitter: 0.8 });
+
+      if (st >= 1) {
+        const annT = st === 1 ? t : 1;
+        const off = (1 - annT) * 26;
+        Paper.drawRect(ctx, rcx - 84, rcy - sep + 14 + off, 54, 12, { fill: PAL.sage, shadow: 0.4, seed: 1012, jitter: 0.6 });
+        Paper.drawRect(ctx, rcx + 30, rcy + sep - 26 - off, 54, 12, { fill: PAL.sage, shadow: 0.4, seed: 1013, jitter: 0.6 });
+      }
+      if (st >= 2) {
+        const extT = st === 2 ? t : 1;
+        const extW = 114 * extT;
+        Paper.drawRect(ctx, rcx - 30, rcy - sep + 16, extW, 8, { fill: PAL.bluePale, shadow: 0.2, seed: 1014, jitter: 0.6 });
+        Paper.drawRect(ctx, rcx + 30 - extW, rcy + sep - 24, extW, 8, { fill: PAL.terraPale, shadow: 0.2, seed: 1015, jitter: 0.6 });
+      }
+
+      if (st >= 4) {
+        const fT = st === 4 ? t : 1;
+        ctx.save();
+        ctx.globalAlpha = fT;
+        Paper.drawTag(ctx, rcx, ly + lh - 58, "RAPD 36 °C → SCAR 55 °C", {
+          fill: PAL.sage, textColor: PAL.cardstock, fontSize: 25, padX: 24, padY: 10, align: "center", seed: 1020
+        });
+        ctx.restore();
+      }
+
+      // Right card: Exponential copy counter (Stage 3+)
+      const rx = 556, ry = 16, rw = 544, rh = 724;
+      Paper.drawRect(ctx, rx, ry, rw, rh, { fill: PAL.cardstock, shadow: 1.2, seed: 1030, angle: 0.004 });
+      Paper.drawTag(ctx, rx + 26, ry + 48, "Üstel Çoğalma · 2ⁿ", {
+        fill: PAL.dustyBlue, textColor: PAL.cardstock, fontSize: 26, padX: 20, padY: 8, seed: 1031
+      });
+
+      const ladderT = st < 3 ? 0 : (st === 3 ? t : 1);
+      const rows = [
+        { lbl: "Döngü 0", val: "1",  n: 1  },
+        { lbl: "Döngü 1", val: "2",  n: 2  },
+        { lbl: "Döngü 2", val: "4",  n: 4  },
+        { lbl: "Döngü 3", val: "8",  n: 8  },
+        { lbl: "Döngü 4", val: "16", n: 16 }
+      ];
+      for (let i = 0; i < rows.length; i++) {
+        const rowY = ry + 114 + i * 82;
+        const on = st >= 3 && ladderT >= i * 0.16;
+        ctx.save();
+        ctx.globalAlpha = on ? 1 : 0.22;
+        ctx.textAlign = "left";
+        ctx.fillStyle = PAL.ink; ctx.font = Paper.fSans(24, 700);
+        ctx.fillText(rows[i].lbl, rx + 28, rowY + 24);
+
+        const gap = Math.min(26, 270 / rows[i].n);
+        for (let b = 0; b < rows[i].n; b++) {
+          const bx = rx + 158 + b * gap;
+          ctx.fillStyle = b % 2 === 0 ? PAL.terracotta : PAL.dustyBlue;
+          ctx.fillRect(bx, rowY + 4, Math.max(6, gap - 6), 12);
+          ctx.fillStyle = PAL.sage;
+          ctx.fillRect(bx, rowY + 20, Math.max(6, gap - 6), 12);
+        }
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = PAL.sageDk; ctx.font = Paper.fMono(28, 700);
+        ctx.fillText(rows[i].val, rx + rw - 32, rowY + 26);
+        ctx.restore();
+      }
+
+      if (st >= 3) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.2, ladderT);
+        Paper.drawRect(ctx, rx + 28, ry + 540, rw - 56, 146, {
+          fill: PAL.sagePale, shadow: 0.85, stroke: PAL.sageDk, strokeWidth: 3, seed: 1040
+        });
+        ctx.textAlign = "center";
+        ctx.fillStyle = PAL.ink;
+        ctx.font = Paper.fSerif(42, 700);
+        ctx.fillText("milyarlarca kopya", rx + rw * 0.5, ry + 602);
+        ctx.font = Paper.fSans(24, 700);
+        ctx.fillStyle = PAL.sageDk;
+        ctx.fillText("1 → 2 → 4 → 8 → … tek hedef bölge", rx + rw * 0.5, ry + 650);
+        ctx.restore();
+      }
     }
 
     // -----------------------------------------------------------------------
-    // STEP 7 (S11) — Side-by-side RAPD vs SCAR gel (noise fades, single band!)
+    // S11 (slide 7) — SCAR Gel: stages 0..4
+    // 0: RAPD gel | 1: SCAR gel beside it | 2: extra RAPD bands fade
+    // 3: 294 -> 186 bp banner | 4: direct dye callout
     // -----------------------------------------------------------------------
-    function drawStep7(p) {
-      const fadeNoise = easeOutCubic(Math.min(1, p / 0.65));
-      const scarRun = easeOutCubic(Math.max(0, (p - 0.15) / 0.72));
+    function drawS11(ctx, st, t) {
+      const scarIn = st < 1 ? 0 : (st === 1 ? t : 1);
+      const fadeT  = st < 2 ? 0 : (st === 2 ? t : 1);
+      const bpT    = st < 3 ? 0 : (st === 3 ? t : 1);
+      const dyeT   = st < 4 ? 0 : (st === 4 ? t : 1);
 
-      ctx.textAlign = "left";
-      ctx.fillStyle = C.scar;
-      ctx.font = '700 28px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Çok Bantlı RAPD → Tek, Net Bantlı SCAR Jeli", 42, 54);
+      const gy = 20, gh = 602, gw = 448;
+      const gx1 = 28, gx2 = W - 28 - gw;
 
-      const gy = 96, gh = 610, gw = 446;
-      const gx1 = 44, gx2 = W - 44 - gw;
+      // Left: RAPD gel
+      Paper.drawRect(ctx, gx1, gy, gw, gh, { fill: PAL.cardstock, shadow: 1.2, stroke: PAL.mustardDk, strokeWidth: 2.5, seed: 1101 });
+      Paper.drawTag(ctx, gx1 + gw * 0.5, gy + 36, "RAPD Jeli (çok bant)", {
+        fill: PAL.mustard, textColor: PAL.ink, fontSize: 25, padX: 22, padY: 8, align: "center", seed: 1102
+      });
 
-      // Left: RAPD gel (non-specific bands fading out!)
-      box(gx1, gy, gw, gh, 22, "#071326", "rgba(251, 191, 36, 0.4)", 2);
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#fde68a";
-      ctx.font = '800 27px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("RAPD Jeli (çok bant)", gx1 + gw * 0.5, gy + 44);
+      const inner1 = { x: gx1 + 24, y: gy + 74, w: gw - 48, h: gh - 96 };
+      Paper.drawRect(ctx, inner1.x, inner1.y, inner1.w, inner1.h, { fill: PAL.cream, shadow: 0.3, seed: 1103 });
 
-      const lw1 = gw / 3;
+      const lw1 = inner1.w / 3;
+      let targetY = 0;
       for (let i = 0; i < 3; i++) {
         const lane = RAPD_LANES[i];
-        const lx = gx1 + i * lw1 + lw1 * 0.5;
-        ctx.fillStyle = C.soft;
-        ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
-        ctx.fillText(lane.label, lx, gy + 84);
-        box(lx - 36, gy + 98, 72, 14, 4, "#1e3a5f", null);
+        const lx = inner1.x + i * lw1 + lw1 * 0.5;
+        ctx.fillStyle = PAL.ink; ctx.font = Paper.fSans(24, 800); ctx.textAlign = "center";
+        ctx.fillText(lane.label, lx, inner1.y + 30);
+        Paper.drawRect(ctx, lx - 36, inner1.y + 46, 72, 14, { fill: PAL.charcoal, shadow: 0.2, darkGrain: true, seed: 1110 + i });
 
         for (let b = 0; b < lane.bands.length; b++) {
           const frac = lane.bands[b];
           const isTarget = Math.abs(frac - TARGET_Y) < 0.01;
-          const by = gy + 132 + frac * (gh - 170);
+          const by = inner1.y + 82 + frac * (inner1.h - 112);
+          if (isTarget) targetY = by;
 
           ctx.save();
-          ctx.globalAlpha = isTarget ? 1 : (0.85 - fadeNoise * 0.68);
-          ctx.fillStyle = isTarget ? C.rapd : C.dnaB;
-          box(lx - 34, by - 5, 68, isTarget ? 12 : 9, 4, ctx.fillStyle, null);
+          ctx.globalAlpha = isTarget ? 1 : (1 - fadeT * 0.82);
+          Paper.drawRect(ctx, lx - 35, by - 6, 70, isTarget ? 14 : 10, {
+            fill: isTarget ? PAL.mustard : PAL.charcoal,
+            shadow: isTarget ? 0.65 : 0.25,
+            darkGrain: !isTarget,
+            seed: 1120 + i * 10 + b
+          });
           ctx.restore();
         }
       }
+      // Terracotta ring on Lane 3 target
+      Paper.drawShape(ctx, c => {
+        c.beginPath();
+        c.ellipse(inner1.x + 2.5 * lw1, targetY, 54, 22, 0, 0, Math.PI * 2);
+        c.moveTo(inner1.x + 2.5 * lw1 + 45, targetY);
+        c.ellipse(inner1.x + 2.5 * lw1, targetY, 45, 14, 0, 0, Math.PI * 2, true);
+      }, { fill: PAL.terracotta, shadow: 0.65 });
 
-      // Red dashed highlight on target row in RAPD gel
-      const rapdTargetY = gy + 132 + TARGET_Y * (gh - 170);
-      ctx.strokeStyle = C.target;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.ellipse(gx1 + 2.5 * lw1, rapdTargetY, 50, 20, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      // Right: SCAR gel (Stage 1+)
+      if (st >= 1) {
+        ctx.save();
+        ctx.globalAlpha = scarIn;
+        const midX1 = gx1 + gw + 18, midX2 = gx2 - 18, midY = gy + gh * 0.5;
+        Paper.drawArrow(ctx, midX1, midY, midX2, midY, PAL.sageDk, 5);
+        Paper.drawTag(ctx, (midX1 + midX2) * 0.5, midY - 36, "SCAR", {
+          fill: PAL.sage, textColor: PAL.cardstock, fontSize: 24, padX: 14, padY: 5, align: "center", seed: 1130
+        });
+        Paper.drawTag(ctx, (midX1 + midX2) * 0.5, midY + 38, "55 °C", {
+          fill: PAL.cream, textColor: PAL.ink, fontSize: 24, padX: 12, padY: 5, align: "center", seed: 1131
+        });
 
-      // Center transformation arrow
-      const midX1 = gx1 + gw + 22;
-      const midX2 = gx2 - 22;
-      const midY = gy + gh * 0.5;
-      arrow(midX1, midY, midX2, midY, C.scar, 5);
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#a7f3d0";
-      ctx.font = '800 23px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("SCAR", (midX1 + midX2) * 0.5, midY - 26);
-      ctx.fillStyle = C.soft;
-      ctx.font = '700 21px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("55 °C", (midX1 + midX2) * 0.5, midY + 38);
+        Paper.drawRect(ctx, gx2, gy, gw, gh, { fill: PAL.cardstock, shadow: 1.3, stroke: PAL.sageDk, strokeWidth: 3, seed: 1140 });
+        Paper.drawTag(ctx, gx2 + gw * 0.5, gy + 36, "SCAR Jeli (tek bant)", {
+          fill: PAL.sage, textColor: PAL.cardstock, fontSize: 25, padX: 22, padY: 8, align: "center", seed: 1141
+        });
 
-      // Right: SCAR gel (clean single band in lanes 1 and 3, empty in 2 — matching hoca_s20.png!)
-      box(gx2, gy, gw, gh, 22, "#061923", C.scar, 2.5);
-      ctx.fillStyle = "#6ee7b7";
-      ctx.font = '800 27px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("SCAR Jeli (tek bant)", gx2 + gw * 0.5, gy + 44);
+        const inner2 = { x: gx2 + 24, y: gy + 74, w: gw - 48, h: gh - 96 };
+        Paper.drawRect(ctx, inner2.x, inner2.y, inner2.w, inner2.h, { fill: PAL.cream, shadow: 0.3, seed: 1142 });
 
-      const lw2 = gw / 3;
-      const scarBandFrac = 0.64; // lower position -> shorter internal amplicon (186 bp vs 294 bp)
-      for (let i = 0; i < 3; i++) {
-        const lane = RAPD_LANES[i];
-        const lx = gx2 + i * lw2 + lw2 * 0.5;
-        ctx.fillStyle = lane.trait ? "#a7f3d0" : "#94a3b8";
-        ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
-        ctx.fillText(lane.label, lx, gy + 84);
-        box(lx - 36, gy + 98, 72, 14, 4, "#164e44", null);
+        const lw2 = inner2.w / 3;
+        const scarY = inner2.y + 82 + 0.64 * (inner2.h - 112);
+        for (let i = 0; i < 3; i++) {
+          const lane = RAPD_LANES[i];
+          const lx = inner2.x + i * lw2 + lw2 * 0.5;
+          ctx.fillStyle = lane.trait ? PAL.sageDk : PAL.inkSoft;
+          ctx.font = Paper.fSans(24, 800); ctx.textAlign = "center";
+          ctx.fillText(lane.label, lx, inner2.y + 30);
+          Paper.drawRect(ctx, lx - 36, inner2.y + 46, 72, 14, { fill: PAL.charcoal, shadow: 0.2, darkGrain: true, seed: 1150 + i });
 
-        if (lane.trait) {
-          const destY = gy + 132 + scarBandFrac * (gh - 170);
-          const curY = gy + 114 + (destY - (gy + 114)) * scarRun;
-          ctx.save();
-          ctx.fillStyle = C.scar;
-          ctx.shadowColor = C.scar;
-          ctx.shadowBlur = 18;
-          box(lx - 36, curY - 7, 72, 14, 5, C.scar, null);
-          ctx.restore();
+          if (lane.trait) {
+            const curY = inner2.y + 62 + (scarY - (inner2.y + 62)) * scarIn;
+            Paper.drawRect(ctx, lx - 38, curY - 8, 76, 17, {
+              fill: PAL.sage, shadow: 0.75, stroke: PAL.sageDk, strokeWidth: 1.8, seed: 1160 + i
+            });
+          }
         }
+        ctx.restore();
       }
 
-      // Bottom size comparison badge (294 -> 186 bp)
-      box(44, 732, W - 88, 74, 16, C.panel, C.scar, 2);
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#ecfdf5";
-      ctx.font = '800 30px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("Hurma örneği (Q18):  294 bp (RAPD)  →  186 bp (SCAR)   ·   Tek, net bant", W * 0.5, 779);
+      // Stage 3+: Bottom 294 -> 186 bp banner
+      if (st >= 3) {
+        ctx.save();
+        ctx.globalAlpha = bpT;
+        Paper.drawTag(ctx, W * 0.5, 686, "Hurma (Q18): 294 bp (RAPD) → 186 bp (SCAR) · Tek, net bant", {
+          fill: PAL.sagePale, textColor: PAL.ink, fontSize: 27, padX: 30, padY: 14, align: "center", seed: 1170
+        });
+        ctx.restore();
+      }
+
+      // Stage 4: Direct dye callout pinned cleanly on SCAR gel
+      if (st >= 4) {
+        ctx.save();
+        ctx.globalAlpha = dyeT;
+        Paper.drawTag(ctx, gx2 + gw * 0.5, gy + 240, "Jel şart değil → boya ile görünür", {
+          fill: PAL.terraPale, textColor: PAL.ink, fontSize: 24, padX: 18, padY: 9, align: "center", seed: 1180, angle: -0.02
+        });
+        ctx.restore();
+      }
     }
 
-    function draw() {
-      drawBenchGrid();
-      const p = isStatic() ? 1 : animT;
-      switch (currentStep) {
-        case 1: drawStep1(p, idleTime); break;
-        case 2: drawStep2(p, idleTime); break;
-        case 3: drawStep3(p, idleTime); break;
-        case 4: drawStep4(p); break;
-        case 5: drawStep5(p); break;
-        case 6: drawStep6(p, idleTime); break;
-        case 7: drawStep7(p); break;
-        default: drawStep1(p, idleTime); break;
+    function decode(code) {
+      return { slide: Math.floor(code / 10), stage: code % 10 };
+    }
+
+    function draw(ctx, code, p) {
+      ctx.clearRect(0, 0, W, H);
+      const { slide, stage } = decode(code);
+      const t = Paper.easeOutCubic(p);
+      switch (slide) {
+        case 1: drawS5(ctx, stage, t); break;
+        case 2: drawS6(ctx, stage, t); break;
+        case 3: drawS7(ctx, stage, t); break;
+        case 4: drawS8(ctx, stage, t); break;
+        case 5: drawS9(ctx, stage, t); break;
+        case 6: drawS10(ctx, stage, t); break;
+        case 7: drawS11(ctx, stage, t); break;
+        default: drawS5(ctx, 0, t); break;
       }
     }
 
-    function tick(ts) {
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
-      idleTime += dt;
-      if (animT < 1) {
-        animT = Math.min(1, animT + dt / 1.35);
-      }
-      draw();
-      rafId = requestAnimationFrame(tick);
+    const runner = Paper.createStepRunner(canvas, draw, { duration: 750, revDuration: 620, initialStage: 10 });
+
+    function resolveCode(stepVal) {
+      const slideEl = host.closest(".slide");
+      const slideNum = Math.max(1, Math.min(7, Number(slideEl?.dataset.sceneStep) || 1));
+      const localStage = Math.max(0, (stepVal ?? slideNum) - slideNum);
+      return slideNum * 10 + localStage;
     }
 
     return {
-      steps: 7,
-      mount() {
-        host.append(canvas);
-        draw();
-      },
-      step(n) {
-        currentStep = Math.max(1, Math.min(7, n || 1));
-        animT = isStatic() ? 1 : 0;
-        draw();
-      },
-      reset() {
-        animT = isStatic() ? 1 : 0;
-        idleTime = 0;
-        lastTs = 0;
-      },
-      pause() {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-        lastTs = 0;
-      },
-      resume() {
-        if (!rafId && !isStatic()) {
-          lastTs = 0;
-          rafId = requestAnimationFrame(tick);
-        }
-      },
-      destroy() {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-        canvas.remove();
-      }
+      steps: 11,
+      mount() { host.append(canvas); },
+      step(n, dir) { runner.setStage(resolveCode(n), dir); },
+      reset() { runner.reset(resolveCode()); },
+      pause() { runner.pause(); },
+      resume() { runner.resume(); },
+      destroy() { runner.destroy(); canvas.remove(); }
     };
   });
 })();
