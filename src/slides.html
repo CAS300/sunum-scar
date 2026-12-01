@@ -39,17 +39,14 @@
 </section>
 
 <section class="slide" data-id="S1" data-title="SCAR" hidden>
-  <svg class="s1-bg-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M -80 860 C 260 660, 480 1040, 860 760 C 1240 480, 1460 880, 2000 540" fill="none" stroke="#38bdf8" stroke-width="3" opacity="0.55"/>
-    <path d="M -80 540 C 260 880, 480 480, 860 760 C 1240 1040, 1460 660, 2000 860" fill="none" stroke="#fb923c" stroke-width="3" opacity="0.55"/>
-    <path d="M -80 280 C 320 120, 620 440, 1020 220 C 1420 0, 1620 340, 2000 160" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="10 14" opacity="0.4"/>
-  </svg>
-  <div class="s1-hero">
-    <span class="eyebrow">Moleküler Markörler ve Analiz Yöntemleri</span>
-    <h1>SCAR</h1>
-    <p class="s1-expansion">Sequence Characterized Amplified Region</p>
-    <div class="s1-divider" aria-hidden="true"></div>
-    <p class="s1-tagline">RAPD'nin belirsiz bandından güvenilir, tek lokuslu bir markere</p>
+  <div class="s1-canvas-bg" data-scene-slot></div>
+  <div class="s1-card">
+    <span class="s1-series-tab">Moleküler markörler ve analiz yöntemleri</span>
+    <h1 class="s1-tiles" aria-label="SCAR">
+      <span class="s1-tile t-s">S</span><span class="s1-tile t-c">C</span><span class="s1-tile t-a">A</span><span class="s1-tile t-r">R</span>
+    </h1>
+    <p class="s1-expansion" data-step="1">Sequence Characterized Amplified Region</p>
+    <p class="s1-tagline" data-step="2">RAPD'nin belirsiz bandından güvenilir, tek lokuslu bir markere</p>
   </div>
   <aside class="notes" hidden>
     <p>1993 · Paran &amp; Michelmore · marul (P93)</p>
@@ -57,64 +54,74 @@
 </section>
 
 <section class="slide" data-id="S2" data-title="Markör ailesindeki yeri" hidden>
-  <div class="slide-header">
-    <div>
-      <span class="eyebrow">Konumlandırma</span>
+  <div class="ed-header">
+    <span class="ed-series">SCAR markörü nasıl geliştirilir?</span>
+    <div class="ed-title-strip">
       <h1>Markör ailesindeki yeri</h1>
     </div>
   </div>
   <div class="s2-body">
-    <div class="s2-strip-wrap">
-      <svg class="s2-strip-svg" viewBox="0 0 1680 290" role="img" aria-label="Markör ailesi şeridi: RFLP, RAPD, SCAR, CAPS, AFLP, SSR, SNP">
+    <div class="s2-strip-card">
+      <svg class="s2-strip-svg" viewBox="0 0 1680 310" role="img" aria-label="Markör ailesi şeridi: RFLP, RAPD, SCAR, CAPS, AFLP, SSR, SNP">
         <defs>
           <marker id="s2Arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
-            <path d="M 0 1 L 11 6 L 0 11 z" fill="#34d399"/>
+            <path d="M 0 1 L 11 6 L 0 11 z" fill="#C56B50"/>
           </marker>
         </defs>
 
-        <!-- Conversion arrow above RAPD -> SCAR -->
-        <text x="480" y="48" text-anchor="middle" fill="#6ee7b7" font-size="28" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">dönüştürülür</text>
-        <path d="M 360 140 Q 480 68 592 128" fill="none" stroke="#34d399" stroke-width="4.5" marker-end="url(#s2Arrow)"/>
+        <!-- Conversion arrow (Stage 3 = data-step="2") -->
+        <g data-step="2">
+          <rect x="382" y="16" width="196" height="44" fill="#C56B50"/>
+          <text x="480" y="47" text-anchor="middle" fill="#FFF8EB" font-size="26" font-weight="800" font-family="Segoe UI, Trebuchet MS, sans-serif">dönüştürülür</text>
+          <path d="M 360 156 Q 480 86 592 138" fill="none" stroke="#C56B50" stroke-width="5" marker-end="url(#s2Arrow)"/>
+        </g>
 
-        <!-- Short connectors strictly in gaps between boxes -->
-        <line x1="220" y1="196" x2="260" y2="196" stroke="#476694" stroke-width="3" stroke-dasharray="6 6"/>
-        <line x1="460" y1="196" x2="486" y2="196" stroke="#34d399" stroke-width="3"/>
-        <line x1="714" y1="196" x2="740" y2="196" stroke="#476694" stroke-width="3" stroke-dasharray="6 6"/>
-        <line x1="940" y1="196" x2="980" y2="196" stroke="#476694" stroke-width="3" stroke-dasharray="6 6"/>
-        <line x1="1180" y1="196" x2="1220" y2="196" stroke="#476694" stroke-width="3" stroke-dasharray="6 6"/>
-        <line x1="1420" y1="196" x2="1460" y2="196" stroke="#476694" stroke-width="3" stroke-dasharray="6 6"/>
+        <!-- Dashed cut-paper connectors strictly in gaps -->
+        <rect x="220" y="212" width="12" height="4" fill="#8C8375"/>
+        <rect x="242" y="212" width="12" height="4" fill="#8C8375"/>
+        <rect x="460" y="212" width="28" height="4" fill="#C56B50"/>
+        <rect x="712" y="212" width="10" height="4" fill="#8C8375"/>
+        <rect x="729" y="212" width="10" height="4" fill="#8C8375"/>
+        <rect x="942" y="212" width="12" height="4" fill="#8C8375"/>
+        <rect x="964" y="212" width="12" height="4" fill="#8C8375"/>
+        <rect x="1182" y="212" width="12" height="4" fill="#8C8375"/>
+        <rect x="1204" y="212" width="12" height="4" fill="#8C8375"/>
+        <rect x="1422" y="212" width="12" height="4" fill="#8C8375"/>
+        <rect x="1444" y="212" width="12" height="4" fill="#8C8375"/>
 
         <!-- RFLP -->
-        <rect x="28" y="154" width="184" height="84" rx="16" fill="#0f1d38" stroke="#3b5b8c" stroke-width="2"/>
-        <text x="120" y="206" text-anchor="middle" fill="#9fb6d8" font-size="32" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">RFLP</text>
+        <rect x="28" y="170" width="184" height="88" fill="#F3EBDD" stroke="#7C9DA5" stroke-width="2.5"/>
+        <text x="120" y="224" text-anchor="middle" fill="#465660" font-size="32" font-weight="700" font-family="Georgia, serif">RFLP</text>
 
-        <!-- RAPD -->
-        <rect x="268" y="154" width="184" height="84" rx="16" fill="#2b2412" stroke="#fbbf24" stroke-width="2.5"/>
-        <text x="360" y="206" text-anchor="middle" fill="#fde68a" font-size="32" font-weight="800" font-family="Segoe UI, system-ui, sans-serif">RAPD</text>
+        <!-- RAPD (mustard) -->
+        <rect x="268" y="170" width="184" height="88" fill="#E8B65C" stroke="#C4923A" stroke-width="2.5"/>
+        <text x="360" y="224" text-anchor="middle" fill="#1E2930" font-size="32" font-weight="800" font-family="Georgia, serif">RAPD</text>
 
-        <!-- SCAR (highlighted) -->
-        <rect x="494" y="140" width="212" height="112" rx="20" fill="#0d352e" stroke="#34d399" stroke-width="4"/>
-        <text x="600" y="209" text-anchor="middle" fill="#ecfdf5" font-size="42" font-weight="800" font-family="Segoe UI, system-ui, sans-serif">SCAR</text>
+        <!-- SCAR (lifts on Stage 2 = data-step="1" handled by s2_family.js) -->
+        <g id="s2-scar-card" class="s2-scar-group" transform="translate(0, 0)">
+          <rect x="494" y="156" width="212" height="116" fill="#8A9B7C" stroke="#687A5B" stroke-width="3.5"/>
+          <text x="600" y="227" text-anchor="middle" fill="#FFF8EB" font-size="44" font-weight="800" font-family="Georgia, serif">SCAR</text>
+        </g>
 
         <!-- CAPS -->
-        <rect x="748" y="154" width="184" height="84" rx="16" fill="#0f1d38" stroke="#3b5b8c" stroke-width="2"/>
-        <text x="840" y="206" text-anchor="middle" fill="#b8cae6" font-size="32" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">CAPS</text>
+        <rect x="748" y="170" width="184" height="88" fill="#F3EBDD" stroke="#7C9DA5" stroke-width="2.5"/>
+        <text x="840" y="224" text-anchor="middle" fill="#1E2930" font-size="32" font-weight="700" font-family="Georgia, serif">CAPS</text>
 
         <!-- AFLP -->
-        <rect x="988" y="154" width="184" height="84" rx="16" fill="#0f1d38" stroke="#3b5b8c" stroke-width="2"/>
-        <text x="1080" y="206" text-anchor="middle" fill="#9fb6d8" font-size="32" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">AFLP</text>
+        <rect x="988" y="170" width="184" height="88" fill="#F3EBDD" stroke="#7C9DA5" stroke-width="2.5"/>
+        <text x="1080" y="224" text-anchor="middle" fill="#465660" font-size="32" font-weight="700" font-family="Georgia, serif">AFLP</text>
 
         <!-- SSR -->
-        <rect x="1228" y="154" width="184" height="84" rx="16" fill="#0f1d38" stroke="#3b5b8c" stroke-width="2"/>
-        <text x="1320" y="206" text-anchor="middle" fill="#9fb6d8" font-size="32" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">SSR</text>
+        <rect x="1228" y="170" width="184" height="88" fill="#F3EBDD" stroke="#7C9DA5" stroke-width="2.5"/>
+        <text x="1320" y="224" text-anchor="middle" fill="#465660" font-size="32" font-weight="700" font-family="Georgia, serif">SSR</text>
 
         <!-- SNP -->
-        <rect x="1468" y="154" width="184" height="84" rx="16" fill="#0f1d38" stroke="#3b5b8c" stroke-width="2"/>
-        <text x="1560" y="206" text-anchor="middle" fill="#9fb6d8" font-size="32" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">SNP</text>
+        <rect x="1468" y="170" width="184" height="88" fill="#F3EBDD" stroke="#7C9DA5" stroke-width="2.5"/>
+        <text x="1560" y="224" text-anchor="middle" fill="#465660" font-size="32" font-weight="700" font-family="Georgia, serif">SNP</text>
       </svg>
     </div>
 
-    <div class="s2-def-card" data-step="1">
+    <div class="s2-def-card" data-step="3">
       <p class="s2-def-text"><strong class="c-scar">SCAR</strong> = RAPD bandının dizisi okunup ona özel primerle yeniden çoğaltılması</p>
       <span class="s2-year-badge">İlk tanım 1993 (P93)</span>
     </div>
@@ -125,9 +132,9 @@
 </section>
 
 <section class="slide" data-id="S3" data-title="Problem: RAPD" hidden>
-  <div class="slide-header">
-    <div>
-      <span class="eyebrow">Neden yeni bir markere ihtiyaç var?</span>
+  <div class="ed-header">
+    <span class="ed-series">SCAR markörü nasıl geliştirilir?</span>
+    <div class="ed-title-strip">
       <h1>Problem: RAPD</h1>
     </div>
   </div>
@@ -137,15 +144,15 @@
         <div class="s3-metric">10 nt</div>
         <div class="s3-desc">rastgele primer</div>
       </div>
-      <div class="s3-item">
+      <div class="s3-item" data-step="1">
         <div class="s3-metric">~35 °C</div>
         <div class="s3-desc">düşük bağlanma sıcaklığı (D05)</div>
       </div>
-      <div class="s3-item is-warn" data-step="1">
+      <div class="s3-item is-warn" data-step="3">
         <div class="s3-metric">Çok bant</div>
         <div class="s3-desc">laboratuvarlar arası <strong class="c-target">tekrar edilemez</strong> (D05)</div>
       </div>
-      <div class="s3-item is-warn" data-step="2">
+      <div class="s3-item is-warn" data-step="4">
         <div class="s3-metric">Var / yok</div>
         <div class="s3-desc">bant var/yok → <strong class="c-rapd">dominant</strong></div>
       </div>
@@ -158,17 +165,26 @@
 </section>
 
 <section class="slide" data-id="S4" data-title="Fikir" hidden>
-  <div class="s4-card">
-    <span class="eyebrow">Fikir</span>
-    <h1 class="s4-quote">
-      "<span class="c-target">Bandı yakala</span> → <span class="c-dna-b">dizisini oku</span> → <span class="c-scar">ona özel uzun primer yaz.</span>"
-    </h1>
-    <div class="s4-pills">
-      <span class="pill pill-red">1 · Aday RAPD bandı</span>
-      <span class="s4-arrow">→</span>
-      <span class="pill pill-blue">2 · Kes · Klonla · Dizile</span>
-      <span class="s4-arrow">→</span>
-      <span class="pill pill-green">3 · Uzun SCAR primeri</span>
+  <div class="s4-stage">
+    <div class="ed-header" style="padding-left:0; align-items:center; margin-bottom:0;">
+      <span class="ed-series">SCAR markörü nasıl geliştirilir?</span>
+      <div class="ed-title-strip">
+        <h1>Fikir</h1>
+      </div>
+    </div>
+    <div class="s4-cards">
+      <div class="s4-card is-1">
+        <span class="s4-step-hex">1</span>
+        <p>"Bandı yakala</p>
+      </div>
+      <div class="s4-card is-2" data-step="1">
+        <span class="s4-step-hex">2</span>
+        <p>→ dizisini oku</p>
+      </div>
+      <div class="s4-card is-3" data-step="2">
+        <span class="s4-step-hex">3</span>
+        <p>→ ona özel uzun primer yaz."</p>
+      </div>
     </div>
   </div>
   <aside class="notes" hidden>
@@ -176,76 +192,118 @@
 </section>
 
 <section class="slide" data-id="S5" data-title="RAPD jeli: aday bandı bul" data-scene="bench" data-scene-step="1" hidden>
-  <div class="bench-stepper" aria-label="SCAR süreci 7 adım">
-    <div class="bench-step-pill is-current"><span class="num">1</span>RAPD jeli</div>
-    <div class="bench-step-pill"><span class="num">2</span>Kes &amp; saflaştır</div>
-    <div class="bench-step-pill"><span class="num">3</span>Klonla</div>
-    <div class="bench-step-pill"><span class="num">4</span>Dizile</div>
-    <div class="bench-step-pill"><span class="num">5</span>Primer tasarla</div>
-    <div class="bench-step-pill"><span class="num">6</span>Yeniden PCR</div>
-    <div class="bench-step-pill"><span class="num">7</span>SCAR jeli</div>
+  <div class="ed-header">
+    <span class="ed-series">SCAR markörü nasıl geliştirilir?</span>
+    <div class="ed-title-strip">
+      <span class="ed-hex">1</span>
+      <h1>RAPD jeli: aday bandı bul</h1>
+    </div>
   </div>
   <div class="bench-layout">
-    <div class="bench-info">
-      <span class="eyebrow">Adım 1 / 7 · Süreç</span>
-      <h1>RAPD jeli: aday bandı bul</h1>
-      <ul class="bench-list">
-        <li class="is-yellow">Örnekler: istenen özelliği taşıyan / taşımayan (<strong>1 · 2 · 3</strong> kuyucuk)</li>
-        <li class="is-red">Yalnız hedef grupta çıkan polimorfik bant <strong class="c-target">kırmızı halkayla</strong> seçilir</li>
-      </ul>
-      <p class="bench-quote">"İstenen özellikle ilişkili olduğu düşünülen bant" (H)</p>
-    </div>
     <div class="bench-canvas-wrap" data-scene-slot></div>
+    <div class="bench-info">
+      <span class="paper-tag tag-terra">Adım 1 · RAPD jeli</span>
+      <ul class="bench-list">
+        <li class="is-mustard">Örnekler: istenen özelliği taşıyan / taşımayan (<strong>1 · 2 · 3</strong> kuyucuk)</li>
+        <li data-step="1">DNA örnekleri jel kuyucuklarına yüklenir</li>
+        <li data-step="2">Elektroforezde bantlar büyüklüğe göre yürür</li>
+        <li class="is-terra" data-step="3">Yalnız hedef gruptaki bant <strong class="c-target">terrakota halkayla</strong> seçilir</li>
+      </ul>
+      <p class="bench-quote" data-step="3">"İstenen özellikle ilişkili olduğu düşünülen bant" (H)</p>
+    </div>
+  </div>
+  <div class="bench-ribbon" aria-hidden="true">
+    <div class="ribbon-step is-current"><span class="ribbon-marker"><svg viewBox="0 0 28 34" fill="none"><path d="M7 4C7 12 21 12 21 18C21 24 7 24 7 30" stroke="#C56B50" stroke-width="3.2" stroke-linecap="round"/><path d="M21 4C21 12 7 12 7 18C7 24 21 24 21 30" stroke="#7C9DA5" stroke-width="3.2" stroke-linecap="round"/><line x1="9" y1="10" x2="19" y2="10" stroke="#E8B65C" stroke-width="2.4"/><line x1="9" y1="24" x2="19" y2="24" stroke="#E8B65C" stroke-width="2.4"/></svg></span><span class="ribbon-hex">1</span>RAPD jeli</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">2</span>Kes</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">3</span>Klonla</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">4</span>Dizile</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">5</span>Primer</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">6</span>PCR</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">7</span>SCAR jeli</div>
   </div>
   <aside class="notes" hidden>
   </aside>
 </section>
 
 <section class="slide" data-id="S6" data-title="Jelden kes, saflaştır" data-scene="bench" data-scene-step="2" hidden>
-  <div class="bench-stepper" aria-label="SCAR süreci 7 adım">
-    <div class="bench-step-pill is-done"><span class="num">1</span>RAPD jeli</div>
-    <div class="bench-step-pill is-current"><span class="num">2</span>Kes &amp; saflaştır</div>
-    <div class="bench-step-pill"><span class="num">3</span>Klonla</div>
-    <div class="bench-step-pill"><span class="num">4</span>Dizile</div>
-    <div class="bench-step-pill"><span class="num">5</span>Primer tasarla</div>
-    <div class="bench-step-pill"><span class="num">6</span>Yeniden PCR</div>
-    <div class="bench-step-pill"><span class="num">7</span>SCAR jeli</div>
+  <div class="ed-header">
+    <span class="ed-series">SCAR markörü nasıl geliştirilir?</span>
+    <div class="ed-title-strip">
+      <span class="ed-hex">2</span>
+      <h1>Jelden kes, saflaştır</h1>
+    </div>
   </div>
   <div class="bench-layout">
+    <div class="bench-canvas-wrap" data-scene-slot></div>
     <div class="bench-info">
-      <span class="eyebrow">Adım 2 / 7 · Süreç</span>
-      <h1>Jelden kes, saflaştır</h1>
+      <span class="paper-tag tag-terra">Adım 2 · Kes ve saflaştır</span>
       <ul class="bench-list">
-        <li class="is-red">Seçilen polimorfik bant jelden neşterle kesilip tüpe alınır</li>
-        <li><strong>Agaroz / poliakrilamit jel</strong> (H)</li>
+        <li class="is-terra">Neşter, seçilen polimorfik bandı jelden keser</li>
+        <li class="is-sage" data-step="1">Jel parçası tüpe düşer, DNA saflaştırılır</li>
+        <li class="is-mustard" data-step="2"><strong>Agaroz / poliakrilamit jel</strong> (H)</li>
       </ul>
     </div>
-    <div class="bench-canvas-wrap" data-scene-slot></div>
+  </div>
+  <div class="bench-ribbon" aria-hidden="true">
+    <div class="ribbon-step is-done"><span class="ribbon-hex">1</span>RAPD jeli</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-current"><span class="ribbon-marker"><svg viewBox="0 0 28 34" fill="none"><path d="M7 4C7 12 21 12 21 18C21 24 7 24 7 30" stroke="#C56B50" stroke-width="3.2" stroke-linecap="round"/><path d="M21 4C21 12 7 12 7 18C7 24 21 24 21 30" stroke="#7C9DA5" stroke-width="3.2" stroke-linecap="round"/><line x1="9" y1="10" x2="19" y2="10" stroke="#E8B65C" stroke-width="2.4"/><line x1="9" y1="24" x2="19" y2="24" stroke="#E8B65C" stroke-width="2.4"/></svg></span><span class="ribbon-hex">2</span>Kes</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">3</span>Klonla</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">4</span>Dizile</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">5</span>Primer</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">6</span>PCR</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">7</span>SCAR jeli</div>
   </div>
   <aside class="notes" hidden>
   </aside>
 </section>
 
 <section class="slide" data-id="S7" data-title="Klonla" data-scene="bench" data-scene-step="3" hidden>
-  <div class="bench-stepper" aria-label="SCAR süreci 7 adım">
-    <div class="bench-step-pill is-done"><span class="num">1</span>RAPD jeli</div>
-    <div class="bench-step-pill is-done"><span class="num">2</span>Kes &amp; saflaştır</div>
-    <div class="bench-step-pill is-current"><span class="num">3</span>Klonla</div>
-    <div class="bench-step-pill"><span class="num">4</span>Dizile</div>
-    <div class="bench-step-pill"><span class="num">5</span>Primer tasarla</div>
-    <div class="bench-step-pill"><span class="num">6</span>Yeniden PCR</div>
-    <div class="bench-step-pill"><span class="num">7</span>SCAR jeli</div>
+  <div class="ed-header">
+    <span class="ed-series">SCAR markörü nasıl geliştirilir?</span>
+    <div class="ed-title-strip">
+      <span class="ed-hex">3</span>
+      <h1>Klonla</h1>
+    </div>
   </div>
   <div class="bench-layout">
+    <div class="bench-canvas-wrap" data-scene-slot></div>
     <div class="bench-info">
-      <span class="eyebrow">Adım 3 / 7 · Süreç</span>
-      <h1>Klonla</h1>
+      <span class="paper-tag tag-blue">Adım 3 · Klonlama</span>
       <ul class="bench-list">
-        <li>DNA fragmenti <strong>plazmid vektöre</strong> bağlanır (ligasyon)</li>
-        <li class="is-green">Plazmid vektör · <em>E. coli</em> · <strong class="c-scar">beyaz koloni</strong></li>
+        <li>Plazmid vektör halkası kesilerek açılır</li>
+        <li class="is-terra" data-step="1">DNA fragmenti girer, halka kapanır (ligasyon)</li>
+        <li data-step="2">Rekombinant plazmid <em>E. coli</em> içine aktarılır</li>
+        <li data-step="3">Petri kabında mavi ve beyaz koloniler büyür</li>
+        <li class="is-sage" data-step="4">Plazmid vektör · <em>E. coli</em> · <strong class="c-scar">beyaz koloni</strong></li>
       </ul>
     </div>
-    <div class="bench-canvas-wrap" data-scene-slot></div>
+  </div>
+  <div class="bench-ribbon" aria-hidden="true">
+    <div class="ribbon-step is-done"><span class="ribbon-hex">1</span>RAPD jeli</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-done"><span class="ribbon-hex">2</span>Kes</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-current"><span class="ribbon-marker"><svg viewBox="0 0 28 34" fill="none"><path d="M7 4C7 12 21 12 21 18C21 24 7 24 7 30" stroke="#C56B50" stroke-width="3.2" stroke-linecap="round"/><path d="M21 4C21 12 7 12 7 18C7 24 21 24 21 30" stroke="#7C9DA5" stroke-width="3.2" stroke-linecap="round"/><line x1="9" y1="10" x2="19" y2="10" stroke="#E8B65C" stroke-width="2.4"/><line x1="9" y1="24" x2="19" y2="24" stroke="#E8B65C" stroke-width="2.4"/></svg></span><span class="ribbon-hex">3</span>Klonla</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">4</span>Dizile</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">5</span>Primer</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">6</span>PCR</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">7</span>SCAR jeli</div>
   </div>
   <aside class="notes" hidden>
     <p>beyaz = insert var (lacZ bozuldu)</p>
@@ -253,174 +311,229 @@
 </section>
 
 <section class="slide" data-id="S8" data-title="Dizile" data-scene="bench" data-scene-step="4" hidden>
-  <div class="bench-stepper" aria-label="SCAR süreci 7 adım">
-    <div class="bench-step-pill is-done"><span class="num">1</span>RAPD jeli</div>
-    <div class="bench-step-pill is-done"><span class="num">2</span>Kes &amp; saflaştır</div>
-    <div class="bench-step-pill is-done"><span class="num">3</span>Klonla</div>
-    <div class="bench-step-pill is-current"><span class="num">4</span>Dizile</div>
-    <div class="bench-step-pill"><span class="num">5</span>Primer tasarla</div>
-    <div class="bench-step-pill"><span class="num">6</span>Yeniden PCR</div>
-    <div class="bench-step-pill"><span class="num">7</span>SCAR jeli</div>
+  <div class="ed-header">
+    <span class="ed-series">SCAR markörü nasıl geliştirilir?</span>
+    <div class="ed-title-strip">
+      <span class="ed-hex">4</span>
+      <h1>Dizile</h1>
+    </div>
   </div>
   <div class="bench-layout">
+    <div class="bench-canvas-wrap" data-scene-slot></div>
     <div class="bench-info">
-      <span class="eyebrow">Adım 4 / 7 · Süreç</span>
-      <h1>Dizile</h1>
+      <span class="paper-tag tag-blue">Adım 4 · Sanger dizileme</span>
       <ul class="bench-list">
-        <li>Sanger dizileme ile klonlanmış bandın baz sırası okunur</li>
-        <li class="is-yellow">Uçlardaki <strong class="c-rapd">10 nt = RAPD primeri</strong> (D05)</li>
+        <li>Kromatogram tepe eğrileri 4 renkte çizilir</li>
+        <li data-step="1">Klonlanan bandın baz dizisi okunur</li>
+        <li class="is-mustard" data-step="2">Uçlardaki <strong class="c-rapd">10 nt = RAPD primeri</strong> (D05)</li>
       </ul>
     </div>
-    <div class="bench-canvas-wrap" data-scene-slot></div>
+  </div>
+  <div class="bench-ribbon" aria-hidden="true">
+    <div class="ribbon-step is-done"><span class="ribbon-hex">1</span>RAPD jeli</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-done"><span class="ribbon-hex">2</span>Kes</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-done"><span class="ribbon-hex">3</span>Klonla</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-current"><span class="ribbon-marker"><svg viewBox="0 0 28 34" fill="none"><path d="M7 4C7 12 21 12 21 18C21 24 7 24 7 30" stroke="#C56B50" stroke-width="3.2" stroke-linecap="round"/><path d="M21 4C21 12 7 12 7 18C7 24 21 24 21 30" stroke="#7C9DA5" stroke-width="3.2" stroke-linecap="round"/><line x1="9" y1="10" x2="19" y2="10" stroke="#E8B65C" stroke-width="2.4"/><line x1="9" y1="24" x2="19" y2="24" stroke="#E8B65C" stroke-width="2.4"/></svg></span><span class="ribbon-hex">4</span>Dizile</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">5</span>Primer</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">6</span>PCR</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">7</span>SCAR jeli</div>
   </div>
   <aside class="notes" hidden>
   </aside>
 </section>
 
 <section class="slide" data-id="S9" data-title="SCAR primeri tasarla" data-scene="bench" data-scene-step="5" hidden>
-  <div class="bench-stepper" aria-label="SCAR süreci 7 adım">
-    <div class="bench-step-pill is-done"><span class="num">1</span>RAPD jeli</div>
-    <div class="bench-step-pill is-done"><span class="num">2</span>Kes &amp; saflaştır</div>
-    <div class="bench-step-pill is-done"><span class="num">3</span>Klonla</div>
-    <div class="bench-step-pill is-done"><span class="num">4</span>Dizile</div>
-    <div class="bench-step-pill is-current"><span class="num">5</span>Primer tasarla</div>
-    <div class="bench-step-pill"><span class="num">6</span>Yeniden PCR</div>
-    <div class="bench-step-pill"><span class="num">7</span>SCAR jeli</div>
+  <div class="ed-header">
+    <span class="ed-series">SCAR markörü nasıl geliştirilir?</span>
+    <div class="ed-title-strip">
+      <span class="ed-hex">5</span>
+      <h1>SCAR primeri tasarla</h1>
+    </div>
   </div>
   <div class="bench-layout">
-    <div class="bench-info">
-      <span class="eyebrow">Adım 5 / 7 · Süreç</span>
-      <h1>SCAR primeri tasarla</h1>
-      <ul class="bench-list">
-        <li>Metin: <strong>15–30 bp</strong> (H) · şema: <strong>16–24 bp</strong> (H)</li>
-        <li class="is-yellow"><strong>Yol 1</strong> — RAPD primerini uzat: <strong class="c-scar">10 + 10 = 20-mer</strong> (D05) · Marul <strong>24-mer</strong> (P93)</li>
-        <li class="is-green"><strong>Yol 2</strong> — dizinin içinden yeni primer (Primer3): hurma <strong class="nw">20–21 nt</strong>, Tm <strong class="nw">60,5–61,3 °C</strong> (Q18)</li>
-      </ul>
-      <p class="bench-quote">Uzun primer + yüksek sıcaklık = tek hedef</p>
-    </div>
     <div class="bench-canvas-wrap" data-scene-slot></div>
+    <div class="bench-info">
+      <span class="paper-tag tag-sage">Adım 5 · Primer tasarımı</span>
+      <ul class="bench-list">
+        <li class="is-mustard"><strong>Yol 1</strong> — RAPD primerini uzat: <strong class="c-scar">10 + 10 = 20-mer</strong> (D05) · Marul <strong>24-mer</strong> (P93)</li>
+        <li class="is-sage" data-step="1"><strong>Yol 2</strong> — dizinin içinden yeni primer (Primer3): hurma <strong class="nw">20–21 nt</strong>, Tm <strong class="nw">60,5–61,3 °C</strong> (Q18)</li>
+        <li class="is-sage" data-step="2">Bağlanma sıcaklığı <strong class="nw">36 → 55 °C</strong> yükselir (Q18)</li>
+        <li data-step="3">Metin: <strong>15–30 bp</strong> (H) · şema: <strong>16–24 bp</strong> (H)</li>
+      </ul>
+      <p class="bench-quote" data-step="4">Uzun primer + yüksek sıcaklık = tek hedef</p>
+    </div>
+  </div>
+  <div class="bench-ribbon" aria-hidden="true">
+    <div class="ribbon-step is-done"><span class="ribbon-hex">1</span>RAPD jeli</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-done"><span class="ribbon-hex">2</span>Kes</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-done"><span class="ribbon-hex">3</span>Klonla</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-done"><span class="ribbon-hex">4</span>Dizile</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-current"><span class="ribbon-marker"><svg viewBox="0 0 28 34" fill="none"><path d="M7 4C7 12 21 12 21 18C21 24 7 24 7 30" stroke="#C56B50" stroke-width="3.2" stroke-linecap="round"/><path d="M21 4C21 12 7 12 7 18C7 24 21 24 21 30" stroke="#7C9DA5" stroke-width="3.2" stroke-linecap="round"/><line x1="9" y1="10" x2="19" y2="10" stroke="#E8B65C" stroke-width="2.4"/><line x1="9" y1="24" x2="19" y2="24" stroke="#E8B65C" stroke-width="2.4"/></svg></span><span class="ribbon-hex">5</span>Primer</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">6</span>PCR</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">7</span>SCAR jeli</div>
   </div>
   <aside class="notes" hidden>
   </aside>
 </section>
 
 <section class="slide" data-id="S10" data-title="Yeniden PCR" data-scene="bench" data-scene-step="6" hidden>
-  <div class="bench-stepper" aria-label="SCAR süreci 7 adım">
-    <div class="bench-step-pill is-done"><span class="num">1</span>RAPD jeli</div>
-    <div class="bench-step-pill is-done"><span class="num">2</span>Kes &amp; saflaştır</div>
-    <div class="bench-step-pill is-done"><span class="num">3</span>Klonla</div>
-    <div class="bench-step-pill is-done"><span class="num">4</span>Dizile</div>
-    <div class="bench-step-pill is-done"><span class="num">5</span>Primer tasarla</div>
-    <div class="bench-step-pill is-current"><span class="num">6</span>Yeniden PCR</div>
-    <div class="bench-step-pill"><span class="num">7</span>SCAR jeli</div>
+  <div class="ed-header">
+    <span class="ed-series">SCAR markörü nasıl geliştirilir?</span>
+    <div class="ed-title-strip">
+      <span class="ed-hex">6</span>
+      <h1>Yeniden PCR</h1>
+    </div>
   </div>
   <div class="bench-layout">
+    <div class="bench-canvas-wrap" data-scene-slot></div>
     <div class="bench-info">
-      <span class="eyebrow">Adım 6 / 7 · Süreç</span>
-      <h1>Yeniden PCR</h1>
+      <span class="paper-tag tag-terra">Adım 6 · SCAR-PCR döngüsü</span>
       <ul class="bench-list">
-        <li class="is-green">RAPD <strong class="c-rapd">36 °C</strong> → SCAR <strong class="c-scar">55 °C</strong> bağlanma (Q18)</li>
-        <li><strong>94 °C</strong> ayrılma → <strong>55 °C</strong> bağlanma → <strong>72 °C</strong> uzama</li>
+        <li class="is-terra"><strong>94 °C</strong> ayrılma — DNA iplikleri açılır</li>
+        <li class="is-sage" data-step="1"><strong>55 °C</strong> bağlanma — uzun primer tek hedefe oturur</li>
+        <li data-step="2"><strong>72 °C</strong> uzama — yeni tamamlayıcı iplik sentezlenir</li>
+        <li class="is-sage" data-step="3">Üstel çoğalma (2ⁿ) → <strong>milyarlarca kopya</strong></li>
+        <li class="is-mustard" data-step="4">RAPD <strong class="c-rapd">36 °C</strong> → SCAR <strong class="c-scar">55 °C</strong> bağlanma (Q18)</li>
       </ul>
     </div>
-    <div class="bench-canvas-wrap" data-scene-slot></div>
+  </div>
+  <div class="bench-ribbon" aria-hidden="true">
+    <div class="ribbon-step is-done"><span class="ribbon-hex">1</span>RAPD jeli</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-done"><span class="ribbon-hex">2</span>Kes</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-done"><span class="ribbon-hex">3</span>Klonla</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-done"><span class="ribbon-hex">4</span>Dizile</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-done"><span class="ribbon-hex">5</span>Primer</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-current"><span class="ribbon-marker"><svg viewBox="0 0 28 34" fill="none"><path d="M7 4C7 12 21 12 21 18C21 24 7 24 7 30" stroke="#C56B50" stroke-width="3.2" stroke-linecap="round"/><path d="M21 4C21 12 7 12 7 18C7 24 21 24 21 30" stroke="#7C9DA5" stroke-width="3.2" stroke-linecap="round"/><line x1="9" y1="10" x2="19" y2="10" stroke="#E8B65C" stroke-width="2.4"/><line x1="9" y1="24" x2="19" y2="24" stroke="#E8B65C" stroke-width="2.4"/></svg></span><span class="ribbon-hex">6</span>PCR</div>
+    <div class="ribbon-conn"></div>
+    <div class="ribbon-step"><span class="ribbon-hex">7</span>SCAR jeli</div>
   </div>
   <aside class="notes" hidden>
   </aside>
 </section>
 
 <section class="slide" data-id="S11" data-title="SCAR jeli" data-scene="bench" data-scene-step="7" hidden>
-  <div class="bench-stepper" aria-label="SCAR süreci 7 adım">
-    <div class="bench-step-pill is-done"><span class="num">1</span>RAPD jeli</div>
-    <div class="bench-step-pill is-done"><span class="num">2</span>Kes &amp; saflaştır</div>
-    <div class="bench-step-pill is-done"><span class="num">3</span>Klonla</div>
-    <div class="bench-step-pill is-done"><span class="num">4</span>Dizile</div>
-    <div class="bench-step-pill is-done"><span class="num">5</span>Primer tasarla</div>
-    <div class="bench-step-pill is-done"><span class="num">6</span>Yeniden PCR</div>
-    <div class="bench-step-pill is-current"><span class="num">7</span>SCAR jeli</div>
+  <div class="ed-header">
+    <span class="ed-series">SCAR markörü nasıl geliştirilir?</span>
+    <div class="ed-title-strip">
+      <span class="ed-hex">7</span>
+      <h1>SCAR jeli</h1>
+    </div>
   </div>
   <div class="bench-layout">
+    <div class="bench-canvas-wrap" data-scene-slot></div>
     <div class="bench-info">
-      <span class="eyebrow">Adım 7 / 7 · Süreç</span>
-      <h1>SCAR jeli</h1>
+      <span class="paper-tag tag-sage">Adım 7 · Sonuç jeli</span>
       <ul class="bench-list">
-        <li class="is-green"><strong class="c-scar">Tek, net bant</strong> — RAPD bandıyla aynı boyda (P93) ya da içinden daha kısa: hurma <strong class="nw">294 → 186 bp</strong> (Q18)</li>
-        <li>Tek bant → jel bile şart değil, doğrudan boya ile görülebilir (P93, HortSci 1995)</li>
+        <li class="is-mustard">RAPD jeli: çok bantlı, gürültülü desen</li>
+        <li class="is-sage" data-step="1">SCAR jeli: her kuyucukta tek bant ya da yok</li>
+        <li data-step="2">Özgül olmayan RAPD bantları elenir</li>
+        <li class="is-sage" data-step="3"><strong class="c-scar">Tek, net bant</strong> — RAPD bandıyla aynı boyda (P93) ya da içinden daha kısa: hurma <strong class="nw">294 → 186 bp</strong> (Q18)</li>
+        <li data-step="4">Tek bant → jel bile şart değil, doğrudan boya ile görülebilir (P93, HortSci 1995)</li>
       </ul>
     </div>
-    <div class="bench-canvas-wrap" data-scene-slot></div>
+  </div>
+  <div class="bench-ribbon" aria-hidden="true">
+    <div class="ribbon-step is-done"><span class="ribbon-hex">1</span>RAPD jeli</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-done"><span class="ribbon-hex">2</span>Kes</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-done"><span class="ribbon-hex">3</span>Klonla</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-done"><span class="ribbon-hex">4</span>Dizile</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-done"><span class="ribbon-hex">5</span>Primer</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-done"><span class="ribbon-hex">6</span>PCR</div>
+    <div class="ribbon-conn is-done"></div>
+    <div class="ribbon-step is-current"><span class="ribbon-marker"><svg viewBox="0 0 28 34" fill="none"><path d="M7 4C7 12 21 12 21 18C21 24 7 24 7 30" stroke="#C56B50" stroke-width="3.2" stroke-linecap="round"/><path d="M21 4C21 12 7 12 7 18C7 24 21 24 21 30" stroke="#7C9DA5" stroke-width="3.2" stroke-linecap="round"/><line x1="9" y1="10" x2="19" y2="10" stroke="#E8B65C" stroke-width="2.4"/><line x1="9" y1="24" x2="19" y2="24" stroke="#E8B65C" stroke-width="2.4"/></svg></span><span class="ribbon-hex">7</span>SCAR jeli</div>
   </div>
   <aside class="notes" hidden>
   </aside>
 </section>
 
 <section class="slide" data-id="S12" data-title="Dominant mı, ko-dominant mı?" hidden>
-  <div class="s12-top">
-    <h1>Dominant mı, ko-dominant mı?</h1>
-    <div class="s12-hoca-box">Ders notu (H): <strong>"Ko-dominant markerlardır."</strong></div>
+  <div class="s12-top-row">
+    <div class="ed-header">
+      <span class="ed-series">Kalıtım ve ayrım gücü</span>
+      <div class="ed-title-strip">
+        <h1>Dominant mı, ko-dominant mı?</h1>
+      </div>
+    </div>
+    <div class="s12-hoca-box" data-step="4">Ders notu (H): <strong>"Ko-dominant markerlardır."</strong></div>
   </div>
   <div class="s12-grid">
     <div class="s12-gel-box" data-scene-slot></div>
     <div class="s12-side">
-      <div class="s12-mech-card">
+      <div class="s12-mech-card" data-step="5">
         <h2>Mekanizma (P93)</h2>
         <svg class="s12-mech-svg" viewBox="0 0 658 260" role="img" aria-label="Primer bölgesi farkı ve ara bölgede boy farkı şeması">
           <defs>
             <marker id="s12Arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-              <path d="M 0 1 L 9 5 L 0 9 z" fill="#cbd5e1"/>
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="#465660"/>
             </marker>
           </defs>
 
-          <!-- Case 1: Primer region mismatch -> dominant -->
-          <text x="6" y="25" fill="#fde68a" font-size="24" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Primer bölgesi farkı → var / yok</text>
+          <!-- Case 1: Primer region mismatch -> dominant (stage 6 = data-step 5) -->
+          <text x="6" y="25" fill="#9C6E19" font-size="24" font-weight="800" font-family="Segoe UI, Trebuchet MS, sans-serif">Primer bölgesi farkı → var / yok</text>
+          <line x1="12" y1="50" x2="340" y2="50" stroke="#C56B50" stroke-width="5" stroke-linecap="round"/>
+          <line x1="12" y1="60" x2="340" y2="60" stroke="#7C9DA5" stroke-width="5" stroke-linecap="round"/>
+          <rect x="12" y="42" width="66" height="9" fill="#8A9B7C"/>
+          <rect x="274" y="59" width="66" height="9" fill="#8A9B7C"/>
+          <line x1="358" y1="55" x2="412" y2="55" stroke="#465660" stroke-width="2.8" marker-end="url(#s12Arr)"/>
+          <text x="426" y="63" fill="#4A603E" font-size="24" font-weight="800" font-family="Segoe UI, Trebuchet MS, sans-serif">Bant var</text>
 
-          <!-- Allele 1 matches -->
-          <line x1="12" y1="50" x2="340" y2="50" stroke="#fb923c" stroke-width="4.5" stroke-linecap="round"/>
-          <line x1="12" y1="60" x2="340" y2="60" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
-          <rect x="12" y="42" width="66" height="9" rx="3" fill="#34d399"/>
-          <rect x="274" y="59" width="66" height="9" rx="3" fill="#34d399"/>
-          <line x1="358" y1="55" x2="412" y2="55" stroke="#cbd5e1" stroke-width="2.6" marker-end="url(#s12Arr)"/>
-          <text x="426" y="63" fill="#6ee7b7" font-size="24" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Bant var</text>
+          <line x1="12" y1="96" x2="340" y2="96" stroke="#C56B50" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+          <line x1="12" y1="106" x2="340" y2="106" stroke="#7C9DA5" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+          <path d="M 38 90 L 56 108 M 56 90 L 38 108" stroke="#9D4F38" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="358" y1="101" x2="412" y2="101" stroke="#465660" stroke-width="2.8" marker-end="url(#s12Arr)"/>
+          <text x="426" y="109" fill="#9D4F38" font-size="24" font-weight="800" font-family="Segoe UI, Trebuchet MS, sans-serif">Bant yok</text>
 
-          <!-- Allele 2 mismatch -->
-          <line x1="12" y1="96" x2="340" y2="96" stroke="#fb923c" stroke-width="4.5" stroke-linecap="round" opacity="0.78"/>
-          <line x1="12" y1="106" x2="340" y2="106" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" opacity="0.78"/>
-          <path d="M 38 90 L 56 108 M 56 90 L 38 108" stroke="#f43f5e" stroke-width="4.5" stroke-linecap="round"/>
-          <line x1="358" y1="101" x2="412" y2="101" stroke="#cbd5e1" stroke-width="2.6" marker-end="url(#s12Arr)"/>
-          <text x="426" y="109" fill="#fda4af" font-size="24" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Bant yok</text>
+          <!-- Case 2: Internal indel -> co-dominant (stage 7 = data-step 6) -->
+          <g data-step="6">
+            <line x1="6" y1="129" x2="652" y2="129" stroke="#B5AA97" stroke-width="2" stroke-dasharray="7 6"/>
+            <text x="6" y="158" fill="#4A603E" font-size="24" font-weight="800" font-family="Segoe UI, Trebuchet MS, sans-serif">Ara bölgede boy farkı → iki bant</text>
+            <line x1="12" y1="184" x2="340" y2="184" stroke="#C56B50" stroke-width="5" stroke-linecap="round"/>
+            <line x1="12" y1="194" x2="340" y2="194" stroke="#7C9DA5" stroke-width="5" stroke-linecap="round"/>
+            <rect x="12" y="176" width="64" height="9" fill="#8A9B7C"/>
+            <rect x="276" y="193" width="64" height="9" fill="#8A9B7C"/>
+            <line x1="358" y1="189" x2="412" y2="189" stroke="#465660" stroke-width="2.8" marker-end="url(#s12Arr)"/>
+            <text x="426" y="197" fill="#3D626C" font-size="24" font-weight="800" font-family="Segoe UI, Trebuchet MS, sans-serif">Üst bant (uzun)</text>
 
-          <!-- Divider -->
-          <line x1="6" y1="129" x2="652" y2="129" stroke="#3b5b8c" stroke-width="1.6" stroke-dasharray="6 6"/>
-
-          <!-- Case 2: Internal indel -> co-dominant -->
-          <text x="6" y="158" fill="#6ee7b7" font-size="24" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Ara bölgede boy farkı → iki bant</text>
-
-          <!-- Long allele -->
-          <line x1="12" y1="184" x2="340" y2="184" stroke="#fb923c" stroke-width="4.5" stroke-linecap="round"/>
-          <line x1="12" y1="194" x2="340" y2="194" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
-          <rect x="12" y="176" width="64" height="9" rx="3" fill="#34d399"/>
-          <rect x="276" y="193" width="64" height="9" rx="3" fill="#34d399"/>
-          <line x1="358" y1="189" x2="412" y2="189" stroke="#cbd5e1" stroke-width="2.6" marker-end="url(#s12Arr)"/>
-          <text x="426" y="197" fill="#bae6fd" font-size="24" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Üst bant (uzun)</text>
-
-          <!-- Short allele -->
-          <line x1="12" y1="230" x2="252" y2="230" stroke="#fb923c" stroke-width="4.5" stroke-linecap="round"/>
-          <line x1="12" y1="240" x2="252" y2="240" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
-          <rect x="12" y="222" width="64" height="9" rx="3" fill="#34d399"/>
-          <rect x="188" y="239" width="64" height="9" rx="3" fill="#34d399"/>
-          <line x1="358" y1="235" x2="412" y2="235" stroke="#cbd5e1" stroke-width="2.6" marker-end="url(#s12Arr)"/>
-          <text x="426" y="243" fill="#fdba74" font-size="24" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Alt bant (kısa)</text>
+            <line x1="12" y1="230" x2="252" y2="230" stroke="#C56B50" stroke-width="5" stroke-linecap="round"/>
+            <line x1="12" y1="240" x2="252" y2="240" stroke="#7C9DA5" stroke-width="5" stroke-linecap="round"/>
+            <rect x="12" y="222" width="64" height="9" fill="#8A9B7C"/>
+            <rect x="188" y="239" width="64" height="9" fill="#8A9B7C"/>
+            <line x1="358" y1="235" x2="412" y2="235" stroke="#465660" stroke-width="2.8" marker-end="url(#s12Arr)"/>
+            <text x="426" y="243" fill="#9D4F38" font-size="24" font-weight="800" font-family="Segoe UI, Trebuchet MS, sans-serif">Alt bant (kısa)</text>
+          </g>
         </svg>
         <ul class="s12-mech-points">
           <li>Fark <strong>primer bölgesinde</strong> → var/yok (dominant kalır)</li>
-          <li>Fark <strong>ara bölgede (boy farkı)</strong> → iki bant → <strong class="c-scar">ko-dominant</strong></li>
+          <li data-step="6">Fark <strong>ara bölgede (boy farkı)</strong> → iki bant → <strong class="c-scar">ko-dominant</strong></li>
         </ul>
-        <p class="s12-p93-note">P93: dominant RAPD lokusları ko-dominant SCAR'a dönüştü</p>
+        <p class="s12-p93-note" data-step="6">P93: dominant RAPD lokusları ko-dominant SCAR'a dönüştü</p>
       </div>
 
-      <div class="s12-local-card" data-step="1">
+      <div class="s12-local-card" data-step="7">
         <div class="s12-local-head">
-          <span class="s12-local-tag">Yerli örnek · Domates (M15)</span>
+          <span class="s12-local-tag">Yerli örnek · domates (M15)</span>
           <span class="s12-local-badge">SCARFrl · <span class="nw">950 / 1000 bp</span></span>
         </div>
         <p>Fusarium kök ve kökboğazı çürüklüğü (FCRR) direnç geni <em>Frl</em> · <strong>SCARFrl: <span class="nw">950 bp</span> / <span class="nw">1000 bp</span></strong> → heterozigotta iki bant · BATEM Antalya ıslahında <strong>2012</strong>'den beri</p>
@@ -434,13 +547,13 @@
 </section>
 
 <section class="slide" data-id="S13" data-title="RAPD vs SCAR" hidden>
-  <div class="slide-header">
-    <div>
-      <span class="eyebrow">Karşılaştırma</span>
+  <div class="ed-header">
+    <span class="ed-series">Karşılaştırma</span>
+    <div class="ed-title-strip">
       <h1>RAPD vs SCAR</h1>
     </div>
   </div>
-  <div class="s13-table-wrap">
+  <div class="s13-table-card">
     <table class="cmp-table">
       <thead>
         <tr>
@@ -450,71 +563,71 @@
         </tr>
       </thead>
       <tbody>
-        <tr data-step="1">
+        <tr>
           <td>Primer</td>
           <td>10 nt, rastgele</td>
           <td>15–30 bp, diziye özel</td>
         </tr>
-        <tr data-step="2">
+        <tr data-step="1">
           <td>Bağlanma</td>
           <td>~35 °C</td>
           <td>50–65 °C (hurma 55 °C)</td>
         </tr>
-        <tr data-step="3">
+        <tr data-step="2">
           <td>Ürün</td>
           <td>çok bant</td>
           <td>tek lokus, tek bant</td>
         </tr>
-        <tr data-step="4">
+        <tr data-step="3">
           <td>Tekrarlanabilirlik</td>
           <td>düşük</td>
           <td>yüksek</td>
         </tr>
-        <tr data-step="5">
+        <tr data-step="4">
           <td>Kalıtım</td>
           <td>dominant</td>
           <td>dominant / ko-dominant</td>
         </tr>
-        <tr data-step="6">
+        <tr data-step="5">
           <td>Ön dizi bilgisi</td>
           <td>gerekmez</td>
           <td>gerekir</td>
         </tr>
-        <tr data-step="7">
+        <tr data-step="6">
           <td>Geliştirme</td>
           <td>kolay</td>
           <td>emek ister (klonlama+dizileme)</td>
         </tr>
       </tbody>
     </table>
+    <div class="source-foot">Kaynak: H · P93 · D05 · Q18 · HortSci 1995 (50–65 °C)</div>
   </div>
-  <div class="source-foot">Kaynak: H · P93 · D05 · Q18 · HortSci 1995 (50–65 °C)</div>
   <aside class="notes" hidden>
   </aside>
 </section>
 
 <section class="slide" data-id="S14" data-title="Artı / eksi" hidden>
-  <div class="slide-header">
-    <div>
-      <span class="eyebrow">Değerlendirme</span>
+  <div class="ed-header">
+    <span class="ed-series">Değerlendirme</span>
+    <div class="ed-title-strip">
       <h1>Artı / eksi</h1>
     </div>
   </div>
   <div class="s14-grid">
     <div class="s14-col pros">
-      <h2>✅ Güçlü yönler</h2>
-      <ul class="s14-list" data-step="1">
-        <li>✅ Tek lokus, tekrar edilebilir, laboratuvarlar arası paylaşılabilir</li>
-        <li>✅ Rutin kullanımda hızlı ve ucuz, çok örnek taranabilir</li>
-        <li>✅ Patent / tescil / yasal ayrım için uygun (D05)</li>
+      <h2><svg class="s14-ico" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="4" fill="#8A9B7C"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#FFF8EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Güçlü yönler</h2>
+      <ul class="s14-list">
+        <li><svg class="s14-ico" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="4" fill="#8A9B7C"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#FFF8EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tek lokus, tekrar edilebilir, laboratuvarlar arası paylaşılabilir</span></li>
+        <li data-step="1"><svg class="s14-ico" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="4" fill="#8A9B7C"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#FFF8EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rutin kullanımda hızlı ve ucuz, çok örnek taranabilir</span></li>
+        <li data-step="2"><svg class="s14-ico" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="4" fill="#8A9B7C"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#FFF8EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Patent / tescil / yasal ayrım için uygun (D05)</span></li>
       </ul>
     </div>
     <div class="s14-col cons">
-      <h2>⚠️ Sınırlılıklar</h2>
-      <ul class="s14-list" data-step="2">
-        <li>⚠️ Geliştirmesi emek ister: kes + klonla + dizile</li>
-        <li>⚠️ Çoğu kez türe/popülasyona özgü</li>
-        <li>⚠️ RAPD polimorfizmi SCAR'da kaybolabilir (P93)</li>
+      <h2><svg class="s14-ico" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3L26 24H2Z" fill="#C56B50"/><path d="M14 10v7" stroke="#FFF8EB" stroke-width="2.8" stroke-linecap="round"/><circle cx="14" cy="20.5" r="1.6" fill="#FFF8EB"/></svg>Sınırlılıklar</h2>
+      <ul class="s14-list">
+        <li data-step="3"><svg class="s14-ico" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3L26 24H2Z" fill="#C56B50"/><path d="M14 10v7" stroke="#FFF8EB" stroke-width="2.8" stroke-linecap="round"/><circle cx="14" cy="20.5" r="1.6" fill="#FFF8EB"/></svg><span>Geliştirmesi emek ister: kes + klonla + dizile</span></li>
+        <li data-step="4"><svg class="s14-ico" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3L26 24H2Z" fill="#C56B50"/><path d="M14 10v7" stroke="#FFF8EB" stroke-width="2.8" stroke-linecap="round"/><circle cx="14" cy="20.5" r="1.6" fill="#FFF8EB"/></svg><span>Çoğu kez türe/popülasyona özgü</span></li>
+        <li data-step="5"><svg class="s14-ico" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3L26 24H2Z" fill="#C56B50"/><path d="M14 10v7" stroke="#FFF8EB" stroke-width="2.8" stroke-linecap="round"/><circle cx="14" cy="20.5" r="1.6" fill="#FFF8EB"/></svg><span>RAPD polimorfizmi SCAR'da kaybolabilir (P93)</span></li>
       </ul>
     </div>
   </div>
@@ -523,65 +636,65 @@
 </section>
 
 <section class="slide" data-id="S15" data-title="Nerelerde kullanılır?" hidden>
-  <div class="slide-header">
-    <div>
-      <span class="eyebrow">Uygulama alanları</span>
+  <div class="ed-header">
+    <span class="ed-series">Uygulama alanları</span>
+    <div class="ed-title-strip">
       <h1>Nerelerde kullanılır?</h1>
     </div>
   </div>
   <div class="s15-grid">
-    <article class="s15-card" data-step="1">
+    <article class="s15-card">
       <div class="s15-icon-wrap" aria-hidden="true">
         <svg viewBox="0 0 48 48" fill="none">
-          <path d="M24 5 L39 11 V23 C39 33 32 40 24 43 C16 40 9 33 9 23 V11 Z" stroke="#34d399" stroke-width="3" fill="rgba(52,211,153,0.12)"/>
-          <path d="M17 24 L22 29 L32 18" stroke="#6ee7b7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 5 L39 11 V23 C39 33 32 40 24 43 C16 40 9 33 9 23 V11 Z" stroke="#687A5B" stroke-width="3" fill="#CBD5C2"/>
+          <path d="M17 24 L22 29 L32 18" stroke="#1E2930" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
       <h2>Hastalık direnci / MAS</h2>
       <p>marul mildiyö (P93) · domates <em>Frl</em> (M15)</p>
     </article>
 
-    <article class="s15-card" data-step="2">
+    <article class="s15-card" data-step="1">
       <div class="s15-icon-wrap" aria-hidden="true">
         <svg viewBox="0 0 48 48" fill="none">
-          <circle cx="18" cy="28" r="8" stroke="#60a5fa" stroke-width="3"/>
-          <path d="M24 22 L32 14 M26 14 H32 V20" stroke="#60a5fa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="33" cy="24" r="7" stroke="#f472b6" stroke-width="3"/>
-          <path d="M33 31 V41 M29 37 H37" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="18" cy="28" r="8" stroke="#5B7B84" stroke-width="3.2"/>
+          <path d="M24 22 L32 14 M26 14 H32 V20" stroke="#5B7B84" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="33" cy="24" r="7" stroke="#C56B50" stroke-width="3.2"/>
+          <path d="M33 31 V41 M29 37 H37" stroke="#C56B50" stroke-width="3.2" stroke-linecap="round"/>
         </svg>
       </div>
       <h2>Cinsiyet tayini</h2>
       <p>hurma fidanı (Q18)</p>
     </article>
 
-    <article class="s15-card" data-step="3">
+    <article class="s15-card" data-step="2">
       <div class="s15-icon-wrap" aria-hidden="true">
         <svg viewBox="0 0 48 48" fill="none">
-          <path d="M16 40 V8 M32 40 V8" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>
-          <path d="M12 18 H20 M12 30 H20 M28 14 H36 M28 26 H36" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
-          <path d="M32 14 C38 11 41 7 42 5" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"/>
+          <path d="M16 40 V8 M32 40 V8" stroke="#687A5B" stroke-width="4" stroke-linecap="round"/>
+          <path d="M12 18 H20 M12 30 H20 M28 14 H36 M28 26 H36" stroke="#C4923A" stroke-width="3" stroke-linecap="round"/>
+          <path d="M32 14 C38 11 41 7 42 5" stroke="#8A9B7C" stroke-width="3" stroke-linecap="round"/>
         </svg>
       </div>
       <h2>Tür tanımlama</h2>
       <p>bambu (D05)</p>
     </article>
 
-    <article class="s15-card" data-step="4">
+    <article class="s15-card" data-step="3">
       <div class="s15-icon-wrap" aria-hidden="true">
         <svg viewBox="0 0 48 48" fill="none">
-          <path d="M18 8 H30 M20 8 V19 L11 36 C10 38 11.5 40 14 40 H34 C36.5 40 38 38 37 36 L28 19 V8" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M15 31 H33" stroke="#fb923c" stroke-width="3" stroke-linecap="round"/>
+          <path d="M18 8 H30 M20 8 V19 L11 36 C10 38 11.5 40 14 40 H34 C36.5 40 38 38 37 36 L28 19 V8" stroke="#5B7B84" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M15 31 H33" stroke="#C56B50" stroke-width="3.5" stroke-linecap="round"/>
         </svg>
       </div>
       <h2>Tağşiş tespiti</h2>
       <p>bitkisel ilaç <em>Fritillaria</em> (K14)</p>
     </article>
 
-    <article class="s15-card" data-step="5">
+    <article class="s15-card" data-step="4">
       <div class="s15-icon-wrap" aria-hidden="true">
         <svg viewBox="0 0 48 48" fill="none">
-          <path d="M10 24 C10 14 16 9 24 9 C32 9 38 14 38 24 Z" stroke="#fbbf24" stroke-width="3" fill="rgba(251,191,36,0.12)"/>
-          <path d="M20 24 V38 C20 40 28 40 28 38 V24" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+          <path d="M10 24 C10 14 16 9 24 9 C32 9 38 14 38 24 Z" stroke="#9D4F38" stroke-width="3" fill="#F2CFC2"/>
+          <path d="M20 24 V38 C20 40 28 40 28 38 V24" stroke="#465660" stroke-width="3" stroke-linecap="round"/>
         </svg>
       </div>
       <h2>Bozulmuş suş tespiti</h2>
@@ -593,60 +706,53 @@
 </section>
 
 <section class="slide" data-id="S16" data-title="Hurma fidanında SCAR ile cinsiyet tayini" hidden>
-  <div class="s16-head">
-    <h1>Hurma fidanında SCAR ile cinsiyet tayini</h1>
-    <p class="s16-cite">Al-Qurainy ve ark. · <em>International Journal of Genomics</em> 2018 · doi:10.1155/2018/3035406</p>
+  <div class="ed-header">
+    <span class="ed-series">Makale örneği · hurma 2018 (Q18)</span>
+    <div class="ed-title-strip">
+      <h1>Hurma fidanında SCAR ile cinsiyet tayini</h1>
+    </div>
+    <p class="ed-cite">Al-Qurainy ve ark. · <em>International Journal of Genomics</em> 2018 · doi:10.1155/2018/3035406</p>
   </div>
   <div class="s16-grid">
     <div class="s16-col">
-      <h2 class="s16-col-title is-problem">Problem</h2>
+      <span class="paper-tag tag-terra">Problem</span>
       <ul class="s16-problem-list">
-        <li>Hurma iki evcikli: <strong class="c-male">erkek</strong> ve <strong class="c-female">dişi</strong> ayrı ağaç</li>
+        <li>Hurma iki evcikli: <strong class="c-male">erkek (♂)</strong> ve <strong class="c-female">dişi (♀)</strong> ayrı ağaç</li>
         <li>Çiçeklenme <strong class="c-target">5–7 yıl</strong> → fidanda cinsiyet görünmez</li>
         <li>Meyve dişiden → <strong class="c-female">dişi fidan</strong> = kâr</li>
       </ul>
     </div>
 
     <div class="s16-col">
-      <h2 class="s16-col-title is-path">Yol · 5 adım</h2>
+      <span class="paper-tag tag-mustard">Yol · 5 adım</span>
       <ol class="s16-steps">
-        <li>
-          <span class="s16-step-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="12" r="4" stroke="#f472b6" stroke-width="2"/><circle cx="16" cy="12" r="4" stroke="#60a5fa" stroke-width="2"/></svg>
-          </span>
+        <li data-step="1">
+          <span class="s16-step-hex">1</span>
           <span><strong>21 ♀ + 21 ♂</strong> → iki DNA havuzu (bulk)</span>
         </li>
-        <li>
-          <span class="s16-step-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2" stroke="#fbbf24" stroke-width="2"/><line x1="7" y1="9" x2="17" y2="9" stroke="#fbbf24" stroke-width="2"/><line x1="7" y1="14" x2="17" y2="14" stroke="#f43f5e" stroke-width="2.5"/></svg>
-          </span>
+        <li data-step="2">
+          <span class="s16-step-hex">2</span>
           <span><strong>300 RAPD primeri</strong> → yalnız <strong class="c-rapd nw">OPC-06</strong> erkeğe özgü <strong class="nw">294 bp</strong> bant</span>
         </li>
-        <li>
-          <span class="s16-step-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="#38bdf8" stroke-width="2"/><path d="M12 5 A7 7 0 0 1 19 12" stroke="#fb923c" stroke-width="3"/></svg>
-          </span>
+        <li data-step="3">
+          <span class="s16-step-hex">3</span>
           <span>Jelden kes → klonla → dizile · GenBank'ta benzeri yok</span>
         </li>
-        <li>
-          <span class="s16-step-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><line x1="3" y1="10" x2="21" y2="10" stroke="#fb923c" stroke-width="2.5"/><line x1="3" y1="15" x2="21" y2="15" stroke="#38bdf8" stroke-width="2.5"/><rect x="5" y="7" width="6" height="3" fill="#34d399"/><rect x="13" y="15" width="6" height="3" fill="#34d399"/></svg>
-          </span>
+        <li data-step="4">
+          <span class="s16-step-hex">4</span>
           <span>SCAR primeri <strong class="c-scar nw">ALAMERI F/R</strong> (<span class="nw">20–21 nt</span>) → <strong class="nw">186 bp</strong> ürün</span>
         </li>
-        <li>
-          <span class="s16-step-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 4 V16" stroke="#34d399" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="18" r="3" fill="#34d399"/><path d="M16 7 H20 M16 11 H19" stroke="#fbbf24" stroke-width="2"/></svg>
-          </span>
+        <li data-step="5">
+          <span class="s16-step-hex">5</span>
           <span>Bağlanma <strong class="nw">36 → 55 °C</strong></span>
         </li>
       </ol>
     </div>
 
     <div class="s16-col s16-result-col">
-      <h2 class="s16-col-title is-result">Sonuç · 15 fidan jeli</h2>
-      <div class="s16-scene-box" data-scene-slot></div>
-      <ul class="s16-result-list">
+      <span class="paper-tag tag-sage">Sonuç · 15 fidan jeli</span>
+      <div class="s16-scene-box" data-step="6" data-scene-slot></div>
+      <ul class="s16-result-list" data-step="9">
         <li><strong class="c-scar"><span class="nw">186 bp</span> bant</strong>: tüm <strong class="c-male">♂</strong> var · tüm <strong class="c-female">♀</strong> yok</li>
         <li>Bilinen cinsiyetli <strong>55 ek örnekte</strong> doğrulandı</li>
         <li><strong>2 aylık Khalas fidanlarında</strong> cinsiyet ayrıldı</li>
@@ -660,22 +766,22 @@
 </section>
 
 <section class="slide" data-id="S17" data-title="Özet" hidden>
-  <div class="slide-header">
-    <div>
-      <span class="eyebrow">Üç adımda SCAR</span>
+  <div class="ed-header">
+    <span class="ed-series">Üç adımda SCAR</span>
+    <div class="ed-title-strip">
       <h1>Özet</h1>
     </div>
   </div>
   <div class="s17-steps">
-    <div class="s17-row is-1" data-step="1">
+    <div class="s17-row is-1">
       <div class="s17-num">1</div>
       <div class="s17-text">RAPD bandı <strong class="c-rapd">bulunur</strong></div>
     </div>
-    <div class="s17-row is-2" data-step="2">
+    <div class="s17-row is-2" data-step="1">
       <div class="s17-num">2</div>
-      <div class="s17-text"><strong class="c-dna-b">Kesilir, klonlanır, dizilenir</strong></div>
+      <div class="s17-text"><strong class="c-male">Kesilir, klonlanır, dizilenir</strong></div>
     </div>
-    <div class="s17-row is-3" data-step="3">
+    <div class="s17-row is-3" data-step="2">
       <div class="s17-num">3</div>
       <div class="s17-text">Uzun özel primerle <strong class="c-scar">tek, güvenilir bant</strong></div>
     </div>
@@ -685,9 +791,9 @@
 </section>
 
 <section class="slide" data-id="S18" data-title="Kaynaklar" hidden>
-  <div class="slide-header">
-    <div>
-      <span class="eyebrow">Kaynak kilidi</span>
+  <div class="ed-header">
+    <span class="ed-series">Kaynak kilidi</span>
+    <div class="ed-title-strip">
       <h1>Kaynaklar</h1>
     </div>
   </div>

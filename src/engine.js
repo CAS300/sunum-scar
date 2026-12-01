@@ -127,6 +127,16 @@
     if (changed) renderNotes(slide);
     get("deck-ui").hidden = index === 0;
     get("counter").textContent = `${index + 1} / ${slides.length}`;
+    const dots = get("step-dots");
+    if (dots) {
+      const total = Math.max(1, lastStep - firstStep + 1);
+      const filled = Math.max(1, Math.min(total, step - firstStep + 1));
+      dots.replaceChildren(...Array.from({ length: total }, (_, i) => {
+        const dot = document.createElement("span");
+        dot.className = i < filled ? "dot is-on" : "dot";
+        return dot;
+      }));
+    }
     get("progress").style.transform = `scaleX(${(index + 1) / slides.length})`;
     for (const button of overview.querySelectorAll("button")) {
       if (button.dataset.target === id) button.setAttribute("aria-current", "step");
