@@ -201,6 +201,7 @@ body {
 .c-male   { color: var(--c-male); }
 .c-female { color: var(--c-female); }
 .mono     { font-family: var(--font-mono); }
+.nw       { white-space: nowrap; }
 
 .source-foot {
   margin-top: auto;
@@ -746,7 +747,8 @@ body {
 .s12-side {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  justify-content: flex-start;
+  gap: 24px;
   min-height: 0;
 }
 
@@ -754,7 +756,7 @@ body {
   background: var(--bg-panel);
   border: 1px solid var(--border-glass);
   border-radius: 20px;
-  padding: 16px 22px;
+  padding: 18px 22px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -769,7 +771,7 @@ body {
 
 .s12-mech-svg {
   width: 100%;
-  height: 212px;
+  height: 260px;
   display: block;
 }
 
@@ -793,7 +795,6 @@ body {
 }
 
 .s12-local-card {
-  margin-top: auto;
   background: linear-gradient(140deg, rgba(34, 22, 46, 0.88), rgba(14, 34, 52, 0.92));
   border: 1px solid rgba(251, 146, 60, 0.55);
   border-radius: 20px;
@@ -805,25 +806,26 @@ body {
 
 .s12-local-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 12px;
 }
 
 .s12-local-tag {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
   color: #fdba74;
   white-space: nowrap;
 }
 
 .s12-local-badge {
   font-family: var(--font-mono);
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 700;
-  padding: 4px 13px;
+  padding: 4px 14px;
   border-radius: 999px;
   background: rgba(52, 211, 153, 0.16);
   border: 1px solid rgba(52, 211, 153, 0.5);
@@ -1017,42 +1019,43 @@ body {
    S16 — Date Palm 2018 Article One-Pager
    ========================================================================== */
 .slide[data-id="S16"] {
-  padding: 54px 64px 72px;
+  padding: 64px 60px 72px;
   gap: 16px;
 }
 
 .s16-head {
-  padding-left: 168px;
+  padding-left: 224px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
 .s16-head h1 {
-  font-size: 56px;
+  font-size: 54px;
   margin: 0;
 }
 
 .s16-cite {
   margin: 0;
   font-size: 26px;
-  color: #93c5fd;
+  color: #dbeafe;
   letter-spacing: 0.01em;
 }
 
 .s16-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: 430px 540px 1fr;
-  gap: 22px;
+  grid-template-columns: 392px 524px 1fr;
+  gap: 20px;
   min-height: 0;
+  align-items: stretch;
 }
 
 .s16-col {
   background: var(--bg-panel);
   border: 1px solid var(--border-glass);
   border-radius: 22px;
-  padding: 24px 26px;
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1061,7 +1064,7 @@ body {
 
 .s16-col-title {
   margin: 0;
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -1081,8 +1084,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  flex: 1;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .s16-problem-list li {
@@ -1101,21 +1103,20 @@ body {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  flex: 1;
-  justify-content: center;
+  gap: 14px;
+  justify-content: flex-start;
 }
 
 .s16-steps li {
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  padding: 13px 16px;
+  padding: 14px 16px;
   border-radius: 14px;
   background: rgba(8, 16, 32, 0.72);
   border: 1px solid rgba(116, 174, 255, 0.2);
   font-size: 26px;
-  line-height: 1.3;
+  line-height: 1.32;
 }
 
 .s16-step-icon {
@@ -1135,12 +1136,12 @@ body {
 .s16-step-icon svg { width: 24px; height: 24px; }
 
 .s16-result-col {
-  padding: 20px 22px;
+  padding: 20px 20px;
   gap: 14px;
 }
 
 .s16-scene-box {
-  height: 416px;
+  height: 446px;
   flex-shrink: 0;
   background: rgba(6, 12, 24, 0.94);
   border: 1px solid var(--border-bright);
@@ -1155,8 +1156,7 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  flex: 1;
-  align-content: center;
+  align-content: start;
 }
 
 .s16-result-list li {
@@ -1663,7 +1663,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
       <ul class="bench-list">
         <li>Metin: <strong>15–30 bp</strong> (H) · şema: <strong>16–24 bp</strong> (H)</li>
         <li class="is-yellow"><strong>Yol 1</strong> — RAPD primerini uzat: <strong class="c-scar">10 + 10 = 20-mer</strong> (D05) · Marul <strong>24-mer</strong> (P93)</li>
-        <li class="is-green"><strong>Yol 2</strong> — dizinin içinden yeni primer (Primer3): hurma <strong>20–21 nt</strong>, Tm <strong>60,5–61,3 °C</strong> (Q18)</li>
+        <li class="is-green"><strong>Yol 2</strong> — dizinin içinden yeni primer (Primer3): hurma <strong class="nw">20–21 nt</strong>, Tm <strong class="nw">60,5–61,3 °C</strong> (Q18)</li>
       </ul>
       <p class="bench-quote">Uzun primer + yüksek sıcaklık = tek hedef</p>
     </div>
@@ -1713,7 +1713,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
       <span class="eyebrow">Adım 7 / 7 · Süreç</span>
       <h1>SCAR jeli</h1>
       <ul class="bench-list">
-        <li class="is-green"><strong class="c-scar">Tek, net bant</strong> — RAPD bandıyla aynı boyda (P93) ya da içinden daha kısa: hurma <strong>294 → 186 bp</strong> (Q18)</li>
+        <li class="is-green"><strong class="c-scar">Tek, net bant</strong> — RAPD bandıyla aynı boyda (P93) ya da içinden daha kısa: hurma <strong class="nw">294 → 186 bp</strong> (Q18)</li>
         <li>Tek bant → jel bile şart değil, doğrudan boya ile görülebilir (P93, HortSci 1995)</li>
       </ul>
     </div>
@@ -1733,52 +1733,52 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
     <div class="s12-side">
       <div class="s12-mech-card">
         <h2>Mekanizma (P93)</h2>
-        <svg class="s12-mech-svg" viewBox="0 0 620 228" role="img" aria-label="Primer bölgesi farkı ve ara bölgede boy farkı şeması">
+        <svg class="s12-mech-svg" viewBox="0 0 658 260" role="img" aria-label="Primer bölgesi farkı ve ara bölgede boy farkı şeması">
           <defs>
             <marker id="s12Arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-              <path d="M 0 1 L 9 5 L 0 9 z" fill="#94a3b8"/>
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="#cbd5e1"/>
             </marker>
           </defs>
 
           <!-- Case 1: Primer region mismatch -> dominant -->
-          <text x="8" y="22" fill="#fde68a" font-size="19" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Primer bölgesi farkı → var / yok</text>
+          <text x="6" y="25" fill="#fde68a" font-size="24" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Primer bölgesi farkı → var / yok</text>
 
           <!-- Allele 1 matches -->
-          <line x1="16" y1="44" x2="352" y2="44" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
-          <line x1="16" y1="54" x2="352" y2="54" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-          <rect x="16" y="37" width="66" height="8" rx="3" fill="#34d399"/>
-          <rect x="286" y="53" width="66" height="8" rx="3" fill="#34d399"/>
-          <line x1="370" y1="49" x2="424" y2="49" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#s12Arr)"/>
-          <text x="440" y="55" fill="#6ee7b7" font-size="19" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Bant var</text>
+          <line x1="12" y1="50" x2="340" y2="50" stroke="#fb923c" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="12" y1="60" x2="340" y2="60" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="12" y="42" width="66" height="9" rx="3" fill="#34d399"/>
+          <rect x="274" y="59" width="66" height="9" rx="3" fill="#34d399"/>
+          <line x1="358" y1="55" x2="412" y2="55" stroke="#cbd5e1" stroke-width="2.6" marker-end="url(#s12Arr)"/>
+          <text x="426" y="63" fill="#6ee7b7" font-size="24" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Bant var</text>
 
           <!-- Allele 2 mismatch -->
-          <line x1="16" y1="84" x2="352" y2="84" stroke="#fb923c" stroke-width="4" stroke-linecap="round" opacity="0.72"/>
-          <line x1="16" y1="94" x2="352" y2="94" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" opacity="0.72"/>
-          <path d="M 40 78 L 58 96 M 58 78 L 40 96" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/>
-          <line x1="370" y1="89" x2="424" y2="89" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#s12Arr)"/>
-          <text x="440" y="95" fill="#fda4af" font-size="19" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Bant yok</text>
+          <line x1="12" y1="96" x2="340" y2="96" stroke="#fb923c" stroke-width="4.5" stroke-linecap="round" opacity="0.78"/>
+          <line x1="12" y1="106" x2="340" y2="106" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" opacity="0.78"/>
+          <path d="M 38 90 L 56 108 M 56 90 L 38 108" stroke="#f43f5e" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="358" y1="101" x2="412" y2="101" stroke="#cbd5e1" stroke-width="2.6" marker-end="url(#s12Arr)"/>
+          <text x="426" y="109" fill="#fda4af" font-size="24" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Bant yok</text>
 
           <!-- Divider -->
-          <line x1="8" y1="114" x2="612" y2="114" stroke="#28426b" stroke-width="1.5" stroke-dasharray="6 6"/>
+          <line x1="6" y1="129" x2="652" y2="129" stroke="#3b5b8c" stroke-width="1.6" stroke-dasharray="6 6"/>
 
           <!-- Case 2: Internal indel -> co-dominant -->
-          <text x="8" y="138" fill="#6ee7b7" font-size="19" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Ara bölgede boy farkı → iki bant</text>
+          <text x="6" y="158" fill="#6ee7b7" font-size="24" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Ara bölgede boy farkı → iki bant</text>
 
           <!-- Long allele -->
-          <line x1="16" y1="160" x2="352" y2="160" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
-          <line x1="16" y1="170" x2="352" y2="170" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-          <rect x="16" y="153" width="62" height="8" rx="3" fill="#34d399"/>
-          <rect x="290" y="169" width="62" height="8" rx="3" fill="#34d399"/>
-          <line x1="370" y1="165" x2="424" y2="165" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#s12Arr)"/>
-          <text x="440" y="171" fill="#bae6fd" font-size="19" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Üst bant (uzun)</text>
+          <line x1="12" y1="184" x2="340" y2="184" stroke="#fb923c" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="12" y1="194" x2="340" y2="194" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="12" y="176" width="64" height="9" rx="3" fill="#34d399"/>
+          <rect x="276" y="193" width="64" height="9" rx="3" fill="#34d399"/>
+          <line x1="358" y1="189" x2="412" y2="189" stroke="#cbd5e1" stroke-width="2.6" marker-end="url(#s12Arr)"/>
+          <text x="426" y="197" fill="#bae6fd" font-size="24" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Üst bant (uzun)</text>
 
           <!-- Short allele -->
-          <line x1="16" y1="200" x2="262" y2="200" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
-          <line x1="16" y1="210" x2="262" y2="210" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-          <rect x="16" y="193" width="62" height="8" rx="3" fill="#34d399"/>
-          <rect x="200" y="209" width="62" height="8" rx="3" fill="#34d399"/>
-          <line x1="370" y1="205" x2="424" y2="205" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#s12Arr)"/>
-          <text x="440" y="211" fill="#fdba74" font-size="19" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Alt bant (kısa)</text>
+          <line x1="12" y1="230" x2="252" y2="230" stroke="#fb923c" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="12" y1="240" x2="252" y2="240" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="12" y="222" width="64" height="9" rx="3" fill="#34d399"/>
+          <rect x="188" y="239" width="64" height="9" rx="3" fill="#34d399"/>
+          <line x1="358" y1="235" x2="412" y2="235" stroke="#cbd5e1" stroke-width="2.6" marker-end="url(#s12Arr)"/>
+          <text x="426" y="243" fill="#fdba74" font-size="24" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Alt bant (kısa)</text>
         </svg>
         <ul class="s12-mech-points">
           <li>Fark <strong>primer bölgesinde</strong> → var/yok (dominant kalır)</li>
@@ -1790,9 +1790,9 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
       <div class="s12-local-card" data-step="1">
         <div class="s12-local-head">
           <span class="s12-local-tag">Yerli örnek · Domates (M15)</span>
-          <span class="s12-local-badge">SCARFrl · 950 / 1000 bp</span>
+          <span class="s12-local-badge">SCARFrl · <span class="nw">950 / 1000 bp</span></span>
         </div>
-        <p>Fusarium kök ve kökboğazı çürüklüğü (FCRR) direnç geni <em>Frl</em> · <strong>SCARFrl: 950 bp / 1000 bp</strong> → heterozigotta iki bant · BATEM Antalya ıslahında <strong>2012</strong>'den beri</p>
+        <p>Fusarium kök ve kökboğazı çürüklüğü (FCRR) direnç geni <em>Frl</em> · <strong>SCARFrl: <span class="nw">950 bp</span> / <span class="nw">1000 bp</span></strong> → heterozigotta iki bant · BATEM Antalya ıslahında <strong>2012</strong>'den beri</p>
       </div>
     </div>
   </div>
@@ -1989,7 +1989,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
           <span class="s16-step-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2" stroke="#fbbf24" stroke-width="2"/><line x1="7" y1="9" x2="17" y2="9" stroke="#fbbf24" stroke-width="2"/><line x1="7" y1="14" x2="17" y2="14" stroke="#f43f5e" stroke-width="2.5"/></svg>
           </span>
-          <span><strong>300 RAPD primeri</strong> → yalnız <strong class="c-rapd">OPC-06</strong> erkeğe özgü <strong>294 bp</strong> bant</span>
+          <span><strong>300 RAPD primeri</strong> → yalnız <strong class="c-rapd nw">OPC-06</strong> erkeğe özgü <strong class="nw">294 bp</strong> bant</span>
         </li>
         <li>
           <span class="s16-step-icon" aria-hidden="true">
@@ -2001,13 +2001,13 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
           <span class="s16-step-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none"><line x1="3" y1="10" x2="21" y2="10" stroke="#fb923c" stroke-width="2.5"/><line x1="3" y1="15" x2="21" y2="15" stroke="#38bdf8" stroke-width="2.5"/><rect x="5" y="7" width="6" height="3" fill="#34d399"/><rect x="13" y="15" width="6" height="3" fill="#34d399"/></svg>
           </span>
-          <span>SCAR primeri <strong class="c-scar">ALAMERI F/R</strong> (20–21 nt) → <strong>186 bp</strong> ürün</span>
+          <span>SCAR primeri <strong class="c-scar nw">ALAMERI F/R</strong> (<span class="nw">20–21 nt</span>) → <strong class="nw">186 bp</strong> ürün</span>
         </li>
         <li>
           <span class="s16-step-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none"><path d="M12 4 V16" stroke="#34d399" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="18" r="3" fill="#34d399"/><path d="M16 7 H20 M16 11 H19" stroke="#fbbf24" stroke-width="2"/></svg>
           </span>
-          <span>Bağlanma <strong>36 → 55 °C</strong></span>
+          <span>Bağlanma <strong class="nw">36 → 55 °C</strong></span>
         </li>
       </ol>
     </div>
@@ -2016,7 +2016,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
       <h2 class="s16-col-title is-result">Sonuç · 15 fidan jeli</h2>
       <div class="s16-scene-box" data-scene-slot></div>
       <ul class="s16-result-list">
-        <li><strong class="c-scar">186 bp bant</strong>: tüm <strong class="c-male">♂</strong> var · tüm <strong class="c-female">♀</strong> yok</li>
+        <li><strong class="c-scar"><span class="nw">186 bp</span> bant</strong>: tüm <strong class="c-male">♂</strong> var · tüm <strong class="c-female">♀</strong> yok</li>
         <li>Bilinen cinsiyetli <strong>55 ek örnekte</strong> doğrulandı</li>
         <li><strong>2 aylık Khalas fidanlarında</strong> cinsiyet ayrıldı</li>
         <li>Dominant (var/yok) marker — tayin için yeterli</li>
@@ -3659,7 +3659,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
   const W = 1050;
   const H = 840;
 
-  // Exact hoca_s36.png F2 gel patterns
+  // Exact hoca_s36.png F2 gel patterns (LOCKED — DO NOT CHANGE)
   // Co-dominant: A=upper, B=lower; F2: 1,10=lower; 4,6,9=upper; 2,3,5,7,8=both
   const CODOM = [
     { label: "A",  parent: true,  top: true,  bot: false },
@@ -3717,7 +3717,6 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
     }
 
     function laneX(idx) {
-      // Parents A, B on left (indices 0,1), clear gap, then F2 1..10 (indices 2..11)
       if (idx === 0) return 96;
       if (idx === 1) return 174;
       return 294 + (idx - 2) * 74;
@@ -3730,30 +3729,28 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
       ctx.fillText(title, 36, y);
 
       ctx.textAlign = "right";
-      ctx.fillStyle = "#b8cae6";
-      ctx.font = '600 22px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = "#dbeafe";
+      ctx.font = '600 24px "Segoe UI", system-ui, sans-serif';
       ctx.fillText(subtitle, W - 36, y);
     }
 
     function drawCodominant(p) {
       const py = 20, ph = 392;
-      box(20, py, W - 40, ph, 20, "rgba(9, 22, 42, 0.92)", "rgba(52, 211, 153, 0.45)", 2);
+      box(20, py, W - 40, ph, 20, "rgba(9, 22, 42, 0.92)", "rgba(52, 211, 153, 0.5)", 2);
       drawPanelHeader(py + 44, "Ko-dominant Markör", "#6ee7b7", "Heterozigot (2, 3, 5, 7, 8): iki bant → ayrılır");
 
-      // Group labels
+      // High-contrast group headers (>= 24px)
       ctx.textAlign = "center";
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = '700 21px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = "#dbeafe";
+      ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
       ctx.fillText("Ebeveynler", 135, py + 84);
       ctx.fillText("F2 Bitkileri", 627, py + 84);
 
-      // Gel slab
-      const gx = 42, gy = py + 100, gw = W - 84, gh = 228;
-      box(gx, gy, gw, gh, 14, "#061224", "rgba(56, 189, 248, 0.28)", 1.5);
+      const gx = 42, gy = py + 98, gw = W - 84, gh = 228;
+      box(gx, gy, gw, gh, 14, "#061224", "rgba(56, 189, 248, 0.35)", 1.6);
 
-      // Subtle vertical separator between parents and F2
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.38)";
+      ctx.lineWidth = 1.6;
       ctx.setLineDash([5, 5]);
       ctx.beginPath();
       ctx.moveTo(234, gy + 12);
@@ -3771,21 +3768,24 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
         const isHet = lane.top && lane.bot;
         const laneP = easeOutCubic((p * 1.45) - i * 0.045);
 
-        // Soft emerald backdrop for heterozygote columns
         if (isHet) {
-          box(x - 28, gy + 8, 56, gh - 16, 10, "rgba(52, 211, 153, 0.11)", "rgba(52, 211, 153, 0.35)", 1.2);
+          box(x - 28, gy + 8, 56, gh - 16, 10, "rgba(52, 211, 153, 0.13)", "rgba(52, 211, 153, 0.42)", 1.3);
         }
 
-        // Lane label
+        // Parent labels match their band colors: A = blue (#38bdf8), B = orange (#fb923c)
+        let labelColor = "#e2e8f0";
+        if (lane.label === "A") labelColor = "#38bdf8";
+        else if (lane.label === "B") labelColor = "#fb923c";
+        else if (isHet) labelColor = "#6ee7b7";
+
         ctx.textAlign = "center";
-        ctx.fillStyle = lane.parent ? "#fca5a5" : (isHet ? "#6ee7b7" : "#e2e8f0");
-        ctx.font = '800 24px "Segoe UI", system-ui, sans-serif';
-        ctx.fillText(lane.label, x, gy + 34);
+        ctx.fillStyle = labelColor;
+        ctx.font = '800 25px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(lane.label, x, gy + 35);
 
-        // Well slot
-        box(x - 20, wellY, 40, 10, 3, "#1e3a5f", null);
+        // High-contrast well slot bar
+        box(x - 20, wellY, 40, 11, 3, "#4b79b8", "#93c5fd", 1.2);
 
-        // Upper band (Allele A - blue)
         if (lane.top && laneP > 0.01) {
           const curY = wellY + 12 + (topBandY - (wellY + 12)) * laneP;
           ctx.save();
@@ -3795,7 +3795,6 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
           ctx.restore();
         }
 
-        // Lower band (Allele B - orange)
         if (lane.bot && laneP > 0.01) {
           const curY = wellY + 12 + (botBandY - (wellY + 12)) * laneP;
           ctx.save();
@@ -3806,40 +3805,40 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
         }
       }
 
-      // Legend row inside bottom of panel
-      const ly = py + 362;
-      ctx.font = '600 21px "Segoe UI", system-ui, sans-serif';
+      // Bottom legend row (>= 24px)
+      const ly = py + 365;
+      ctx.font = '600 24px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = "left";
-      box(46, ly - 14, 28, 12, 3, "#38bdf8", null);
+      box(42, ly - 15, 28, 12, 3, "#38bdf8", null);
       ctx.fillStyle = "#bae6fd";
-      ctx.fillText("Üst bant (A: 4, 6, 9)", 84, ly - 2);
+      ctx.fillText("Üst bant (A: 4, 6, 9)", 80, ly - 1);
 
-      box(336, ly - 14, 28, 12, 3, "#fb923c", null);
+      box(350, ly - 15, 28, 12, 3, "#fb923c", null);
       ctx.fillStyle = "#fed7aa";
-      ctx.fillText("Alt bant (B: 1, 10)", 374, ly - 2);
+      ctx.fillText("Alt bant (B: 1, 10)", 388, ly - 1);
 
-      box(620, ly - 14, 28, 12, 3, "rgba(52, 211, 153, 0.35)", "#34d399", 1.5);
+      box(634, ly - 15, 28, 12, 3, "rgba(52, 211, 153, 0.35)", "#34d399", 1.5);
       ctx.fillStyle = "#a7f3d0";
-      ctx.fillText("İki bant (2, 3, 5, 7, 8)", 658, ly - 2);
+      ctx.fillText("İki bant (2, 3, 5, 7, 8)", 672, ly - 1);
     }
 
     function drawDominant(p) {
       const py = 432, ph = 388;
-      box(20, py, W - 40, ph, 20, "rgba(9, 22, 42, 0.92)", "rgba(251, 191, 36, 0.4)", 2);
+      box(20, py, W - 40, ph, 20, "rgba(9, 22, 42, 0.92)", "rgba(251, 191, 36, 0.45)", 2);
       drawPanelHeader(py + 44, "Dominant Markör", "#fde68a", "Bant var / yok → heterozigot ayrılamaz");
 
-      // Group labels
+      // High-contrast group headers (>= 24px)
       ctx.textAlign = "center";
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = '700 21px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = "#dbeafe";
+      ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
       ctx.fillText("Ebeveynler", 135, py + 84);
       ctx.fillText("F2 Bitkileri", 627, py + 84);
 
-      const gx = 42, gy = py + 100, gw = W - 84, gh = 220;
-      box(gx, gy, gw, gh, 14, "#061224", "rgba(251, 191, 36, 0.25)", 1.5);
+      const gx = 42, gy = py + 98, gw = W - 84, gh = 222;
+      box(gx, gy, gw, gh, 14, "#061224", "rgba(251, 191, 36, 0.32)", 1.6);
 
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.38)";
+      ctx.lineWidth = 1.6;
       ctx.setLineDash([5, 5]);
       ctx.beginPath();
       ctx.moveTo(234, gy + 12);
@@ -3856,12 +3855,13 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
         const laneP = easeOutCubic((p * 1.45) - 0.12 - i * 0.045);
 
         ctx.textAlign = "center";
-        ctx.fillStyle = lane.parent ? "#fde68a" : (lane.has ? "#fef08a" : "#64748b");
-        ctx.font = '800 24px "Segoe UI", system-ui, sans-serif';
-        ctx.fillText(lane.label, x, gy + 34);
+        // High-contrast lane numbers even for absent lanes (3, 6, 7, 10)
+        ctx.fillStyle = lane.parent ? "#fde68a" : (lane.has ? "#fef08a" : "#cbd5e1");
+        ctx.font = '800 25px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(lane.label, x, gy + 35);
 
-        // Well slot
-        box(x - 20, wellY, 40, 10, 3, "#1e3a5f", null);
+        // High-contrast well slot bar
+        box(x - 20, wellY, 40, 11, 3, "#4b79b8", "#93c5fd", 1.2);
 
         if (lane.has && laneP > 0.01) {
           const curY = wellY + 12 + (bandY - (wellY + 12)) * laneP;
@@ -3871,22 +3871,23 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
           box(x - 21, curY - 7, 42, 14, 4, "#fbbf24", "#fef9c3", 1);
           ctx.restore();
         } else if (!lane.has && laneP > 0.5) {
-          ctx.fillStyle = "rgba(148, 163, 184, 0.45)";
-          ctx.font = '700 22px "Segoe UI", system-ui, sans-serif';
-          ctx.fillText("—", x, bandY + 6);
+          // High-contrast em-dash for absent bands (>= 24px)
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = '700 26px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText("—", x, bandY + 8);
         }
       }
 
-      // Legend row inside bottom of panel
-      const ly = py + 356;
-      ctx.font = '600 21px "Segoe UI", system-ui, sans-serif';
+      // Bottom legend row (>= 24px, high contrast)
+      const ly = py + 360;
+      ctx.font = '600 24px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = "left";
-      box(46, ly - 14, 28, 12, 3, "#fbbf24", null);
+      box(42, ly - 15, 28, 12, 3, "#fbbf24", null);
       ctx.fillStyle = "#fde68a";
-      ctx.fillText("Var (B · 1, 2, 4, 5, 8, 9)", 84, ly - 2);
+      ctx.fillText("Var (B · 1, 2, 4, 5, 8, 9)", 80, ly - 1);
 
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillText("—  Yok (A · 3, 6, 7, 10)", 452, ly - 2);
+      ctx.fillStyle = "#dbeafe";
+      ctx.fillText("—  Yok (A · 3, 6, 7, 10)", 452, ly - 1);
     }
 
     function draw() {
@@ -3954,8 +3955,8 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
 (() => {
   "use strict";
 
-  const W = 780;
-  const H = 430;
+  const W = 796;
+  const H = 446;
 
   // Exact Q18 Figure 4 pattern from SUNUM_METNI.md S16:
   // Males (186 bp band + ♂): 2, 3, 5, 7, 11, 13, 15
@@ -3998,7 +3999,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
       // Small nursery pot
       ctx.fillStyle = "#92400e";
       ctx.strokeStyle = "#d97706";
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(cx - 12, baseY - 18);
       ctx.lineTo(cx + 12, baseY - 18);
@@ -4013,16 +4014,13 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
       ctx.strokeStyle = leafColor;
       ctx.lineWidth = 2.6;
       ctx.lineCap = "round";
-      // Center stem
       ctx.beginPath();
       ctx.moveTo(cx, baseY - 18);
       ctx.lineTo(cx, baseY - 52);
-      // Left fronds
       ctx.moveTo(cx, baseY - 26);
       ctx.quadraticCurveTo(cx - 10, baseY - 40, cx - 16, baseY - 44);
       ctx.moveTo(cx, baseY - 34);
       ctx.quadraticCurveTo(cx - 8, baseY - 48, cx - 13, baseY - 56);
-      // Right fronds
       ctx.moveTo(cx, baseY - 26);
       ctx.quadraticCurveTo(cx + 10, baseY - 40, cx + 16, baseY - 44);
       ctx.moveTo(cx, baseY - 34);
@@ -4032,19 +4030,19 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
       // Dropping ♂ (blue) or ♀ (pink) badge above seedling
       if (revealT > 0.05) {
         const drop = easeOutBack(revealT);
-        const by = baseY - 122 + drop * 38;
+        const by = baseY - 118 + drop * 34;
         ctx.save();
         ctx.globalAlpha = Math.min(1, revealT * 1.6);
         ctx.beginPath();
-        ctx.arc(cx, by, 16, 0, Math.PI * 2);
-        ctx.fillStyle = isMale ? "rgba(59, 130, 246, 0.25)" : "rgba(236, 72, 153, 0.25)";
+        ctx.arc(cx, by, 17, 0, Math.PI * 2);
+        ctx.fillStyle = isMale ? "rgba(59, 130, 246, 0.28)" : "rgba(236, 72, 153, 0.28)";
         ctx.fill();
         ctx.strokeStyle = isMale ? "#60a5fa" : "#f472b6";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
         ctx.stroke();
 
-        ctx.fillStyle = isMale ? "#93c5fd" : "#f9a8d4";
-        ctx.font = '800 22px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = isMale ? "#bae6fd" : "#fbcfe8";
+        ctx.font = '800 24px "Segoe UI", system-ui, sans-serif';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(isMale ? "♂" : "♀", cx, by + 1);
@@ -4056,46 +4054,43 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
       ctx.clearRect(0, 0, W, H);
       const p = isStatic() ? 1 : animT;
 
-      const leftPad = 88;
-      const rightPad = 24;
+      const leftPad = 112;
+      const rightPad = 16;
       const usableW = W - leftPad - rightPad;
       const stepX = usableW / COUNT;
 
-      // Top header legend
+      // Top header + high-contrast ♂/♀ legend (all >= 24px design)
       ctx.textAlign = "left";
       ctx.textBaseline = "alphabetic";
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = '700 20px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("15 hurma fidanı (Q18 Şekil 4)", 18, 28);
+      ctx.fillStyle = "#eef4ff";
+      ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText("15 hurma fidanı (Q18 Şekil 4)", 14, 28);
 
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#60a5fa";
-      ctx.fillText("♂ Erkek (7): bant var", W - 250, 28);
-      ctx.fillStyle = "#f472b6";
-      ctx.fillText("♀ Dişi (8): bant yok", W - 18, 28);
+      ctx.fillStyle = "#93c5fd";
+      ctx.fillText("♂ Erkek (7): bant var", 14, 60);
+      ctx.fillStyle = "#f9a8d4";
+      ctx.fillText("♀ Dişi (8): bant yok", 316, 60);
 
       // Gel tank rectangle below seedlings
-      const gelX = leftPad - 16;
-      const gelY = 242;
-      const gelW = usableW + 24;
-      const gelH = 166;
-      box(gelX, gelY, gelW, gelH, 14, "#051120", "rgba(52, 211, 153, 0.4)", 1.8);
+      const gelX = leftPad - 8;
+      const gelY = 264;
+      const gelW = usableW + 16;
+      const gelH = 168;
+      box(gelX, gelY, gelW, gelH, 14, "#051120", "rgba(52, 211, 153, 0.55)", 2);
 
-      // Left axis label for 186 bp
+      // Left axis single-line label for 186 bp (>= 24px)
       ctx.textAlign = "right";
       ctx.fillStyle = "#6ee7b7";
-      ctx.font = '800 20px "Cascadia Mono", Consolas, monospace';
-      ctx.fillText("186", gelX - 10, gelY + 108);
-      ctx.font = '700 18px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("bp", gelX - 10, gelY + 129);
+      ctx.font = '800 24px "Cascadia Mono", Consolas, monospace';
+      ctx.fillText("186 bp", gelX - 8, gelY + 123);
 
-      // Pointer tick at 186 bp level
-      ctx.strokeStyle = "rgba(52, 211, 153, 0.4)";
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([4, 4]);
+      // High-contrast 186 bp dashed guide line (visible on projector)
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.78)";
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([7, 5]);
       ctx.beginPath();
-      ctx.moveTo(gelX + 4, gelY + 114);
-      ctx.lineTo(gelX + gelW - 4, gelY + 114);
+      ctx.moveTo(gelX + 4, gelY + 115);
+      ctx.lineTo(gelX + gelW - 4, gelY + 115);
       ctx.stroke();
       ctx.setLineDash([]);
 
@@ -4104,31 +4099,30 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
         const isMale = MALES.has(well);
         const cx = leftPad + i * stepX + stepX * 0.5;
 
-        // Staggered reveal left-to-right across 15 wells
         const localRaw = (p * 1.55) - (i / COUNT) * 0.55;
         const bandT = easeOutCubic(localRaw);
         const badgeT = easeOutCubic((localRaw - 0.18) / 0.82);
 
         // Seedling above well
-        drawSeedling(cx, 186, isMale, badgeT);
+        drawSeedling(cx, 208, isMale, badgeT);
 
-        // Well number clearly between seedling pot and gel
+        // Well number 1..15 (>= 24px)
         ctx.textAlign = "center";
         ctx.textBaseline = "alphabetic";
-        ctx.fillStyle = badgeT > 0.2 ? (isMale ? "#93c5fd" : "#f9a8d4") : "#94a3b8";
-        ctx.font = '800 20px "Segoe UI", system-ui, sans-serif';
-        ctx.fillText(String(well), cx, 224);
+        ctx.fillStyle = badgeT > 0.2 ? (isMale ? "#93c5fd" : "#fbcfe8") : "#cbd5e1";
+        ctx.font = '800 24px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(String(well), cx, 246);
 
-        // Gel well slot
-        box(cx - 13, gelY + 16, 26, 9, 3, "#1e3a5f", null);
+        // High-contrast gel well slot
+        box(cx - 14, gelY + 16, 28, 11, 3, "#4b79b8", "#93c5fd", 1.3);
 
         // Band (186 bp) ONLY in male wells (2,3,5,7,11,13,15)
         if (isMale && bandT > 0.02) {
-          const curY = gelY + 28 + (gelY + 114 - (gelY + 28)) * bandT;
+          const curY = gelY + 30 + (gelY + 115 - (gelY + 30)) * bandT;
           ctx.save();
           ctx.shadowColor = "#34d399";
           ctx.shadowBlur = 12;
-          box(cx - 14, curY - 6, 28, 12, 4, "#34d399", "#ecfdf5", 1);
+          box(cx - 14, curY - 7, 28, 14, 4, "#34d399", "#ecfdf5", 1.2);
           ctx.restore();
         }
       }

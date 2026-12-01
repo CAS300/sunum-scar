@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
+from check_min_font import verify_r2
 from check_text import DECK, ROOT
 from export_pdf import export_pdf
 
@@ -252,6 +253,7 @@ def main():
         verify_urls(context)
         verify_portal(context)
         verify_overlap(context)
+        verify_r2(context)
         verify_scenes(page, Path(tmp) / "fixture.html")
         check(not errors, f"Tarayıcı hataları/harici istekler: {errors}")
         context.close()
