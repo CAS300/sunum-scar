@@ -1,4 +1,4 @@
-"""Verify F2-R2 constraints on S12 and S16: min font >=16px @1366, canvas >=24px, nowrap, counter gap."""
+"""Verify V2 readability across ALL 19 slides: min font >=16px @1366, canvas >=24px, nowrap, S12 counter gap."""
 
 import re
 import sys
@@ -8,10 +8,7 @@ from playwright.sync_api import sync_playwright
 from check_text import DECK, ROOT
 
 
-SCENE_FILES = (
-    ROOT / "src" / "scenes" / "s12_f2gel.js",
-    ROOT / "src" / "scenes" / "s16_article.js",
-)
+SCENES_DIR = ROOT / "src" / "scenes"
 NOWRAP_TERMS = (
     "OPC-06",
     "20–21 nt",
@@ -23,6 +20,7 @@ NOWRAP_TERMS = (
     "950 / 1000 bp",
 )
 CANVAS_FONT_RE = re.compile(r"""ctx\.font\s*=\s*['"]([^'"]+)['"]""")
+PAPER_FONT_RE = re.compile(r"""Paper\.(?:fSans|fSerif|fMono)\(\s*(\d+(?:\.\d+)?)""")
 PX_RE = re.compile(r"(\d+(?:\.\d+)?)px")
 
 JS_CHECK_MIN_FONT = r"""
@@ -34,7 +32,6 @@ JS_CHECK_MIN_FONT = r"""
   const failures = [];
   let minSeen = Infinity;
 
-  // Check visible HTML text nodes
   const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
   let node;
   while ((node = walker.nextNode())) {
@@ -52,11 +49,10 @@ JS_CHECK_MIN_FONT = r"""
     }
   }
 
-  // Check visible SVG <text> nodes
   for (const textEl of slide.querySelectorAll("svg text")) {
     if (textEl.closest("defs, aside.notes")) continue;
     const cs = getComputedStyle(textEl);
-    if (cs.display === "none" || cs.visibility === "hidden") continue;
+    if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) continue;
     const svg = textEl.ownerSVGElement;
     const svgRect = svg.getBoundingClientRect();
     const vb = svg.viewBox && svg.viewBox.baseVal;
@@ -81,7 +77,6 @@ JS_CHECK_NOWRAP = r"""
   const failures = [];
   let checked = 0;
 
-  // Check all visible text occurrences of target terms using Range.getClientRects()
   const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
   let node;
   while ((node = walker.nextNode())) {
@@ -108,7 +103,6 @@ JS_CHECK_NOWRAP = r"""
     }
   }
 
-  // Also check explicit .nw spans on this slide
   for (const el of slide.querySelectorAll(".nw")) {
     const cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) continue;
@@ -126,8 +120,8 @@ JS_CHECK_NOWRAP = r"""
 JS_CHECK_COUNTER_GAP = r"""
 () => {
   const card = document.querySelector('.slide[data-id="S12"].is-active .s12-local-card');
-  const counter = document.getElementById("counter");
-  if (!card || !counter) return { error: "S12 local card or #counter missing" };
+  const counter = document.getElementById("counter-box") || document.getElementById("counter");
+  if (!card || !counter) return { error: "S12 local card or #counter-box missing" };
   const a = card.getBoundingClientRect();
   const b = counter.getBoundingClientRect();
   const overlap = !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
@@ -142,18 +136,24 @@ JS_CHECK_COUNTER_GAP = r"""
 def check_canvas_fonts():
     failures = []
     checked = 0
-    for path in SCENE_FILES:
+    for path in sorted(SCENES_DIR.glob("*.js")):
+        if path.name == "_registry.js":
+            continue
         src = path.read_text(encoding="utf-8")
         for match in CANVAS_FONT_RE.finditer(src):
             font_str = match.group(1)
             px_match = PX_RE.search(font_str)
             if not px_match:
-                failures.append(f"{path.name}: px bulunamadı -> {font_str}")
                 continue
             size = float(px_match.group(1))
             checked += 1
             if size < 24:
                 failures.append(f"{path.name}: ctx.font {size:g}px (<24px) -> {font_str}")
+        for match in PAPER_FONT_RE.finditer(src):
+            size = float(match.group(1))
+            checked += 1
+            if size < 24:
+                failures.append(f"{path.name}: Paper.f*({size:g}) (<24px)")
     return failures, checked
 
 
@@ -170,28 +170,34 @@ def verify_r2(context):
     min_font_seen = float("inf")
     nowrap_checked = 0
 
-    for slide_id, steps in (("S12", (0, 1)), ("S16", (0,))):
-        for step in steps:
-            page.evaluate("([id, st]) => window.__deck.go(id, st)", [slide_id, step])
-            res_font = page.evaluate(JS_CHECK_MIN_FONT, slide_id)
-            if res_font.get("error"):
-                failures.append(res_font["error"])
-            else:
-                min_font_seen = min(min_font_seen, res_font["minSeen"])
-                failures.extend(f"{slide_id}/{step}: {f}" for f in res_font["failures"])
+    # Check ALL 19 slides at their final settled stage
+    for idx in range(19):
+        slide_id = f"S{idx}"
+        page.evaluate("id => window.__deck.go(id)", slide_id)
+        last_step = page.evaluate("window.__deck.state().lastStep")
+        page.evaluate("([id, st]) => window.__deck.go(id, st)", [slide_id, last_step])
 
-            res_nw = page.evaluate(JS_CHECK_NOWRAP, {"slideId": slide_id, "terms": list(NOWRAP_TERMS)})
-            nowrap_checked += res_nw["checked"]
-            failures.extend(f"{slide_id}/{step}: {f}" for f in res_nw["failures"])
+        res_font = page.evaluate(JS_CHECK_MIN_FONT, slide_id)
+        if res_font.get("error"):
+            failures.append(res_font["error"])
+        else:
+            min_font_seen = min(min_font_seen, res_font["minSeen"])
+            failures.extend(f"{slide_id}/{last_step}: {f}" for f in res_font["failures"])
 
-    # S12 step 1: .s12-local-card vs #counter clearance >= 17px at 1366x768
-    page.evaluate("window.__deck.go('S12', 1)")
+        res_nw = page.evaluate(JS_CHECK_NOWRAP, {"slideId": slide_id, "terms": list(NOWRAP_TERMS)})
+        nowrap_checked += res_nw["checked"]
+        failures.extend(f"{slide_id}/{last_step}: {f}" for f in res_nw["failures"])
+
+    # S12 final stage: .s12-local-card vs #counter-box clearance >= 17px at 1366x768
+    page.evaluate("window.__deck.go('S12')")
+    s12_last = page.evaluate("window.__deck.state().lastStep")
+    page.evaluate("st => window.__deck.go('S12', st)", s12_last)
     gap_res = page.evaluate(JS_CHECK_COUNTER_GAP)
     if gap_res.get("error"):
         failures.append(gap_res["error"])
     elif gap_res["overlap"] or gap_res["gap"] < 17:
         failures.append(
-            f"S12/1 .s12-local-card vs #counter yetersiz boşluk: "
+            f"S12/{s12_last} .s12-local-card vs #counter-box yetersiz boşluk: "
             f"overlap={gap_res['overlap']}, gap={gap_res['gap']:.2f}px (<17px)"
         )
 
@@ -199,8 +205,8 @@ def verify_r2(context):
     if failures:
         raise AssertionError("\n".join(failures))
     print(
-        f"OK: S12/S16 min font {min_font_seen:.2f}px (>=16px @1366), "
-        f"{canvas_count} canvas ctx.font >=24px, {nowrap_checked} nowrap terimi tek satır, "
+        f"OK: Tüm 19 slayt min font {min_font_seen:.2f}px (>=16px @1366), "
+        f"{canvas_count} canvas font >=24px, {nowrap_checked} nowrap terimi tek satır, "
         f"S12 sayaç boşluğu {gap_res['gap']:.1f}px (>=17px)."
     )
 

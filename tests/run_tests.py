@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 from check_min_font import verify_r2
+from check_rewind import verify_rewind
 from check_text import DECK, ROOT
 from export_pdf import export_pdf
 
@@ -86,7 +87,7 @@ def verify_navigation(page):
     check(page.locator("#counter").inner_text().replace(" ", "") == "2/19",
           "S1 sayacı hatalı")
     page.keyboard.press("Space")
-    check_state(page, "S2", 0)
+    check_state(page, "S1", 1)
     page.keyboard.press("PageUp")
     check_state(page, "S1", 0)
     page.keyboard.press("n")
@@ -254,6 +255,7 @@ def main():
         verify_portal(context)
         verify_overlap(context)
         verify_r2(context)
+        verify_rewind(context)
         verify_scenes(page, Path(tmp) / "fixture.html")
         check(not errors, f"Tarayıcı hataları/harici istekler: {errors}")
         context.close()

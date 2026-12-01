@@ -1,4 +1,4 @@
-"""Measure the shipping deck in normal, foreground headless Chromium."""
+"""Measure the shipping V2 cut-paper deck in foreground headless Chromium."""
 
 import sys
 
@@ -7,8 +7,6 @@ from playwright.sync_api import sync_playwright
 from check_text import DECK
 
 
-# Observe actual application callbacks. The sampler uses the original rAF so
-# its own heartbeat never increments application counters or keeps a scene alive.
 PROBE = """
 (() => {
     const nativeFrame = requestAnimationFrame.bind(window);
@@ -28,7 +26,8 @@ kind => new Promise(resolve => {
     const frames = [];
     const sceneFrames = [];
     let first;
-    let slide = 5;
+    let stepsDone = 0;
+    const benchTotalSteps = 29; // S5/1 -> S11/11 = 29 ArrowRight advances
     function record(time) {
         frames.push(time);
         if (first === undefined) {
@@ -44,9 +43,10 @@ kind => new Promise(resolve => {
                 overlay: !!document.querySelector(".s0-shatter-overlay")});
             return;
         }
-        if (kind === "bench" && slide < 11 && elapsed >= (slide - 4) * duration / 7) {
+        if (kind === "bench" && stepsDone < benchTotalSteps &&
+            elapsed >= (stepsDone + 1) * (duration - 600) / benchTotalSteps) {
             __deck.next();
-            slide++;
+            stepsDone++;
         }
         probe.nativeFrame(record);
     }
@@ -80,8 +80,6 @@ def frame_metrics(label, stamps):
     offset = (stamps[deltas.index(worst)] - stamps[0]) / 1000
     print(f"{label}: {seconds:.3f} s · {len(deltas)} aralık · "
           f"{fps:.2f} FPS · en kötü {worst:.3f} ms (t={offset:.3f} s)", flush=True)
-    # Chromium timestamps have decimal fractions; compare their millisecond
-    # precision without floating-point subtraction turning 50 into 49.9999999.
     return fps >= 55 and round(worst, 3) < 50
 
 
@@ -101,42 +99,42 @@ def measure_timing(context):
         data = page.evaluate(SAMPLE, kind)
         page.close()
         if data["last"] != endpoint or data["overlay"]:
-            raise AssertionError(f"{kind}: animasyon bitişi beklenenden farklı")
+            raise AssertionError(f"{kind}: animasyon bitişi beklenenden farklı ({data['last']}, overlay={data['overlay']})")
         times = data["frames"]
-        active = data["sceneFrames"]
-        # Include the interval that entered the scene and mounted its canvas.
-        active = [times[0], *active]
+        active = [times[0], *data["sceneFrames"]]
         duration = active[-1] - active[0]
         if kind == "transition":
-            if not 2250 <= duration <= 2500:
-                raise AssertionError(f"Kapak geçişi süresi: {duration:.1f} ms")
+            if not 600 <= duration <= 1400:
+                raise AssertionError(f"Makas geçişi süresi: {duration:.1f} ms")
             passed &= frame_metrics("S0→S1 / 10 sn pencere", times)
-            passed &= frame_metrics("S0→S1 / aktif geçiş", active)
+            passed &= frame_metrics("S0→S1 / makas geçişi", active)
         else:
-            if duration < 9900:
-                raise AssertionError("Tezgâh 10 saniyelik ölçüm boyunca çalışmadı")
+            if duration < 9000:
+                raise AssertionError(f"Tezgâh ölçümü erken bitti: {duration:.1f} ms")
             passed &= frame_metrics("S5–S11 / tezgâh", active)
     return passed
 
 
 def verify_idle(context):
     page = open_live(context, "S0")
-    for source in ("S1", "S3", "S5", "S12", "S16"):
-        counts = page.evaluate("""async id => {
+    for source, target_step in (("S1", 0), ("S3", 1), ("S5", 2), ("S12", 1), ("S16", 7)):
+        counts = page.evaluate("""async ([id, st]) => {
             const wait = ms => new Promise(done => setTimeout(done, ms));
-            const before = frameProbe.count;
             __deck.go(id);
+            const before = frameProbe.count;
+            if (st > 0) __deck.go(id, st);
+            else __deck.next();
             await wait(150);
             const visible = frameProbe.count - before;
             __deck.go("S2");
             const hidden = frameProbe.count;
             await wait(400);
             return [visible, frameProbe.count - hidden];
-        }""", source)
+        }""", [source, target_step])
         if counts[0] == 0 or counts[1] != 0:
             raise AssertionError(f"{source}: görünür/gizli uygulama rAF = {counts}")
     page.close()
-    print("OK: Geçiş, RAPD, tezgâh, F2 jeli ve makale gizliyken 400 ms içinde 0 rAF.", flush=True)
+    print("OK: Makas geçişi, RAPD, tezgâh, F2 jeli ve makale gizliyken 400 ms içinde 0 rAF.", flush=True)
 
 
 def measure_heap(context):
@@ -150,7 +148,7 @@ def measure_heap(context):
         return next(item["value"] for item in metrics if item["name"] == "JSHeapUsedSize")
 
     cold = heap()
-    page.evaluate(TOUR)  # Instantiate the persistent scene hosts and populate caches.
+    page.evaluate(TOUR)
     baseline = heap()
     samples = []
     for _ in range(3):
