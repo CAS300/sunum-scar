@@ -1,5 +1,6 @@
 """Build the offline deck and exercise it in headless Chromium."""
 
+import argparse
 import subprocess
 import sys
 import tempfile
@@ -9,6 +10,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 from check_text import DECK, ROOT
+from export_pdf import export_pdf
 
 
 def check(condition, message):
@@ -119,6 +121,30 @@ def verify_urls(context):
     print("OK: #S12, #S5/3 ve ?static=1 doğrudan açılışı.")
 
 
+def verify_portal(context):
+    page = context.new_page()
+    page.goto((DECK.parent / "portal-button.html").as_uri())
+    button = page.locator('a.portal-btn.btn-biotech[href="/scar.html"]')
+    check(page.locator("a").count() == 1 and button.count() == 1, "Portal parçası/sınıfları hatalı")
+    check(button.locator("span:not(.btn-tag)").all_text_contents() == ["MOLEKÜLER MARKÖRLER"]
+          and button.locator(".btn-tag").all_text_contents() == ["SCAR Markörü"], "Portal metni hatalı")
+    page.close()
+    print("OK: Portal düğmesi, sınıfları, iki etiketi ve /scar.html hedefi.")
+
+
+def verify_overlap(context):
+    from check_overlap import JS_CHECK
+
+    page = context.new_page()
+    open_deck(page, DECK.as_uri() + "?static=1")
+    issues = []
+    for slide_id, step in route_states(page):
+        issues.extend(f"{slide_id}/{step}: {item}" for item in page.evaluate(JS_CHECK))
+    page.close()
+    check(not issues, "\n".join(issues))
+    print("OK: Tüm slayt ve adımlarda SVG metin–çizgi ve metin–metin kesişmesi 0.")
+
+
 def write_fixture(path):
     """Use the shipping engine with synthetic markup and independent scene counters."""
     slides = []
@@ -200,8 +226,12 @@ def verify_scenes(page, path):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--strict", action="store_true", help="F3 kontrolleri her çalıştırmada zorunludur")
+    parser.parse_args()
     build()
-    subprocess.run([sys.executable, str(ROOT / "tests" / "check_text.py")], check=True)
+    subprocess.run([sys.executable, str(ROOT / "tests" / "check_text.py"), "--strict"], check=True)
+    subprocess.run([sys.executable, str(ROOT / "tests" / "performance.py")], check=True)
     errors = []
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         browser = pw.chromium.launch()
@@ -220,10 +250,14 @@ def main():
         verify_artifact(page)
         verify_navigation(page)
         verify_urls(context)
+        verify_portal(context)
+        verify_overlap(context)
         verify_scenes(page, Path(tmp) / "fixture.html")
         check(not errors, f"Tarayıcı hataları/harici istekler: {errors}")
+        context.close()
+        export_pdf(browser)
         browser.close()
-    print("OK: Tarayıcı/konsol hatası 0, harici istek 0. Tüm F1 kontrolleri geçti.")
+    print("OK: Tarayıcı/konsol hatası 0, harici istek 0. Tüm F3 kontrolleri geçti.")
 
 
 if __name__ == "__main__":

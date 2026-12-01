@@ -14,7 +14,7 @@ SRC = ROOT / "src"
 DIST = ROOT / "dist"
 PORTAL_BUTTON = """<a href="/scar.html" class="portal-btn btn-biotech">
   <span>MOLEKÜLER MARKÖRLER</span>
-  <span class="btn-tag">· SCAR</span>
+  <span class="btn-tag">SCAR Markörü</span>
 </a>
 """
 CSS_URL = re.compile(
