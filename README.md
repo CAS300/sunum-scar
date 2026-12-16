@@ -4,5 +4,5 @@ Moleküler Markörler ve Analiz Yöntemleri dersi — **SCAR (Sekansı Tanımlan
 Yayın: `sunum.erensahin.tr/scar.html`
 
 - İçerik (kilitli): `content/SUNUM_METNI.md`
-- Kaynak: `src/` · Derleme: `python build.py` → `dist/scar.html` (tek dosya, çevrimdışı)
+- Kaynak: `src/` · Derleme: `npm ci --ignore-scripts` → `python build.py` (S1: Three.js, WebGL2 yoksa Canvas 2D) → `dist/scar.html` (tek dosya, çevrimdışı)
 - Klavye: → / Space ileri · ← geri · F tam ekran · N notlar · O genel bakış · Home başa

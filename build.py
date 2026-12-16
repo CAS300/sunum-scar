@@ -1,9 +1,10 @@
-"""Build the offline presentation and its portal link using the standard library."""
+"""Build the offline presentation and its portal link with local npm dependencies (npm ci)."""
 
 import base64
 import html
 import mimetypes
 import re
+import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -125,7 +126,15 @@ def build():
     scripts = [registry, *(path for path in scene_scripts if path != registry), SRC / "engine.js"]
     blocks = []
     for script in scripts:
-        code = script.read_text(encoding="utf-8")
+        if script.name == "s1_cover.js":
+            bundle = subprocess.check_output([
+                "node", "-e", "require('esbuild').buildSync({entryPoints:[process.argv[1]],"
+                "bundle:true,minify:true,supported:{'template-literal':false},format:'iife',legalComments:'inline'})", str(script)
+            ], cwd=ROOT).decode("utf-8")
+            license_text = (ROOT / "node_modules/three/LICENSE").read_text(encoding="utf-8")
+            code = f"/* {license_text} */\n{bundle}"
+        else:
+            code = script.read_text(encoding="utf-8")
         code = re.sub(r"</script", lambda match: r"<\/" + match[0][2:], code, flags=re.I)
         blocks.append("<script>\n" + code + "\n</script>")
 
