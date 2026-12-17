@@ -53,6 +53,19 @@
     }
   }
 
+  function purify(v,p) {
+    const clear=ramp(p,.2,.74);
+    matrix(v,1-clear);
+    v.put("tube",Mol.tube,310,304,125*clear);
+    for(let j=0;j<5;j++) {
+      const x=310+114*Math.sin(j*5)*(1-clear);
+      const y=198+j*53+Math.cos(j*7)*65*(1-clear);
+      v.dna("sample"+j,16,x,y,20,{},(1-clear)*Math.sin(j*3),135);
+    }
+    if(clear<.7) v.tag("Agaroz ağı",310,115);
+    else v.tag("Ürün",310,521,P.sagePale);
+  }
+
   function ligation(v,p) {
     const open=ramp(p,.13,.38), slide=ramp(p,.34,.76), seal=ramp(p,.72,1);
     // Opening angle is sampled into a bounded set of reusable ring meshes.
@@ -125,10 +138,11 @@
   }
 
   Mol.benchLens=(v,ctx,code,p,seq)=>{
-    const source={14:[283,431],32:[190,259],34:[207,350],41:[301,322],75:[386,361]}[code];
+    const source={14:[283,431],23:[264,377],32:[190,259],34:[207,350],41:[301,322],75:[386,361]}[code];
     const iris=ramp(p,0,.16);
     Paper.drawLeader(ctx,619,246,...source,P.terraDk);
     v.begin(ctx,473,35);
+    if(code===23) purify(v,p);
     if(code===14 || code===75) electrophoresis(v,p,code===75);
     if(code===32) ligation(v,p);
     if(code===34) divide(v,p);

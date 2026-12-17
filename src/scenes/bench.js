@@ -326,7 +326,7 @@
       if (tagT > 0.02) {
         ctx.save();
         ctx.globalAlpha = tagT;
-        Paper.drawTag(ctx, tx, 648, "Saflaştırılmış DNA · Agaroz / poliakrilamit jel", {
+        Paper.drawTag(ctx, tx, st===3?697:648, "Saflaştırılmış DNA · Agaroz / poliakrilamit jel", {
           fill: PAL.sage,
           textColor: PAL.cardstock,
           fontSize: 24,
@@ -1035,7 +1035,7 @@
       if (!views.has(key)) views.set(key,Mol.view(w,h));
       return views.get(key);
     }
-    const lensCodes=new Set([14,32,34,41,75]);
+    const lensCodes=new Set([14,23,32,34,41,75]);
     const molecular=code=>lensCodes.has(code) || code===55 || code>=60 && code<=63;
     function draw(ctx, code, p) {
       ctx.clearRect(0, 0, W, H);
@@ -1046,6 +1046,7 @@
       const t = Paper.easeOutCubic(p);
       if (lensCodes.has(code)) {
         const ready=!!Mol.renderer();
+        if(code===23) drawS6(ctx,ready?3:2,1);
         if(code===14) {
           drawS5(ctx,3,1);
           if(ready) {

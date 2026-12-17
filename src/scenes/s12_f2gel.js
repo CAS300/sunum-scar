@@ -256,16 +256,41 @@
       }
     }
 
-    const runner = Paper.createStepRunner(canvas, draw, { duration: 750, revDuration: 620, initialStage: 0 });
+    const diagram=host.closest(".slide").querySelector(".s12-mech-svg");
+    const mechanism=document.createElement("canvas");
+    mechanism.className="s12-mech-svg";
+    mechanism.width=658;
+    mechanism.height=260;
+    mechanism.setAttribute("role","img");
+    mechanism.setAttribute("aria-label",diagram.getAttribute("aria-label"));
+    let view;
+    function render(ctx,stage,p) {
+      draw(ctx,stage,p);
+      const active=stage>=5 && !!Mol.renderer();
+      // Mount only the active representation, including for print and assistive technology.
+      if(active && diagram.isConnected) diagram.replaceWith(mechanism);
+      if(!active && mechanism.isConnected) mechanism.replaceWith(diagram);
+      window.__molLabels=[];
+      if(active) {
+        view ??= Mol.view(658,260);
+        Mol.alleles(view,mechanism.getContext("2d"),stage,p);
+      } else {
+        canvas.dataset.render="paper";
+      }
+    }
+    const runner = Paper.createStepRunner(canvas,render,{
+      duration:750,revDuration:620,initialStage:0,
+      durations:(stage,dir)=>[5,6].includes(stage)?(dir<0?1100:2200):undefined
+    });
 
     return {
       steps: 7,
       mount() { host.append(canvas); runner.snap(); },
-      step(n, dir) { runner.setStage(n, dir); },
+      step(n, dir) { runner.setStage(n,dir<0 && n!==runner.current()-1 ? 0 : dir); },
       reset() { runner.reset(0); },
       pause() { runner.pause(); },
       resume() { runner.resume(); },
-      destroy() { runner.destroy(); canvas.remove(); }
+      destroy() { runner.destroy(); view?.destroy(); mechanism.replaceWith(diagram); canvas.remove(); }
     };
   });
 })();

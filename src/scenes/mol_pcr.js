@@ -36,7 +36,7 @@
         tag("3′",x,y+side*114);
         if(st===2) {
           const step=30*grow%1;
-          put("hand"+side,Mol.polymerase,x,y+side*22,43,a,37);
+          put("hand"+side,Mol.polymerase,x+side*13,y+side*22,41,a,37);
           const base="TGCA"["ACGT".indexOf(m.seq[Math.max(0,start-1)])];
           put("dNTP"+side+base,()=>Mol.dNTP(base),x+side*(58+52*(1-step)),y+side*69,53,a+Math.PI,55);
           put("ppi"+side,Mol.pyrophosphate,x+side*(126+step*30),y+side*(129+step*38),70,a-.44);

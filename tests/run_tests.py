@@ -11,6 +11,7 @@ from playwright.sync_api import sync_playwright
 
 from check_min_font import verify_r2
 from check_mol import verify_mol
+from mol_route import validate, STAGES
 from check_rewind import verify_rewind
 from check_text import DECK, ROOT
 from export_pdf import export_pdf
@@ -238,6 +239,7 @@ def main():
     errors = []
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         verify_mol(pw)
+        validate(pw, STAGES)
         browser = pw.chromium.launch()
         context = browser.new_context(offline=True, viewport={"width": 1366, "height": 768})
 
