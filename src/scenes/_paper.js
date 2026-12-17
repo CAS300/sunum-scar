@@ -568,6 +568,7 @@
     }
 
     function startAnim(stage, dir) {
+      if (animActive && opts.durations) drawSettled();
       prevStage = curStage;
       curStage = stage;
       stopRaf();
@@ -586,6 +587,7 @@
         animStage = curStage;
         animDur = duration;
       }
+      animDur = opts.durations?.(animStage, animDir) ?? animDur;
       animStart = 0;
       animActive = true;
       if (animDir === -1) renderFrame(animStage, 1, -1, curStage);

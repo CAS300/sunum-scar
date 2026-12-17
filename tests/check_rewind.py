@@ -1,4 +1,4 @@
-"""Verify V2 deterministic forward/rewind pixel identity across all stages (incl. S0<->S1) + mid-anim keypress."""
+"""Compare forward and reverse pixels along the deck's dynamic route."""
 
 import io
 import sys
@@ -38,12 +38,15 @@ def verify_rewind(context):
     # 1. Walk forward through ALL stages from S0/0 to S18/last, capturing every settled frame
     forward_frames = []
     states = []
+    last = page.locator("section.slide").last.get_attribute("data-id")
     while True:
         st = page.evaluate("window.__deck.state()")
         key = (st["id"], st["step"])
         states.append(key)
         forward_frames.append(grab_rgb(page))
-        if st["id"] == "S18" and st["step"] == st["lastStep"]:
+        if states.count(key) > 1:
+            raise AssertionError(f"Aşama ilerlemedi: {key}")
+        if st["id"] == last and st["step"] == st["lastStep"]:
             break
         page.keyboard.press("ArrowRight")
         wait_settled(page)
@@ -79,14 +82,15 @@ def verify_rewind(context):
     # Rapid forward & rewind across S5..S6 mid-animation
     page.evaluate("window.__deck.go('S5')")
     wait_settled(page)
-    for _ in range(5):
+    presses = states.index(("S6", 3)) - states.index(("S5", 1))
+    for _ in range(presses):
         page.keyboard.press("ArrowRight")
         page.wait_for_timeout(150)
     wait_settled(page)
     st_mid_fwd = page.evaluate("window.__deck.state()")
     if (st_mid_fwd["id"], st_mid_fwd["step"]) != ("S6", 3):
         diffs.append(f"Animasyon ortası tezgâh ileri testi hatalı: {st_mid_fwd}")
-    for _ in range(5):
+    for _ in range(presses):
         page.keyboard.press("ArrowLeft")
         page.wait_for_timeout(150)
     wait_settled(page)

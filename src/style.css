@@ -374,7 +374,7 @@ svg [data-step]:not(.is-on),
   padding: 9px 30px;
   background: var(--terracotta);
   color: var(--cardstock);
-  font-size: 25px;
+  font-size: var(--cover-tab-size, 25px);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -426,6 +426,19 @@ svg [data-step]:not(.is-on),
   box-shadow: var(--paper-shadow-sm);
   border-bottom: 4px solid var(--terracotta);
   transform: rotate(0.3deg);
+}
+
+.s1-expansion [data-word].current {
+  background: var(--mustard);
+  box-shadow: 0 0 0 4px var(--mustard);
+}
+
+/* Keep the type on the same compositing layer in both directions.
+   The cover runner drives the reveal with the camera timeline. */
+.s1-card [data-step] {
+  transition: none;
+  translate: none;
+  will-change: transform, opacity;
 }
 
 .s1-tagline {

@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 from check_min_font import verify_r2
+from check_mol import verify_mol
 from check_rewind import verify_rewind
 from check_text import DECK, ROOT
 from export_pdf import export_pdf
@@ -236,6 +237,7 @@ def main():
     subprocess.run([sys.executable, str(ROOT / "tests" / "performance.py")], check=True)
     errors = []
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
+        verify_mol(pw)
         browser = pw.chromium.launch()
         context = browser.new_context(offline=True, viewport={"width": 1366, "height": 768})
 

@@ -123,10 +123,11 @@ def build():
     scenes = SRC / "scenes"
     registry = scenes / "_registry.js"
     scene_scripts = sorted(scenes.glob("*.js"), key=lambda path: path.name)
-    scripts = [registry, *(path for path in scene_scripts if path != registry), SRC / "engine.js"]
+    paper = scenes / "_paper.js"
+    scripts = [registry, paper, *(path for path in scene_scripts if path not in (registry, paper)), SRC / "engine.js"]
     blocks = []
     for script in scripts:
-        if script.name == "s1_cover.js":
+        if script.name == "_mol.js":
             bundle = subprocess.check_output([
                 "node", "-e", "require('esbuild').buildSync({entryPoints:[process.argv[1]],"
                 "bundle:true,minify:true,supported:{'template-literal':false},format:'iife',legalComments:'inline'})", str(script)
