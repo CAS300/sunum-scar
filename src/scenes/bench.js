@@ -1035,7 +1035,8 @@
       if (!views.has(key)) views.set(key,Mol.view(w,h));
       return views.get(key);
     }
-    const molecular=code=>code===55 || code>=60 && code<=63;
+    const lensCodes=new Set([14,32,34,41,75]);
+    const molecular=code=>lensCodes.has(code) || code===55 || code>=60 && code<=63;
     function draw(ctx, code, p) {
       ctx.clearRect(0, 0, W, H);
       window.__molLabels=[];
@@ -1043,6 +1044,34 @@
       delete canvas.dataset.lens;
       const { slide, stage } = decode(code);
       const t = Paper.easeOutCubic(p);
+      if (lensCodes.has(code)) {
+        const ready=!!Mol.renderer();
+        if(code===14) {
+          drawS5(ctx,3,1);
+          if(ready) {
+            ctx.strokeStyle=PAL.terracotta;
+            ctx.lineWidth=10;
+            ctx.beginPath();ctx.ellipse(283,431,80,31,0,0,Math.PI*2);ctx.stroke();
+          }
+        }
+        if(code===32 || code===34) {
+          drawS7(ctx,ready?1:4,1);
+        }
+        if(code===41) {
+          drawS8(ctx,ready?0:2,ready?Mol.interval(p,.56,1):1);
+          if(ready) {
+            Paper.drawRect(ctx,24,424,432,241,{fill:PAL.cream,seed:823});
+            for(let i=0;i<4;i++) {
+              const y=468+i*50, x=167+68*i;
+              Paper.drawRect(ctx,66,y, x-66,10,{fill:PAL.sage});
+              Paper.drawTag(ctx,x,y+5,FULL_SEQ[i],{fill:BASE_COL[FULL_SEQ[i]],textColor:PAL.cardstock,fontSize:24});
+            }
+          }
+        }
+        if(code===75) drawS11(ctx,4,1);
+        if(ready) Mol.benchLens(view(code),ctx,code,p,FULL_SEQ);
+        return;
+      }
       if (slide===6 || code===55) {
         if (!Mol.renderer()) {
           (slide===6 ? drawS10 : drawS9)(ctx,4,1);
@@ -1062,8 +1091,8 @@
       switch (slide) {
         case 1: drawS5(ctx, stage, t); break;
         case 2: drawS6(ctx, stage, t); break;
-        case 3: drawS7(ctx, stage, t); break;
-        case 4: drawS8(ctx, stage, t); break;
+        case 3: drawS7(ctx, [0,1,1,2,2,3,4][stage] ?? 4, t); break;
+        case 4: drawS8(ctx, Math.max(0,stage-1), stage===0?0:t); break;
         case 5: drawS9(ctx, stage, t); break;
         case 6: drawS10(ctx, stage, t); break;
         case 7: drawS11(ctx, stage, t); break;

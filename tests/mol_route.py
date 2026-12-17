@@ -52,7 +52,7 @@ def validate(pw, expected):
         browser.close()
 
 
-STAGES={1:range(5),3:range(6),9:[5],10:range(5),16:range(1,6)}
+STAGES={1:range(5),3:range(6),5:[4],7:[2,4],8:[1],9:[5],10:range(5),11:[5],16:range(1,6)}
 
 if __name__=="__main__":
     with sync_playwright() as pw:
