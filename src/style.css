@@ -1165,6 +1165,7 @@ svg [data-step]:not(.is-on),
 }
 
 .s16-steps li {
+  will-change: transform, opacity;
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -1207,6 +1208,12 @@ svg [data-step]:not(.is-on),
   border: 1.5px solid var(--cream-deep);
   overflow: hidden;
 }
+
+.s16-scene-box.molecular {
+  height: 680px;
+}
+.s16-scene-box.molecular + .s16-result-list { display: none; }
+.s16-steps li.current { box-shadow: inset 6px 0 var(--terracotta); background: var(--mustard-pale); }
 
 .s16-result-list {
   list-style: none;

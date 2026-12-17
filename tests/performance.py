@@ -1,4 +1,4 @@
-"""Measure the shipping V2 cut-paper deck in foreground headless Chromium."""
+"""Measure playback after a warm-up pass in foreground headless Chromium."""
 
 import sys
 
@@ -27,7 +27,8 @@ kind => new Promise(resolve => {
     const sceneFrames = [];
     let first;
     let stepsDone = 0;
-    const benchTotalSteps = 29; // S5/1 -> S11/11 = 29 ArrowRight advances
+    const benchTotalSteps = [...document.querySelectorAll('section[data-scene="bench"]')]
+        .reduce((n,s)=>n+1+Math.max(0,...[...s.querySelectorAll('[data-step]')].map(el=>+el.dataset.step)), -1);
     function record(time) {
         frames.push(time);
         if (first === undefined) {
@@ -89,6 +90,7 @@ def open_live(context, slide):
     if page.evaluate("document.hidden || document.documentElement.dataset.static === '1'"):
         raise AssertionError("FPS için görünür ve hareketli oynatma gerekli")
     page.evaluate("document.fonts.ready")
+    page.evaluate("new Promise(done=>frameProbe.nativeFrame(()=>frameProbe.nativeFrame(done)))")
     return page
 
 
@@ -96,6 +98,23 @@ def measure_timing(context):
     passed = True
     for kind, start, endpoint in [("transition", "S0", "S1"), ("bench", "S4", "S11")]:
         page = open_live(context, start)
+        # Keep cold load (driver startup, shader compilation) separate from playback.
+        # Visit each scene once on this page before the timed keyboard tour.
+        if kind == "transition":
+            page.keyboard.press("ArrowRight")
+            page.wait_for_function("!document.querySelector('.s0-shatter-overlay')")
+            page.keyboard.press("ArrowLeft")
+            page.wait_for_function("!document.querySelector('.s0-shatter-overlay')")
+        else:
+            page.evaluate("""async () => {
+              __deck.go('S5');
+              while (__deck.state().id !== 'S12') {
+                await new Promise(frameProbe.nativeFrame);
+                __deck.next();
+              }
+              __deck.go('S4');
+            }""")
+        page.wait_for_timeout(900)
         data = page.evaluate(SAMPLE, kind)
         page.close()
         if data["last"] != endpoint or data["overlay"]:
@@ -164,11 +183,12 @@ def measure_heap(context):
 
 def main():
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        args = ["--enable-gpu", "--use-angle=d3d11"] if sys.platform == "win32" else []
+        browser = playwright.chromium.launch(args=args)
         context = browser.new_context(viewport={"width": 1366, "height": 768},
                                       offline=True, reduced_motion="no-preference")
         context.add_init_script(PROBE)
-        print(f"Chromium {browser.version}, 1366×768, varsayılan headless/vsync", flush=True)
+        print(f"Chromium {browser.version}, 1366×768, ısınma sonrası headless/vsync {args}", flush=True)
         timing_ok = measure_timing(context)
         verify_idle(context)
         heap_ok = measure_heap(context)

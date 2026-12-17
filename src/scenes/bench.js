@@ -650,7 +650,7 @@
     function drawS9(ctx, st, t) {
       const snap1 = st === 0 ? t : 1;
       const snap2 = st < 1 ? 0 : (st === 1 ? t : 1);
-      const tempT = st < 2 ? 0 : (st === 2 ? t : 1);
+      const tempT = st < 2 ? 0 : (st === 2 || st===5 ? t : 1);
 
       const lx = 20, lw = 768;
 
@@ -1030,10 +1030,35 @@
       return { slide: Math.floor(code / 10), stage: code % 10 };
     }
 
+    const views = new Map();
+    function view(key,w=620,h=620) {
+      if (!views.has(key)) views.set(key,Mol.view(w,h));
+      return views.get(key);
+    }
+    const molecular=code=>code===55 || code>=60 && code<=63;
     function draw(ctx, code, p) {
       ctx.clearRect(0, 0, W, H);
+      window.__molLabels=[];
+      canvas.dataset.render="paper";
+      delete canvas.dataset.lens;
       const { slide, stage } = decode(code);
       const t = Paper.easeOutCubic(p);
+      if (slide===6 || code===55) {
+        if (!Mol.renderer()) {
+          (slide===6 ? drawS10 : drawS9)(ctx,4,1);
+        } else if (slide===6) {
+          drawS10(ctx,stage,t);
+          Mol.pcr(view("pcr",562,740),ctx,stage,p);
+        } else {
+          drawS9(ctx,5,Mol.interval(p,.28,.91));
+          ctx.clearRect(0,0,805,H);
+          Paper.drawRect(ctx,17,16,770,724,{fill:PAL.cardstock,seed:950});
+          Paper.drawTag(ctx,402,694,"36 → 55 °C",{align:"center",fill:PAL.sagePale});
+          Paper.drawLeader(ctx,747,310,898,266,PAL.terraDk);
+          Mol.temperature(view("temp"),ctx,p);
+        }
+        return;
+      }
       switch (slide) {
         case 1: drawS5(ctx, stage, t); break;
         case 2: drawS6(ctx, stage, t); break;
@@ -1046,7 +1071,10 @@
       }
     }
 
-    const runner = Paper.createStepRunner(canvas, draw, { duration: 750, revDuration: 620, initialStage: 10 });
+    const runner = Paper.createStepRunner(canvas, draw, {
+      duration:750,revDuration:620,initialStage:10,
+      durations:(code,dir)=>molecular(code) ? (dir<0?1250:code===62?3100:2400) : undefined
+    });
 
     function resolveCode(stepVal) {
       const slideEl = host.closest(".slide");
@@ -1058,11 +1086,14 @@
     return {
       steps: 11,
       mount() { host.append(canvas); },
-      step(n, dir) { runner.setStage(resolveCode(n), dir); },
+      step(n, dir) {
+        const code=resolveCode(n);
+        runner.setStage(code,dir<0 && code!==runner.current()-1 ? 0 : dir);
+      },
       reset() { runner.reset(resolveCode()); },
       pause() { runner.pause(); },
       resume() { runner.resume(); },
-      destroy() { runner.destroy(); canvas.remove(); }
+      destroy() { runner.destroy(); views.forEach(v=>v.destroy()); canvas.remove(); }
     };
   });
 })();

@@ -158,9 +158,11 @@ function duplex({seq, single=false, flat=false, colors, mismatch=[], paired=()=>
   const parts=[beads,sugars,plates,rods];
   const phosphates=[[],[]], centers=[[],[]], bonds=[];
   const style = {open:0, strength:1, from:0, to:0, edge:P.terracotta};
-  function pose({open=0,strength=1,from=0,to=0,edge=P.terracotta,backbone=colors,phase=0,untwist=0,range=[0,n]}={}) {
+  const defaultPair=paired;
+  function pose({open=0,strength=1,from=0,to=0,edge=P.terracotta,backbone=colors,phase=0,
+      untwist=0,range=[0,n],paired=defaultPair,length=n}={}) {
     parts.forEach(b => b.reset());
-    for (let i=0;i<n;i++) {
+    for (let i=0;i<length;i++) {
       const split = i>=range[0] && i<range[1] ? open : 0;
       const angle = (TAU*(i-(n-1)/2)/10.5+phase)*(flat?0:1-untwist);
       const gap = flat ? Math.PI : (150+30*untwist)*Math.PI/180;

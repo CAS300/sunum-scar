@@ -66,7 +66,7 @@
     }
 
     // Stages on S16:
-    // step 0..5: scene container hidden (data-step="6")
+    // step 0..5: the molecular lens occupies this slot before the gel.
     // step 6 (stage 7): 15 seedlings in pots + 15 gel wells appear
     // step 7 (stage 8): gel runs, 186 bp sage bands appear on wells 2,3,5,7,11,13,15
     // step 8 (stage 9): ♂/♀ badges drop onto all 15 seedlings
@@ -159,16 +159,39 @@
       }
     }
 
-    const runner = Paper.createStepRunner(canvas, draw, { duration: 820, revDuration: 650, initialStage: 6 });
+    const box=host.parentElement, rows=host.closest(".slide").querySelectorAll(".s16-steps li");
+    let view;
+    function render(ctx,stage,p) {
+      window.__molLabels=[];
+      delete canvas.dataset.lens;
+      const early=stage>=1 && (stage<6 || stage===6 && p<.36);
+      const molecular=early && !!Mol.renderer();
+      box.classList.toggle("molecular",molecular);
+      rows.forEach((row,i)=>row.classList.toggle("current",stage===i+1));
+      const height=molecular?680:H;
+      if(canvas.height!==height) canvas.height=height;
+      if(molecular) {
+        ctx.clearRect(0,0,W,height);
+        view ??= Mol.view(660,660);
+        Mol.article(view,ctx,stage,p);
+      } else {
+        canvas.dataset.render="paper";
+        draw(ctx,early?9:stage,early?1:stage===6?(p-.36)/.64:p);
+      }
+    }
+    const runner = Paper.createStepRunner(canvas,render,{
+      duration:820,revDuration:650,
+      durations:(stage,dir)=>stage>0 && stage<=6 ? (dir<0?1200:stage===6?1600:2600) : undefined
+    });
 
     return {
       steps: 9,
-      mount() { host.append(canvas); runner.snap(); },
-      step(n, dir) { runner.setStage(n, dir); },
+      mount() { host.append(canvas); },
+      step(n, dir) { runner.setStage(n,dir<0 && n!==runner.current()-1 || !n&&!runner.current()?0:dir); },
       reset() { runner.reset(0); },
       pause() { runner.pause(); },
       resume() { runner.resume(); },
-      destroy() { runner.destroy(); canvas.remove(); }
+      destroy() { runner.destroy(); view?.destroy(); canvas.remove(); }
     };
   });
 })();

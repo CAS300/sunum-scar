@@ -281,16 +281,29 @@
       }
     }
 
-    const runner = Paper.createStepRunner(canvas, draw, { duration: 750, revDuration: 620, initialStage: 0 });
+    let view;
+    function render(ctx,stage,p) {
+      window.__molLabels=[];
+      if (!Mol.renderer()) {
+        canvas.dataset.render="paper";
+        draw(ctx,4,1);
+        return;
+      }
+      view ??= Mol.view(W,H);
+      Mol.rapd(view,ctx,stage,p);
+    }
+    const runner = Paper.createStepRunner(canvas,render,{
+      durations:(stage,dir)=>dir<0?1200:stage===0?750:2600
+    });
 
     return {
-      steps: 4,
-      mount() { host.append(canvas); runner.snap(); },
-      step(n, dir) { runner.setStage(n, dir); },
+      steps: 5,
+      mount() { host.append(canvas); },
+      step(n, dir) { runner.setStage(n, n===0 && runner.current()===0 || Math.abs(n-runner.current())>1 ? 0 : dir); },
       reset() { runner.reset(0); },
       pause() { runner.pause(); },
       resume() { runner.resume(); },
-      destroy() { runner.destroy(); canvas.remove(); }
+      destroy() { runner.destroy(); view?.destroy(); canvas.remove(); }
     };
   });
 })();
