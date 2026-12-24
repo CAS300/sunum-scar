@@ -1453,7 +1453,13 @@ svg [data-step]:not(.is-on),
   pointer-events: none;
 }
 
-/* Static / Reduced Motion Mode */
+/* Clicks navigate, so rapid clicks must not select slide text. */
+#viewport {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Static Mode (?static=1) */
 html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] *::after {
   animation: none !important;
   transition: none !important;

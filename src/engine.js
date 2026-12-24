@@ -9,14 +9,15 @@
   const slides = Array.from(stage.querySelectorAll(".slide[data-id]"));
   const indices = new Map(slides.map((slide, i) => [slide.dataset.id, i]));
   const scenes = new Map();
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const staticQuery = new URLSearchParams(location.search).get("static") === "1";
   let active = null;
   let scene = null;
   let running = false;
 
   function setStatic() {
-    if (staticQuery || reducedMotion.matches) document.documentElement.dataset.static = "1";
+    // Motion is the lesson content here, so the OS "reduce motion" setting is
+    // deliberately ignored; ?static=1 is the explicit still version.
+    if (staticQuery) document.documentElement.dataset.static = "1";
     else delete document.documentElement.dataset.static;
   }
 
@@ -181,12 +182,6 @@
   }
 
   setStatic();
-  reducedMotion.addEventListener("change", () => {
-    setStatic();
-    if (!canPlay()) syncPlayback();
-    scene?.api.step?.(active.step, 0);
-    syncPlayback();
-  });
   for (const slide of slides) {
     slide.hidden = true;
     const notes = slide.querySelector("aside.notes");
@@ -232,6 +227,14 @@
     else if (key === "end") move(slides.length - 1, undefined, 1, true);
     else return;
     event.preventDefault();
+  });
+  // Right half of the screen advances, left half goes back.
+  document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || !overview.hidden ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        event.target.closest?.("a, button, input, textarea, select, #notes-drawer, #overview")) return;
+    if (event.clientX >= window.innerWidth / 2) next();
+    else prev();
   });
   new ResizeObserver(resize).observe(viewport);
   resize();

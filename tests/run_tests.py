@@ -112,6 +112,42 @@ def verify_navigation(page):
     print("OK: PageUp/PageDown, Space, Home/End, portal, sayaç, notlar, genel bakış ve tam ekran.")
 
 
+def verify_click(page):
+    """Right half advances, left half goes back; controls keep their own clicks."""
+    width, height = page.viewport_size["width"], page.viewport_size["height"]
+    right, left = (width * .75, height * .5), (width * .25, height * .5)
+    route = list(route_states(page))
+    page.keyboard.press("Home")
+    page.mouse.click(*left)
+    check_state(page, *route[0])
+    for slide_id, step in route[1:]:
+        page.mouse.click(*right)
+        check_state(page, slide_id, step)
+    page.mouse.click(*right)
+    check_state(page, *route[-1])
+    for slide_id, step in reversed(route[:-1]):
+        page.mouse.click(*left)
+        check_state(page, slide_id, step)
+    page.mouse.click(*right, click_count=2)
+    check_state(page, *route[2])
+    check(page.evaluate("getSelection().isCollapsed"), "Çift tıklama metin seçti")
+    page.mouse.click(*right, button="right")
+    check_state(page, *route[2])
+    page.keyboard.press("n")
+    page.locator("#notes-drawer").click()
+    check_state(page, *route[2])
+    page.keyboard.press("n")
+    page.keyboard.press("o")
+    page.locator('#overview button[data-target="S5"]').click()
+    check_state(page, "S5", 1)
+    page.evaluate("""document.querySelector('.portal-link').addEventListener(
+        'click', e => e.preventDefault(), {once: true, capture: true})""")
+    page.locator(".portal-link").click()
+    check_state(page, "S5", 1)
+    page.keyboard.press("Home")
+    print(f"OK: Tıklama ile {len(route)} durum ileri ve geri; sağ tuş, not, genel bakış ve portal etkilenmiyor.")
+
+
 def verify_urls(context):
     for suffix, slide_id, step in [("#S12", "S12", 0), ("#S5/3", "S5", 3)]:
         page = context.new_page()
@@ -230,19 +266,22 @@ def verify_scenes(page, path):
               "Ortak sahneye yanlış adım iletildi")
     check(page.evaluate("probes.S4.ticks") == before, "Görünmeyen sahnenin rAF sayacı ilerledi")
     page.emulate_media(reduced_motion="reduce")
-    page.wait_for_function("document.documentElement.dataset.static === '1'")
+    check(page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"), "reduce taklidi çalışmadı")
     before = page.evaluate("probes.bench.ticks")
-    page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
-    check(page.evaluate("probes.bench.ticks") == before, "Statik modda rAF çalışıyor")
+    page.wait_for_function("before => probes.bench.ticks > before + 2", arg=before)
+    check(page.locator("html").get_attribute("data-static") is None,
+          "İşletim sistemi ayarı animasyonu kapattı")
     page.emulate_media(reduced_motion="no-preference")
-    page.wait_for_function("before => probes.bench.ticks > before", arg=before)
     events = page.evaluate("deckEvents")
     for name in ("slide:enter", "slide:leave", "step"):
         check(any(kind == name and {"id", "step", "dir"} <= detail.keys()
                   for kind, detail in events), f"{name} olay sözleşmesi hatalı")
     check(any(detail["dir"] == -1 for kind, detail in events if kind == "step"),
           "Geri adım yönü iletilmedi")
-    print("OK: Fragmentler, olaylar, paylaşılan sahne, gizli sahnede rAF ve azaltılmış hareket.")
+    open_deck(page, path.as_uri() + "?static=1#S5")
+    page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+    check(page.evaluate("probes.bench.ticks") == 0, "Statik modda rAF çalışıyor")
+    print("OK: Fragmentler, olaylar, paylaşılan sahne, gizli sahnede rAF, statik mod ve işletim sistemi hareket ayarı.")
 
 
 def main():
@@ -271,6 +310,7 @@ def main():
         open_deck(page, DECK.as_uri())
         verify_artifact(page)
         verify_navigation(page)
+        verify_click(page)
         verify_urls(context)
         verify_portal(context)
         verify_overlap(context)
