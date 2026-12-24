@@ -4,7 +4,7 @@
   const STAGE_W = 1920;
   const STAGE_H = 1080;
   const STRIPS = 6;
-  const DURATION = 1050; // 0.6–1.2s snappy cut-paper scissors choreography
+  const DURATION = 1050; // rewind; forward is multiplied by Paper.FORWARD_SLOWDOWN
 
   let activeOverlay = null;
   let reusableOverlay = null;
@@ -141,6 +141,7 @@
 
     const stripW = STAGE_W / STRIPS;
     const rots = [-0.28, 0.21, -0.17, 0.14, -0.19, 0.24];
+    const duration = DURATION * (reverse ? 1 : Paper.FORWARD_SLOWDOWN);
     const startTime = performance.now();
 
     function drawProgress(p) {
@@ -194,11 +195,11 @@
     function frame(now) {
       const overviewEl = document.getElementById("overview");
       const elapsed = now - startTime;
-      if (elapsed >= DURATION || isStatic() || document.hidden || (overviewEl && !overviewEl.hidden)) {
+      if (elapsed >= duration || isStatic() || document.hidden || (overviewEl && !overviewEl.hidden)) {
         stopTransition();
         return;
       }
-      const raw = elapsed / DURATION;
+      const raw = elapsed / duration;
       drawProgress(reverse ? (1 - raw) : raw);
       rafId = requestAnimationFrame(frame);
     }

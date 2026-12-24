@@ -123,7 +123,7 @@ def measure_timing(context):
         active = [times[0], *data["sceneFrames"]]
         duration = active[-1] - active[0]
         if kind == "transition":
-            if not 600 <= duration <= 1400:
+            if not 1800 <= duration <= 2500:
                 raise AssertionError(f"Makas geçişi süresi: {duration:.1f} ms")
             passed &= frame_metrics("S0→S1 / 10 sn pencere", times)
             passed &= frame_metrics("S0→S1 / makas geçişi", active)

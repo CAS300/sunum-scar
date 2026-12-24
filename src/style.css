@@ -96,6 +96,7 @@ body {
   visibility: visible;
   opacity: 1;
   translate: 0 0;
+  transition-duration: 960ms; /* appearing = half speed; hiding stays quick */
 }
 
 svg [data-step],

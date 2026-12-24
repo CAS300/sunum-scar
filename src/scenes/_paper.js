@@ -498,6 +498,10 @@
     return document.documentElement.dataset.static === "1";
   }
 
+  // Forward playback runs at half speed so the audience can follow it.
+  // Rewind keeps its short durations. CSS fragment fades mirror this factor.
+  const FORWARD_SLOWDOWN = 2;
+
   // Deterministic stage transition runner:
   // - Forward (dir === 1): animates draw(curStage, 0 -> 1) over durationMs, then stops cleanly at draw(curStage, 1)
   // - Reverse (dir === -1): animates draw(prevStage, 1 -> 0) over durationMs, then stops cleanly at draw(curStage, 1)
@@ -588,6 +592,7 @@
         animDur = duration;
       }
       animDur = opts.durations?.(animStage, animDir) ?? animDur;
+      if (animDir === 1) animDur *= FORWARD_SLOWDOWN;
       animStart = 0;
       animActive = true;
       if (animDir === -1) renderFrame(animStage, 1, -1, curStage);
@@ -657,6 +662,7 @@
     drawScissors,
     drawMiniDnaMarker,
     isStatic,
+    FORWARD_SLOWDOWN,
     createStepRunner
   };
 })();

@@ -19,7 +19,7 @@ WAIT_SETTLED = """() =>
 def wait_settled(page):
     # Wait two frames first so Chromium starts any CSS transition triggered by the keypress
     page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-    page.wait_for_function(WAIT_SETTLED, timeout=5000)
+    page.wait_for_function(WAIT_SETTLED, timeout=10000)
     page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
 
 

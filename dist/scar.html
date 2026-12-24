@@ -103,6 +103,7 @@ body {
   visibility: visible;
   opacity: 1;
   translate: 0 0;
+  transition-duration: 960ms; /* appearing = half speed; hiding stays quick */
 }
 
 svg [data-step],
@@ -2821,6 +2822,10 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
     return document.documentElement.dataset.static === "1";
   }
 
+  // Forward playback runs at half speed so the audience can follow it.
+  // Rewind keeps its short durations. CSS fragment fades mirror this factor.
+  const FORWARD_SLOWDOWN = 2;
+
   // Deterministic stage transition runner:
   // - Forward (dir === 1): animates draw(curStage, 0 -> 1) over durationMs, then stops cleanly at draw(curStage, 1)
   // - Reverse (dir === -1): animates draw(prevStage, 1 -> 0) over durationMs, then stops cleanly at draw(curStage, 1)
@@ -2911,6 +2916,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
         animDur = duration;
       }
       animDur = opts.durations?.(animStage, animDir) ?? animDur;
+      if (animDir === 1) animDur *= FORWARD_SLOWDOWN;
       animStart = 0;
       animActive = true;
       if (animDir === -1) renderFrame(animStage, 1, -1, curStage);
@@ -2980,6 +2986,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
     drawScissors,
     drawMiniDnaMarker,
     isStatic,
+    FORWARD_SLOWDOWN,
     createStepRunner
   };
 })();
@@ -4833,7 +4840,7 @@ THE SOFTWARE.
   const STAGE_W = 1920;
   const STAGE_H = 1080;
   const STRIPS = 6;
-  const DURATION = 1050; // 0.6–1.2s snappy cut-paper scissors choreography
+  const DURATION = 1050; // rewind; forward is multiplied by Paper.FORWARD_SLOWDOWN
 
   let activeOverlay = null;
   let reusableOverlay = null;
@@ -4970,6 +4977,7 @@ THE SOFTWARE.
 
     const stripW = STAGE_W / STRIPS;
     const rots = [-0.28, 0.21, -0.17, 0.14, -0.19, 0.24];
+    const duration = DURATION * (reverse ? 1 : Paper.FORWARD_SLOWDOWN);
     const startTime = performance.now();
 
     function drawProgress(p) {
@@ -5023,11 +5031,11 @@ THE SOFTWARE.
     function frame(now) {
       const overviewEl = document.getElementById("overview");
       const elapsed = now - startTime;
-      if (elapsed >= DURATION || isStatic() || document.hidden || (overviewEl && !overviewEl.hidden)) {
+      if (elapsed >= duration || isStatic() || document.hidden || (overviewEl && !overviewEl.hidden)) {
         stopTransition();
         return;
       }
-      const raw = elapsed / DURATION;
+      const raw = elapsed / duration;
       drawProgress(reverse ? (1 - raw) : raw);
       rafId = requestAnimationFrame(frame);
     }
