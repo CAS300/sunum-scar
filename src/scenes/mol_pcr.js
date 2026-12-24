@@ -81,9 +81,9 @@
         backbone:(i,b)=>b?(i<10?P.sage:P.mustard):P.dustyBlue});
       if(s<0 && off>0)
         put("short",()=>Mol.primer(10),x+55-66*off+jiggle,293+120*off,33*(1-.32*off),Math.PI-.38*off,45);
-      tag(s<0?"10 nt":"20-mer",x,193,s<0?P.mustard:P.sagePale);
+      tag(s<0?"RAPD · 10 nt":"SCAR · 20-mer",x,193,s<0?P.mustard:P.sagePale);
     }
-    tag(u<.5?"36 °C":"55 °C",310,509,P.terraPale,32);
+    tag(u<.5?"RAPD · 36 °C":"SCAR · 55 °C",310,509,P.terraPale,32);
     paint(p,ramp(p,0,.21));
   };
 })();

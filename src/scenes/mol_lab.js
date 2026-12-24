@@ -17,7 +17,7 @@
       v.tag("SCAR",416,119,P.sagePale);
       v.line(310,152,310,481,P.creamDeep,2);
     } else {
-      v.tag("Agaroz ağı",310,100);
+      v.tag("RAPD · Agaroz ağı",310,100);
       v.tag("−",119,216,P.bluePale,32);
       v.tag("+",119,421,P.terraPale,32);
       v.after(c=>Paper.drawArrow(c,119,250,119,385,P.cream,4,true));
@@ -25,9 +25,9 @@
     for(let i=0;i<6;i++) {
       const scar=compare && i>=3;
       const row=scar ? 1 : i%3;
-      const n=17-row*4;
+      const n=scar?10:17-row*4;
       const x=(compare ? (scar?414:207) : 328)+
-        (compare ? (scar?(i-4)*52:0) : i<3?-61:61)+Math.sin(p*17+i)*16*(1-u);
+        (compare ? (scar?(i-4)*77:0) : i<3?-61:61)+Math.sin(p*17+i)*16*(1-u);
       const y=174+(63+row*111)*u;
       const piece=v.dna("run"+i,n,x,y,compare?13:21,{},.27*Math.cos(p*23+i)*(1-u));
       piece.rotation.x=1.2*u;
@@ -113,40 +113,55 @@
 
   function sanger(v,p,seq) {
     const u=ramp(p,.13,.57), read=ramp(p,.56,1);
-    const n=4+Math.floor(9*u), x=158+(n-1)*23.8;
-    const template=v.dna("template",14,309,216,70,
+    const n=4+Math.floor(9*u), x=309+(n-7.5)*.34*54;
+    const template=v.dna("template",14,309,211,54,
       {seq:Array.from(seq.slice(0,14),c=>"TGCA"["ACGT".indexOf(c)]).reverse().join(""),flat:true},Math.PI);
     template.pose({paired:i=>i>=14-n,backbone:(i,s)=>s?(i>9?P.sage:P.sagePale):P.dustyBlue});
-    v.put("enzyme",Mol.polymerase,x,188,43,Math.PI,12);
+    v.put("enzyme",Mol.polymerase,x,175,36,Math.PI,12);
     const terminal=u>.94;
     const b=seq[n];
-    v.put("incoming"+b+terminal,()=>terminal?Mol.ddNTP(b):Mol.dNTP(b),x+30,151,57,0,79);
-    v.label("DNA polimeraz",x,182,318-x,-85);
-    v.tag(terminal?"ddNTP":"dNTP",318,292,P.mustardPale);
-    v.tag("5′",141,293);
-    v.tag("3′",Math.max(198,x),terminal?285:235);
+    v.put("incoming"+b+terminal,()=>terminal?Mol.ddNTP(b):Mol.dNTP(b),x+42,159,46,0,79);
+    v.label("DNA polimeraz",x,173,300-x,-84);
+    v.tag(terminal?"ddNTP":"dNTP",318,307,P.mustardPale);
+    v.tag("5′",137,195);
+    v.tag("3′",441,307);
+    // Read successive prefixes from one fixed 5′ end. The last plate is
+    // already the terminating base, so do not append a second nucleotide.
     for(let j=0;j<4;j++) {
-      const y=348+44*j;
-      const k=8+3*j;
+      const y=358+48*j;
+      const prefix=seq.slice(0,j+1);
       const progress=ramp(read,j*.18,.44+j*.18);
-      const right=160+220*progress;
-      v.put("piece"+j,()=>Mol.primer(k,P.sagePale,seq),right-(k-1)*3.4,y+20,20,0,31);
-      v.put("stop"+j,()=>Mol.ddNTP(seq[j]),right+9,y,46,0,58);
-      if(progress>.94) v.tag(seq[j],453-j*14,y,P.cream,24);
+      if(!progress) continue;
+      const right=271+j*.34*38;
+      v.line(206,y-9,271,y-9,P.sagePale,7);
+      v.put("piece"+j,()=>Mol.primer(prefix.length,P.sagePale,prefix),
+        (271+right)/2,y-9+38,38,0,31);
+      v.tag("5′",169,y,P.cream,24);
+      if(progress>.94) v.tag(prefix.at(-1),right+49,y,P.cream,24);
     }
-    v.line(368,322,368,487,P.cream,3);
   }
 
+  // [lens left, top, diameter, source x, source y] in bench pixels.
+  const placements={
+    14:[625,146,470,480,430], 23:[403,145,472,268,375],
+    32:[473,35,620,190,259], 34:[473,35,620,285,370],
+    41:[473,112,620,301,322], 75:[27,174,459,734,428]
+  };
   Mol.benchLens=(v,ctx,code,p,seq)=>{
-    const source={14:[283,431],23:[264,377],32:[190,259],34:[207,350],41:[301,322],75:[386,361]}[code];
+    const [x,y,d,sx,sy]=placements[code];
     const iris=ramp(p,0,.16);
-    Paper.drawLeader(ctx,619,246,...source,P.terraDk);
-    v.begin(ctx,473,35);
+    Paper.drawLeader(ctx,x+d/2,y+d/2,sx,sy,P.terraDk);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(d/620,d/620);
+    v.begin(ctx);
     if(code===23) purify(v,p);
     if(code===14 || code===75) electrophoresis(v,p,code===75);
     if(code===32) ligation(v,p);
     if(code===34) divide(v,p);
     if(code===41) sanger(v,p,seq);
     v.paint(p,iris);
+    ctx.restore();
+    ctx.canvas.dataset.lens=JSON.stringify({x,y,w:d,h:d});
   };
 })();

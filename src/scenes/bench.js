@@ -7,7 +7,7 @@
   // RAPD gel lanes matching hoca_s20.png (lanes 1(+), 2(-), 3(+); target at y=0.47)
   const RAPD_LANES = [
     { label: "1 (+)", sub: "taşıyan",   trait: true,  bands: [0.15, 0.31, 0.47, 0.62, 0.76, 0.90] },
-    { label: "2 (−)", sub: "taşımayan", trait: false, bands: [0.15, 0.62, 0.76, 0.90] },
+    { label: "2 (−)", sub: "taşımayan", trait: false, bands: [0.15, 0.31, 0.62, 0.76, 0.90] },
     { label: "3 (+)", sub: "taşıyan",   trait: true,  bands: [0.15, 0.31, 0.47, 0.62, 0.76, 0.90] }
   ];
   const TARGET_Y = 0.47;
@@ -50,8 +50,8 @@
     // S5 (slide 1) — RAPD Gel: stages 0..3
     // 0: cassette + wells | 1: samples drip | 2: bands migrate | 3: terracotta ring
     // -----------------------------------------------------------------------
-    function drawS5(ctx, st, t) {
-      const trayX = 36, trayY = 16, trayW = 1048, trayH = 724;
+    function drawS5(ctx, st, t, compact=false) {
+      const trayX = compact?12:36, trayY = 16, trayW = compact?590:1048, trayH = 724;
       Paper.drawRect(ctx, trayX, trayY, trayW, trayH, {
         fill: PAL.dustyBlue,
         shadow: 1.4,
@@ -59,7 +59,7 @@
         angle: -0.004
       });
 
-      Paper.drawTag(ctx, trayX + trayW * 0.5, trayY + 34, "RAPD JELİ · RASTGELE 10 nt PRİMERLER", {
+      Paper.drawTag(ctx, trayX + trayW * 0.5, trayY + 34, "RAPD JELİ · TEK RASTGELE PRİMER (10 nt)", {
         fill: PAL.cardstock,
         textColor: PAL.ink,
         fontSize: 25,
@@ -110,7 +110,7 @@
           ctx.restore();
         }
 
-        Paper.drawTag(ctx, lx, gelY + 34, `${lane.label} ${lane.sub}`, {
+        Paper.drawTag(ctx, lx, gelY + 34, compact?lane.label:`${lane.label} ${lane.sub}`, {
           fill: lane.trait ? PAL.sagePale : PAL.cardstock,
           textColor: PAL.ink,
           fontSize: 24,
@@ -212,7 +212,7 @@
         angle: -0.005
       });
 
-      Paper.drawTag(ctx, gx + gw * 0.5, gy + 40, "Jelden Hedef Bant Kesimi", {
+      Paper.drawTag(ctx, gx + gw * 0.5, gy + 40, "RAPD jeli · hedef bant", {
         fill: PAL.dustyBlue,
         textColor: PAL.cardstock,
         fontSize: 25,
@@ -265,7 +265,7 @@
       ctx.restore();
 
       // Right: Cut-paper Eppendorf microcentrifuge tube
-      const tx = 834, ty = 148;
+      const tx = st===3 ? 994 : 834, ty = 148;
       // Open cap
       Paper.drawRect(ctx, tx - 98, ty - 48, 114, 24, { fill: PAL.creamDeep, shadow: 0.7, stroke: PAL.charcoal, strokeWidth: 2.5, seed: 630 });
       // Tube body
@@ -326,7 +326,7 @@
       if (tagT > 0.02) {
         ctx.save();
         ctx.globalAlpha = tagT;
-        Paper.drawTag(ctx, tx, st===3?697:648, "Saflaştırılmış DNA · Agaroz / poliakrilamit jel", {
+        Paper.drawTag(ctx, st===3?783:tx, st===3?697:648, "Saflaştırılmış DNA · Agaroz / poliakrilamit jel", {
           fill: PAL.sage,
           textColor: PAL.cardstock,
           fontSize: 24,
@@ -343,7 +343,7 @@
     // S7 (slide 3) — Clone: stages 0..4
     // 0: plasmid opens | 1: fragment ligates | 2: enters E. coli | 3: petri colonies | 4: white selected
     // -----------------------------------------------------------------------
-    function drawS7(ctx, st, t) {
+    function drawS7(ctx, st, t, focusCell=false) {
       const yTop = 26, boxH = 700, boxW = 336;
       const x1 = 22, x2 = 392, x3 = 762;
 
@@ -392,7 +392,7 @@
         ctx.fill();
         ctx.restore();
 
-        Paper.drawTag(ctx, pcx, yTop + 132, "Hedef DNA (insert)", {
+        Paper.drawTag(ctx, pcx, yTop + 132, "RAPD bandı (insert)", {
           fill: PAL.terraPale, textColor: PAL.ink, fontSize: 24, padX: 16, padY: 6, align: "center", seed: 705
         });
       }
@@ -400,7 +400,8 @@
       // Panel 2: E. coli transformation (Stage 2+)
       if (st >= 2) {
         const ecT = st === 2 ? t : 1;
-        Paper.drawArrow(ctx, x1 + boxW + 4, yTop + boxH * 0.5, x2 - 4, yTop + boxH * 0.5, PAL.terracotta, 4);
+        if (!focusCell)
+          Paper.drawArrow(ctx, x1 + boxW + 4, yTop + boxH * 0.5, x2 - 4, yTop + boxH * 0.5, PAL.terracotta, 4);
         Paper.drawRect(ctx, x2, yTop, boxW, boxH, { fill: PAL.cardstock, shadow: 1.2, seed: 710, angle: 0.004 });
         Paper.drawTag(ctx, x2 + boxW * 0.5, yTop + 40, "2. E. coli içine aktar", {
           fill: PAL.dustyBlue, textColor: PAL.cardstock, fontSize: 24, padX: 18, padY: 8, align: "center", seed: 711
@@ -656,7 +657,7 @@
 
       // Top-left: Yol 1 (10 mustard + 10 sage = 20-mer)
       Paper.drawRect(ctx, lx, 16, lw, 344, { fill: PAL.cardstock, shadow: 1.2, seed: 910, angle: -0.004 });
-      Paper.drawTag(ctx, lx + 24, 54, "Yol 1 · 10 + 10 = 20-mer (D05) · Marul 24-mer", {
+      Paper.drawTag(ctx, lx + 24, 54, "Yol 1 · SCAR 10 + 10 = 20-mer (D05) · Marul 24-mer", {
         fill: PAL.mustard, textColor: PAL.ink, fontSize: 24, padX: 18, padY: 8, seed: 911
       });
 
@@ -669,23 +670,23 @@
       }
 
       const gap1 = (1 - snap1) * 58;
-      Paper.drawRect(ctx, lx + 42, dy1 - 40, 148, 32, { fill: PAL.mustard, shadow: 0.65, seed: 914, jitter: 1 });
-      Paper.drawRect(ctx, lx + 194 + gap1, dy1 - 40, 148, 32, { fill: PAL.sage, shadow: 0.65, seed: 915, jitter: 1 });
+      Paper.drawRect(ctx, lx + 42, dy2 + 20, 148, 32, { fill: PAL.mustard, shadow: 0.65, seed: 914, jitter: 1 });
+      Paper.drawRect(ctx, lx + 194 + gap1, dy2 + 20, 148, 32, { fill: PAL.sage, shadow: 0.65, seed: 915, jitter: 1 });
       ctx.font = Paper.fSans(24, 800); ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillStyle = PAL.ink; ctx.fillText("10 nt", lx + 116, dy1 - 24);
-      ctx.fillStyle = PAL.cardstock; ctx.fillText("+10 nt", lx + 268 + gap1, dy1 - 24);
+      ctx.fillStyle = PAL.ink; ctx.fillText("RAPD 10 nt", lx + 116, dy2 + 36);
+      ctx.fillStyle = PAL.cardstock; ctx.fillText("+10 nt", lx + 268 + gap1, dy2 + 36);
 
-      Paper.drawTag(ctx, lx + 194, dy1 - 70, "20-mer F →", {
+      Paper.drawTag(ctx, lx + 465, dy2 + 36, "20-mer F →", {
         fill: PAL.cream, textColor: PAL.ink, fontSize: 24, padX: 14, padY: 4, align: "center", seed: 916, shadow: 0.3
       });
 
       const rEnd = lx + lw - 42;
-      Paper.drawRect(ctx, rEnd - 148, dy2 + 20, 148, 32, { fill: PAL.mustard, shadow: 0.65, seed: 917, jitter: 1 });
-      Paper.drawRect(ctx, rEnd - 300 - gap1, dy2 + 20, 148, 32, { fill: PAL.sage, shadow: 0.65, seed: 918, jitter: 1 });
-      ctx.fillStyle = PAL.ink; ctx.fillText("10 nt", rEnd - 74, dy2 + 36);
-      ctx.fillStyle = PAL.cardstock; ctx.fillText("+10 nt", rEnd - 226 - gap1, dy2 + 36);
+      Paper.drawRect(ctx, rEnd - 148, dy1 - 40, 148, 32, { fill: PAL.mustard, shadow: 0.65, seed: 917, jitter: 1 });
+      Paper.drawRect(ctx, rEnd - 300 - gap1, dy1 - 40, 148, 32, { fill: PAL.sage, shadow: 0.65, seed: 918, jitter: 1 });
+      ctx.fillStyle = PAL.ink; ctx.fillText("RAPD 10 nt", rEnd - 74, dy1 - 24);
+      ctx.fillStyle = PAL.cardstock; ctx.fillText("+10 nt", rEnd - 226 - gap1, dy1 - 24);
 
-      Paper.drawTag(ctx, rEnd - 394, dy2 + 36, "← 20-mer R", {
+      Paper.drawTag(ctx, rEnd - 464, dy1 - 24, "← 20-mer R", {
         fill: PAL.cream, textColor: PAL.ink, fontSize: 24, padX: 14, padY: 5, align: "center", seed: 919, shadow: 0.3
       });
 
@@ -703,23 +704,23 @@
         Paper.drawRect(ctx, lx + 38, iy2, lw - 76, 12, { fill: PAL.dustyBlue,  shadow: 0.35, seed: 923, jitter: 0.9 });
 
         // Pale unused RAPD ends
-        Paper.drawRect(ctx, lx + 42, iy1 - 24, 96, 16, { fill: PAL.mustardPale, shadow: 0.2, seed: 924, jitter: 0.8 });
-        Paper.drawRect(ctx, lx + lw - 138, iy2 + 20, 96, 16, { fill: PAL.mustardPale, shadow: 0.2, seed: 925, jitter: 0.8 });
+        Paper.drawRect(ctx, lx + 42, iy2 + 20, 96, 16, { fill: PAL.mustardPale, shadow: 0.2, seed: 924, jitter: 0.8 });
+        Paper.drawRect(ctx, lx + lw - 138, iy1 - 24, 96, 16, { fill: PAL.mustardPale, shadow: 0.2, seed: 925, jitter: 0.8 });
 
         const inF = lx + 178, inR = lx + lw - 374;
         const drop = (1 - snap2) * 30;
         Paper.drawRect(ctx, inF, iy1 + 18, (inR + 196) - inF, iy2 - iy1 - 24, { fill: PAL.sagePale, shadow: 0.25, seed: 926 });
         ctx.fillStyle = PAL.ink; ctx.font = Paper.fSans(24, 700); ctx.textAlign = "center";
-        ctx.fillText("Hurma 294 → 186 bp (ALAMERI F/R)", lx + lw * 0.5, (iy1 + iy2) * 0.5 + 6);
+        ctx.fillText("RAPD 294 → SCAR 186 bp", lx + lw * 0.5, (iy1 + iy2) * 0.5 + 6);
 
-        Paper.drawRect(ctx, inF, iy1 - 40 - drop, 196, 32, { fill: PAL.sage, shadow: 0.7, seed: 927 });
-        Paper.drawRect(ctx, inR, iy2 + 20 + drop, 196, 32, { fill: PAL.sage, shadow: 0.7, seed: 928 });
+        Paper.drawRect(ctx, inF, iy2 + 20 + drop, 196, 32, { fill: PAL.sage, shadow: 0.7, seed: 927 });
+        Paper.drawRect(ctx, inR, iy1 - 40 - drop, 196, 32, { fill: PAL.sage, shadow: 0.7, seed: 928 });
         ctx.fillStyle = PAL.cardstock; ctx.font = Paper.fSans(24, 800);
-        ctx.fillText("20–21 nt F →", inF + 98, iy1 - 24 - drop);
-        ctx.fillText("← 20–21 nt R", inR + 98, iy2 + 36 + drop);
+        ctx.fillText("20–21 nt F →", inF + 98, iy2 + 36 + drop);
+        ctx.fillText("← 20–21 nt R", inR + 98, iy1 - 24 - drop);
 
         ctx.fillStyle = PAL.inkSoft; ctx.font = Paper.fSans(24, 700); ctx.textAlign = "left";
-        ctx.fillText("Tm 60,5–61,3 °C · Q18", lx + 38, 706);
+        ctx.fillText("Hurma · ALAMERI F/R · Tm 60,5–61,3 °C · Q18", lx + 38, 706);
         ctx.restore();
       }
 
@@ -777,10 +778,10 @@
           ctx.stroke();
         }
 
-        Paper.drawTag(ctx, tubeX + 50, y55, "55 °C", { fill: PAL.sagePale, textColor: PAL.ink, fontSize: 24, padX: 12, padY: 6, seed: 945 });
+        Paper.drawTag(ctx, tubeX + 42, y55, "SCAR 55 °C", { fill: PAL.sagePale, textColor: PAL.ink, fontSize: 24, padX: 10, padY: 6, seed: 945 });
         Paper.drawLeader(ctx, tubeX + 50, y55, tubeX + 20, y55, PAL.ink);
 
-        Paper.drawTag(ctx, tubeX + 50, y36, "36 °C", { fill: PAL.mustardPale, textColor: PAL.ink, fontSize: 24, padX: 12, padY: 6, seed: 946 });
+        Paper.drawTag(ctx, tubeX + 42, y36, "RAPD 36 °C", { fill: PAL.mustardPale, textColor: PAL.ink, fontSize: 24, padX: 10, padY: 6, seed: 946 });
         Paper.drawLeader(ctx, tubeX + 50, y36, tubeX + 20, y36, PAL.ink);
       }
     }
@@ -831,14 +832,14 @@
       if (st >= 1) {
         const annT = st === 1 ? t : 1;
         const off = (1 - annT) * 26;
-        Paper.drawRect(ctx, rcx - 84, rcy - sep + 14 + off, 54, 12, { fill: PAL.sage, shadow: 0.4, seed: 1012, jitter: 0.6 });
-        Paper.drawRect(ctx, rcx + 30, rcy + sep - 26 - off, 54, 12, { fill: PAL.sage, shadow: 0.4, seed: 1013, jitter: 0.6 });
+        Paper.drawRect(ctx, rcx + 30, rcy - sep + 14 + off, 54, 12, { fill: PAL.sage, shadow: 0.4, seed: 1012, jitter: 0.6 });
+        Paper.drawRect(ctx, rcx - 84, rcy + sep - 26 - off, 54, 12, { fill: PAL.sage, shadow: 0.4, seed: 1013, jitter: 0.6 });
       }
       if (st >= 2) {
         const extT = st === 2 ? t : 1;
         const extW = 114 * extT;
-        Paper.drawRect(ctx, rcx - 30, rcy - sep + 16, extW, 8, { fill: PAL.bluePale, shadow: 0.2, seed: 1014, jitter: 0.6 });
-        Paper.drawRect(ctx, rcx + 30 - extW, rcy + sep - 24, extW, 8, { fill: PAL.terraPale, shadow: 0.2, seed: 1015, jitter: 0.6 });
+        Paper.drawRect(ctx, rcx + 30 - extW, rcy - sep + 16, extW, 8, { fill: PAL.bluePale, shadow: 0.2, seed: 1014, jitter: 0.6 });
+        Paper.drawRect(ctx, rcx - 30, rcy + sep - 24, extW, 8, { fill: PAL.terraPale, shadow: 0.2, seed: 1015, jitter: 0.6 });
       }
 
       if (st >= 4) {
@@ -1048,23 +1049,27 @@
         const ready=!!Mol.renderer();
         if(code===23) drawS6(ctx,ready?3:2,1);
         if(code===14) {
-          drawS5(ctx,3,1);
-          if(ready) {
-            ctx.strokeStyle=PAL.terracotta;
-            ctx.lineWidth=10;
-            ctx.beginPath();ctx.ellipse(283,431,80,31,0,0,Math.PI*2);ctx.stroke();
-          }
+          drawS5(ctx,3,1,ready);
         }
-        if(code===32 || code===34) {
-          drawS7(ctx,ready?1:4,1);
+        if(code===32) drawS7(ctx,1,1);
+        if(code===34) {
+          // Keep the recombinant cell in view beside its close-up.
+          ctx.save();
+          if(ready) ctx.translate(-370,0);
+          drawS7(ctx,2,1,ready);
+          ctx.restore();
         }
         if(code===41) {
           drawS8(ctx,ready?0:2,ready?Mol.interval(p,.56,1):1);
           if(ready) {
             Paper.drawRect(ctx,24,424,432,241,{fill:PAL.cream,seed:823});
             for(let i=0;i<4;i++) {
-              const y=468+i*50, x=167+68*i;
-              Paper.drawRect(ctx,66,y, x-66,10,{fill:PAL.sage});
+              const y=468+i*50, x=181+58*i;
+              Paper.drawRect(ctx,96,y, x-96,10,{fill:PAL.sage});
+              ctx.font=Paper.fSans(24,700);
+              ctx.textAlign="center";
+              ctx.fillStyle=PAL.ink;
+              ctx.fillText("5′",66,y+12);
               Paper.drawTag(ctx,x,y+5,FULL_SEQ[i],{fill:BASE_COL[FULL_SEQ[i]],textColor:PAL.cardstock,fontSize:24});
             }
           }
@@ -1075,7 +1080,8 @@
       }
       if (slide===6 || code===55) {
         if (!Mol.renderer()) {
-          (slide===6 ? drawS10 : drawS9)(ctx,4,1);
+          if(slide===6) drawS10(ctx,stage,t);
+          else drawS9(ctx,4,1);
         } else if (slide===6) {
           drawS10(ctx,stage,t);
           Mol.pcr(view("pcr",562,740),ctx,stage,p);
@@ -1083,7 +1089,7 @@
           drawS9(ctx,5,Mol.interval(p,.28,.91));
           ctx.clearRect(0,0,805,H);
           Paper.drawRect(ctx,17,16,770,724,{fill:PAL.cardstock,seed:950});
-          Paper.drawTag(ctx,402,694,"36 → 55 °C",{align:"center",fill:PAL.sagePale});
+          Paper.drawTag(ctx,402,694,"RAPD 36 °C → SCAR 55 °C",{align:"center",fill:PAL.sagePale});
           Paper.drawLeader(ctx,747,310,898,266,PAL.terraDk);
           Mol.temperature(view("temp"),ctx,p);
         }

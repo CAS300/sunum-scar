@@ -123,7 +123,7 @@ svg [data-step]:not(.is-on),
   align-items: flex-start;
   margin-bottom: 22px;
   flex-shrink: 0;
-  padding-left: 190px; /* Clears ← Sunum Portalı pill */
+  padding-left: 248px; /* Fixed portal, including the narrower 1366px projection. */
 }
 
 .ed-series {
@@ -1364,17 +1364,17 @@ svg [data-step]:not(.is-on),
 
 #counter-box {
   position: fixed;
-  bottom: 12px;
+  bottom: 7px;
   right: 14px;
-  padding: 0.32em 0.72em 0.36em;
+  padding: 0.22em 0.62em;
   background: var(--cream);
   color: var(--ink);
   border: 1.5px solid var(--cream-deep);
   box-shadow: var(--paper-shadow-sm);
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 4px;
+  gap: 0.5em;
   z-index: 22;
 }
 
@@ -1389,7 +1389,7 @@ svg [data-step]:not(.is-on),
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 3px;
 }
 
 #step-dots .dot {
@@ -1596,7 +1596,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
     </div>
 
     <div class="s2-def-card" data-step="3">
-      <p class="s2-def-text"><strong class="c-scar">SCAR</strong> = RAPD bandının dizisi okunup ona özel primerle yeniden çoğaltılması</p>
+      <p class="s2-def-text"><strong class="c-scar">SCAR</strong> = RAPD bandının dizisi okunup ona özel primer çiftiyle yeniden çoğaltılması</p>
       <span class="s2-year-badge">İlk tanım 1993 (P93)</span>
     </div>
   </div>
@@ -1616,7 +1616,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
     <div class="s3-cards">
       <div class="s3-item">
         <div class="s3-metric">10 nt</div>
-        <div class="s3-desc">rastgele primer</div>
+        <div class="s3-desc">tek rastgele primer</div>
       </div>
       <div class="s3-item" data-step="2">
         <div class="s3-metric">~35 °C</div>
@@ -1649,7 +1649,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
     <div class="s4-cards">
       <div class="s4-card is-1">
         <span class="s4-step-hex">1</span>
-        <p>"Bandı yakala</p>
+        <p>"RAPD bandını yakala</p>
       </div>
       <div class="s4-card is-2" data-step="1">
         <span class="s4-step-hex">2</span>
@@ -1657,7 +1657,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
       </div>
       <div class="s4-card is-3" data-step="2">
         <span class="s4-step-hex">3</span>
-        <p>→ ona özel uzun primer yaz."</p>
+        <p>→ uzun, özgül F ve R primerleri tasarla."</p>
       </div>
     </div>
   </div>
@@ -1679,7 +1679,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
       <span class="paper-tag tag-terra">Adım 1 · RAPD jeli</span>
       <ul class="bench-list">
         <li class="is-mustard">Örnekler: istenen özelliği taşıyan / taşımayan (<strong>1 · 2 · 3</strong> kuyucuk)</li>
-        <li data-step="1">DNA örnekleri jel kuyucuklarına yüklenir</li>
+        <li data-step="1">RAPD-PCR ürünleri jel kuyucuklarına yüklenir</li>
         <li data-step="2">Elektroforezde bantlar büyüklüğe göre yürür</li>
         <li class="is-terra" data-step="3">Yalnız hedef gruptaki bant <strong class="c-target">terrakota halkayla</strong> seçilir</li>
       </ul>
@@ -1758,7 +1758,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
     <div class="bench-info">
       <span class="paper-tag tag-blue">Adım 3 · Klonlama</span>
       <ul class="bench-list">
-        <li>Plazmid vektör halkası kesilerek açılır</li>
+        <li>RAPD bandını klonlamak için plazmid halkası açılır</li>
         <li class="is-terra" data-step="1">DNA fragmenti girer, halka kapanır (ligasyon)</li>
         <li data-step="3">Rekombinant plazmid <em>E. coli</em> içine aktarılır</li>
         <li data-step="5">Petri kabında mavi ve beyaz koloniler büyür</li>
@@ -1797,7 +1797,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
   <div class="bench-layout">
     <div class="bench-canvas-wrap" data-scene-slot></div>
     <div class="bench-info">
-      <span class="paper-tag tag-blue">Adım 4 · Sanger dizileme</span>
+      <span class="paper-tag tag-blue">Adım 4 · RAPD bandını dizile</span>
       <ul class="bench-list">
         <li>Kromatogram tepe eğrileri 4 renkte çizilir</li>
         <li data-step="2">Klonlanan bandın baz dizisi okunur</li>
@@ -1839,7 +1839,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
       <ul class="bench-list">
         <li class="is-mustard"><strong>Yol 1</strong> — RAPD primerini uzat: <strong class="c-scar">10 + 10 = 20-mer</strong> (D05) · Marul <strong>24-mer</strong> (P93)</li>
         <li class="is-sage" data-step="1"><strong>Yol 2</strong> — dizinin içinden yeni primer (Primer3): hurma <strong class="nw">20–21 nt</strong>, Tm <strong class="nw">60,5–61,3 °C</strong> (Q18)</li>
-        <li class="is-sage" data-step="2">Bağlanma sıcaklığı <strong class="nw">36 → 55 °C</strong> yükselir (Q18)</li>
+        <li class="is-sage" data-step="2">RAPD’den SCAR’a bağlanma sıcaklığı <strong class="nw">36 → 55 °C</strong> yükselir (Q18)</li>
         <li data-step="3">Metin: <strong>15–30 bp</strong> (H) · şema: <strong>16–24 bp</strong> (H)</li>
       </ul>
       <p class="bench-quote" data-step="5">Uzun primer + yüksek sıcaklık = tek hedef</p>
@@ -1878,7 +1878,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
       <span class="paper-tag tag-terra">Adım 6 · SCAR-PCR döngüsü</span>
       <ul class="bench-list">
         <li class="is-terra"><strong>94 °C</strong> ayrılma — DNA iplikleri açılır</li>
-        <li class="is-sage" data-step="1"><strong>55 °C</strong> bağlanma — uzun primer tek hedefe oturur</li>
+        <li class="is-sage" data-step="1"><strong>55 °C</strong> bağlanma — uzun, diziye özel F ve R primerleri tek lokusa bağlanır</li>
         <li data-step="2"><strong>72 °C</strong> uzama — yeni tamamlayıcı iplik sentezlenir</li>
         <li class="is-sage" data-step="3">Üstel çoğalma (2ⁿ) → <strong>milyarlarca kopya</strong></li>
         <li class="is-mustard" data-step="4">RAPD <strong class="c-rapd">36 °C</strong> → SCAR <strong class="c-scar">55 °C</strong> bağlanma (Q18)</li>
@@ -1959,7 +1959,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
     <div class="s12-gel-box" data-scene-slot></div>
     <div class="s12-side">
       <div class="s12-mech-card" data-step="5">
-        <h2>Mekanizma (P93)</h2>
+        <h2>SCAR’da bant farkı (P93)</h2>
         <svg class="s12-mech-svg" viewBox="0 0 658 260" role="img" aria-label="Primer bölgesi farkı ve ara bölgede boy farkı şeması">
           <defs>
             <marker id="s12Arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -1974,13 +1974,13 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
           <rect x="12" y="42" width="66" height="9" fill="#8A9B7C"/>
           <rect x="274" y="59" width="66" height="9" fill="#8A9B7C"/>
           <line x1="358" y1="55" x2="412" y2="55" stroke="#465660" stroke-width="2.8" marker-end="url(#s12Arr)"/>
-          <text x="426" y="63" fill="#4A603E" font-size="24" font-weight="800" font-family="Segoe UI, Trebuchet MS, sans-serif">Bant var</text>
+          <text x="426" y="63" fill="#4A603E" font-size="24" font-weight="800" font-family="Segoe UI, Trebuchet MS, sans-serif">B · Bant var</text>
 
           <line x1="12" y1="96" x2="340" y2="96" stroke="#C56B50" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
           <line x1="12" y1="106" x2="340" y2="106" stroke="#7C9DA5" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
           <path d="M 38 90 L 56 108 M 56 90 L 38 108" stroke="#9D4F38" stroke-width="4.5" stroke-linecap="round"/>
           <line x1="358" y1="101" x2="412" y2="101" stroke="#465660" stroke-width="2.8" marker-end="url(#s12Arr)"/>
-          <text x="426" y="109" fill="#9D4F38" font-size="24" font-weight="800" font-family="Segoe UI, Trebuchet MS, sans-serif">Bant yok</text>
+          <text x="426" y="109" fill="#9D4F38" font-size="24" font-weight="800" font-family="Segoe UI, Trebuchet MS, sans-serif">A · Bant yok</text>
 
           <!-- Case 2: Internal indel -> co-dominant (stage 7 = data-step 6) -->
           <g data-step="6">
@@ -1991,14 +1991,14 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
             <rect x="12" y="176" width="64" height="9" fill="#8A9B7C"/>
             <rect x="276" y="193" width="64" height="9" fill="#8A9B7C"/>
             <line x1="358" y1="189" x2="412" y2="189" stroke="#465660" stroke-width="2.8" marker-end="url(#s12Arr)"/>
-            <text x="426" y="197" fill="#3D626C" font-size="24" font-weight="800" font-family="Segoe UI, Trebuchet MS, sans-serif">Üst bant (uzun)</text>
+            <text x="426" y="197" fill="#3D626C" font-size="24" font-weight="800" font-family="Segoe UI, Trebuchet MS, sans-serif">A · Üst bant (uzun)</text>
 
             <line x1="12" y1="230" x2="252" y2="230" stroke="#C56B50" stroke-width="5" stroke-linecap="round"/>
             <line x1="12" y1="240" x2="252" y2="240" stroke="#7C9DA5" stroke-width="5" stroke-linecap="round"/>
             <rect x="12" y="222" width="64" height="9" fill="#8A9B7C"/>
             <rect x="188" y="239" width="64" height="9" fill="#8A9B7C"/>
             <line x1="358" y1="235" x2="412" y2="235" stroke="#465660" stroke-width="2.8" marker-end="url(#s12Arr)"/>
-            <text x="426" y="243" fill="#9D4F38" font-size="24" font-weight="800" font-family="Segoe UI, Trebuchet MS, sans-serif">Alt bant (kısa)</text>
+            <text x="426" y="243" fill="#9D4F38" font-size="24" font-weight="800" font-family="Segoe UI, Trebuchet MS, sans-serif">B · Alt bant (kısa)</text>
           </g>
         </svg>
         <ul class="s12-mech-points">
@@ -2042,8 +2042,8 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
       <tbody>
         <tr>
           <td>Primer</td>
-          <td>10 nt, rastgele</td>
-          <td>15–30 bp, diziye özel</td>
+          <td>10 nt, tek rastgele primer</td>
+          <td>15–30 bp, diziye özel F + R çifti</td>
         </tr>
         <tr data-step="1">
           <td>Bağlanma</td>
@@ -2053,7 +2053,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
         <tr data-step="2">
           <td>Ürün</td>
           <td>çok bant</td>
-          <td>tek lokus, tek bant</td>
+          <td>tek lokus, alel başına tek bant</td>
         </tr>
         <tr data-step="3">
           <td>Tekrarlanabilirlik</td>
@@ -2221,7 +2221,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
         </li>
         <li data-step="5">
           <span class="s16-step-hex">5</span>
-          <span>Bağlanma <strong class="nw">36 → 55 °C</strong></span>
+          <span>RAPD → SCAR bağlanma sıcaklığı <strong class="nw">36 → 55 °C</strong></span>
         </li>
       </ol>
     </div>
@@ -2260,7 +2260,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
     </div>
     <div class="s17-row is-3" data-step="2">
       <div class="s17-num">3</div>
-      <div class="s17-text">Uzun özel primerle <strong class="c-scar">tek, güvenilir bant</strong></div>
+      <div class="s17-text">Özgül F ve R primerleriyle yeniden PCR ve <strong class="c-scar">SCAR jeli</strong></div>
     </div>
   </div>
   <aside class="notes" hidden>
@@ -3107,7 +3107,7 @@ THE SOFTWARE.
   // RAPD gel lanes matching hoca_s20.png (lanes 1(+), 2(-), 3(+); target at y=0.47)
   const RAPD_LANES = [
     { label: "1 (+)", sub: "taşıyan",   trait: true,  bands: [0.15, 0.31, 0.47, 0.62, 0.76, 0.90] },
-    { label: "2 (−)", sub: "taşımayan", trait: false, bands: [0.15, 0.62, 0.76, 0.90] },
+    { label: "2 (−)", sub: "taşımayan", trait: false, bands: [0.15, 0.31, 0.62, 0.76, 0.90] },
     { label: "3 (+)", sub: "taşıyan",   trait: true,  bands: [0.15, 0.31, 0.47, 0.62, 0.76, 0.90] }
   ];
   const TARGET_Y = 0.47;
@@ -3150,8 +3150,8 @@ THE SOFTWARE.
     // S5 (slide 1) — RAPD Gel: stages 0..3
     // 0: cassette + wells | 1: samples drip | 2: bands migrate | 3: terracotta ring
     // -----------------------------------------------------------------------
-    function drawS5(ctx, st, t) {
-      const trayX = 36, trayY = 16, trayW = 1048, trayH = 724;
+    function drawS5(ctx, st, t, compact=false) {
+      const trayX = compact?12:36, trayY = 16, trayW = compact?590:1048, trayH = 724;
       Paper.drawRect(ctx, trayX, trayY, trayW, trayH, {
         fill: PAL.dustyBlue,
         shadow: 1.4,
@@ -3159,7 +3159,7 @@ THE SOFTWARE.
         angle: -0.004
       });
 
-      Paper.drawTag(ctx, trayX + trayW * 0.5, trayY + 34, "RAPD JELİ · RASTGELE 10 nt PRİMERLER", {
+      Paper.drawTag(ctx, trayX + trayW * 0.5, trayY + 34, "RAPD JELİ · TEK RASTGELE PRİMER (10 nt)", {
         fill: PAL.cardstock,
         textColor: PAL.ink,
         fontSize: 25,
@@ -3210,7 +3210,7 @@ THE SOFTWARE.
           ctx.restore();
         }
 
-        Paper.drawTag(ctx, lx, gelY + 34, `${lane.label} ${lane.sub}`, {
+        Paper.drawTag(ctx, lx, gelY + 34, compact?lane.label:`${lane.label} ${lane.sub}`, {
           fill: lane.trait ? PAL.sagePale : PAL.cardstock,
           textColor: PAL.ink,
           fontSize: 24,
@@ -3312,7 +3312,7 @@ THE SOFTWARE.
         angle: -0.005
       });
 
-      Paper.drawTag(ctx, gx + gw * 0.5, gy + 40, "Jelden Hedef Bant Kesimi", {
+      Paper.drawTag(ctx, gx + gw * 0.5, gy + 40, "RAPD jeli · hedef bant", {
         fill: PAL.dustyBlue,
         textColor: PAL.cardstock,
         fontSize: 25,
@@ -3365,7 +3365,7 @@ THE SOFTWARE.
       ctx.restore();
 
       // Right: Cut-paper Eppendorf microcentrifuge tube
-      const tx = 834, ty = 148;
+      const tx = st===3 ? 994 : 834, ty = 148;
       // Open cap
       Paper.drawRect(ctx, tx - 98, ty - 48, 114, 24, { fill: PAL.creamDeep, shadow: 0.7, stroke: PAL.charcoal, strokeWidth: 2.5, seed: 630 });
       // Tube body
@@ -3426,7 +3426,7 @@ THE SOFTWARE.
       if (tagT > 0.02) {
         ctx.save();
         ctx.globalAlpha = tagT;
-        Paper.drawTag(ctx, tx, st===3?697:648, "Saflaştırılmış DNA · Agaroz / poliakrilamit jel", {
+        Paper.drawTag(ctx, st===3?783:tx, st===3?697:648, "Saflaştırılmış DNA · Agaroz / poliakrilamit jel", {
           fill: PAL.sage,
           textColor: PAL.cardstock,
           fontSize: 24,
@@ -3443,7 +3443,7 @@ THE SOFTWARE.
     // S7 (slide 3) — Clone: stages 0..4
     // 0: plasmid opens | 1: fragment ligates | 2: enters E. coli | 3: petri colonies | 4: white selected
     // -----------------------------------------------------------------------
-    function drawS7(ctx, st, t) {
+    function drawS7(ctx, st, t, focusCell=false) {
       const yTop = 26, boxH = 700, boxW = 336;
       const x1 = 22, x2 = 392, x3 = 762;
 
@@ -3492,7 +3492,7 @@ THE SOFTWARE.
         ctx.fill();
         ctx.restore();
 
-        Paper.drawTag(ctx, pcx, yTop + 132, "Hedef DNA (insert)", {
+        Paper.drawTag(ctx, pcx, yTop + 132, "RAPD bandı (insert)", {
           fill: PAL.terraPale, textColor: PAL.ink, fontSize: 24, padX: 16, padY: 6, align: "center", seed: 705
         });
       }
@@ -3500,7 +3500,8 @@ THE SOFTWARE.
       // Panel 2: E. coli transformation (Stage 2+)
       if (st >= 2) {
         const ecT = st === 2 ? t : 1;
-        Paper.drawArrow(ctx, x1 + boxW + 4, yTop + boxH * 0.5, x2 - 4, yTop + boxH * 0.5, PAL.terracotta, 4);
+        if (!focusCell)
+          Paper.drawArrow(ctx, x1 + boxW + 4, yTop + boxH * 0.5, x2 - 4, yTop + boxH * 0.5, PAL.terracotta, 4);
         Paper.drawRect(ctx, x2, yTop, boxW, boxH, { fill: PAL.cardstock, shadow: 1.2, seed: 710, angle: 0.004 });
         Paper.drawTag(ctx, x2 + boxW * 0.5, yTop + 40, "2. E. coli içine aktar", {
           fill: PAL.dustyBlue, textColor: PAL.cardstock, fontSize: 24, padX: 18, padY: 8, align: "center", seed: 711
@@ -3756,7 +3757,7 @@ THE SOFTWARE.
 
       // Top-left: Yol 1 (10 mustard + 10 sage = 20-mer)
       Paper.drawRect(ctx, lx, 16, lw, 344, { fill: PAL.cardstock, shadow: 1.2, seed: 910, angle: -0.004 });
-      Paper.drawTag(ctx, lx + 24, 54, "Yol 1 · 10 + 10 = 20-mer (D05) · Marul 24-mer", {
+      Paper.drawTag(ctx, lx + 24, 54, "Yol 1 · SCAR 10 + 10 = 20-mer (D05) · Marul 24-mer", {
         fill: PAL.mustard, textColor: PAL.ink, fontSize: 24, padX: 18, padY: 8, seed: 911
       });
 
@@ -3769,23 +3770,23 @@ THE SOFTWARE.
       }
 
       const gap1 = (1 - snap1) * 58;
-      Paper.drawRect(ctx, lx + 42, dy1 - 40, 148, 32, { fill: PAL.mustard, shadow: 0.65, seed: 914, jitter: 1 });
-      Paper.drawRect(ctx, lx + 194 + gap1, dy1 - 40, 148, 32, { fill: PAL.sage, shadow: 0.65, seed: 915, jitter: 1 });
+      Paper.drawRect(ctx, lx + 42, dy2 + 20, 148, 32, { fill: PAL.mustard, shadow: 0.65, seed: 914, jitter: 1 });
+      Paper.drawRect(ctx, lx + 194 + gap1, dy2 + 20, 148, 32, { fill: PAL.sage, shadow: 0.65, seed: 915, jitter: 1 });
       ctx.font = Paper.fSans(24, 800); ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillStyle = PAL.ink; ctx.fillText("10 nt", lx + 116, dy1 - 24);
-      ctx.fillStyle = PAL.cardstock; ctx.fillText("+10 nt", lx + 268 + gap1, dy1 - 24);
+      ctx.fillStyle = PAL.ink; ctx.fillText("RAPD 10 nt", lx + 116, dy2 + 36);
+      ctx.fillStyle = PAL.cardstock; ctx.fillText("+10 nt", lx + 268 + gap1, dy2 + 36);
 
-      Paper.drawTag(ctx, lx + 194, dy1 - 70, "20-mer F →", {
+      Paper.drawTag(ctx, lx + 465, dy2 + 36, "20-mer F →", {
         fill: PAL.cream, textColor: PAL.ink, fontSize: 24, padX: 14, padY: 4, align: "center", seed: 916, shadow: 0.3
       });
 
       const rEnd = lx + lw - 42;
-      Paper.drawRect(ctx, rEnd - 148, dy2 + 20, 148, 32, { fill: PAL.mustard, shadow: 0.65, seed: 917, jitter: 1 });
-      Paper.drawRect(ctx, rEnd - 300 - gap1, dy2 + 20, 148, 32, { fill: PAL.sage, shadow: 0.65, seed: 918, jitter: 1 });
-      ctx.fillStyle = PAL.ink; ctx.fillText("10 nt", rEnd - 74, dy2 + 36);
-      ctx.fillStyle = PAL.cardstock; ctx.fillText("+10 nt", rEnd - 226 - gap1, dy2 + 36);
+      Paper.drawRect(ctx, rEnd - 148, dy1 - 40, 148, 32, { fill: PAL.mustard, shadow: 0.65, seed: 917, jitter: 1 });
+      Paper.drawRect(ctx, rEnd - 300 - gap1, dy1 - 40, 148, 32, { fill: PAL.sage, shadow: 0.65, seed: 918, jitter: 1 });
+      ctx.fillStyle = PAL.ink; ctx.fillText("RAPD 10 nt", rEnd - 74, dy1 - 24);
+      ctx.fillStyle = PAL.cardstock; ctx.fillText("+10 nt", rEnd - 226 - gap1, dy1 - 24);
 
-      Paper.drawTag(ctx, rEnd - 394, dy2 + 36, "← 20-mer R", {
+      Paper.drawTag(ctx, rEnd - 464, dy1 - 24, "← 20-mer R", {
         fill: PAL.cream, textColor: PAL.ink, fontSize: 24, padX: 14, padY: 5, align: "center", seed: 919, shadow: 0.3
       });
 
@@ -3803,23 +3804,23 @@ THE SOFTWARE.
         Paper.drawRect(ctx, lx + 38, iy2, lw - 76, 12, { fill: PAL.dustyBlue,  shadow: 0.35, seed: 923, jitter: 0.9 });
 
         // Pale unused RAPD ends
-        Paper.drawRect(ctx, lx + 42, iy1 - 24, 96, 16, { fill: PAL.mustardPale, shadow: 0.2, seed: 924, jitter: 0.8 });
-        Paper.drawRect(ctx, lx + lw - 138, iy2 + 20, 96, 16, { fill: PAL.mustardPale, shadow: 0.2, seed: 925, jitter: 0.8 });
+        Paper.drawRect(ctx, lx + 42, iy2 + 20, 96, 16, { fill: PAL.mustardPale, shadow: 0.2, seed: 924, jitter: 0.8 });
+        Paper.drawRect(ctx, lx + lw - 138, iy1 - 24, 96, 16, { fill: PAL.mustardPale, shadow: 0.2, seed: 925, jitter: 0.8 });
 
         const inF = lx + 178, inR = lx + lw - 374;
         const drop = (1 - snap2) * 30;
         Paper.drawRect(ctx, inF, iy1 + 18, (inR + 196) - inF, iy2 - iy1 - 24, { fill: PAL.sagePale, shadow: 0.25, seed: 926 });
         ctx.fillStyle = PAL.ink; ctx.font = Paper.fSans(24, 700); ctx.textAlign = "center";
-        ctx.fillText("Hurma 294 → 186 bp (ALAMERI F/R)", lx + lw * 0.5, (iy1 + iy2) * 0.5 + 6);
+        ctx.fillText("RAPD 294 → SCAR 186 bp", lx + lw * 0.5, (iy1 + iy2) * 0.5 + 6);
 
-        Paper.drawRect(ctx, inF, iy1 - 40 - drop, 196, 32, { fill: PAL.sage, shadow: 0.7, seed: 927 });
-        Paper.drawRect(ctx, inR, iy2 + 20 + drop, 196, 32, { fill: PAL.sage, shadow: 0.7, seed: 928 });
+        Paper.drawRect(ctx, inF, iy2 + 20 + drop, 196, 32, { fill: PAL.sage, shadow: 0.7, seed: 927 });
+        Paper.drawRect(ctx, inR, iy1 - 40 - drop, 196, 32, { fill: PAL.sage, shadow: 0.7, seed: 928 });
         ctx.fillStyle = PAL.cardstock; ctx.font = Paper.fSans(24, 800);
-        ctx.fillText("20–21 nt F →", inF + 98, iy1 - 24 - drop);
-        ctx.fillText("← 20–21 nt R", inR + 98, iy2 + 36 + drop);
+        ctx.fillText("20–21 nt F →", inF + 98, iy2 + 36 + drop);
+        ctx.fillText("← 20–21 nt R", inR + 98, iy1 - 24 - drop);
 
         ctx.fillStyle = PAL.inkSoft; ctx.font = Paper.fSans(24, 700); ctx.textAlign = "left";
-        ctx.fillText("Tm 60,5–61,3 °C · Q18", lx + 38, 706);
+        ctx.fillText("Hurma · ALAMERI F/R · Tm 60,5–61,3 °C · Q18", lx + 38, 706);
         ctx.restore();
       }
 
@@ -3877,10 +3878,10 @@ THE SOFTWARE.
           ctx.stroke();
         }
 
-        Paper.drawTag(ctx, tubeX + 50, y55, "55 °C", { fill: PAL.sagePale, textColor: PAL.ink, fontSize: 24, padX: 12, padY: 6, seed: 945 });
+        Paper.drawTag(ctx, tubeX + 42, y55, "SCAR 55 °C", { fill: PAL.sagePale, textColor: PAL.ink, fontSize: 24, padX: 10, padY: 6, seed: 945 });
         Paper.drawLeader(ctx, tubeX + 50, y55, tubeX + 20, y55, PAL.ink);
 
-        Paper.drawTag(ctx, tubeX + 50, y36, "36 °C", { fill: PAL.mustardPale, textColor: PAL.ink, fontSize: 24, padX: 12, padY: 6, seed: 946 });
+        Paper.drawTag(ctx, tubeX + 42, y36, "RAPD 36 °C", { fill: PAL.mustardPale, textColor: PAL.ink, fontSize: 24, padX: 10, padY: 6, seed: 946 });
         Paper.drawLeader(ctx, tubeX + 50, y36, tubeX + 20, y36, PAL.ink);
       }
     }
@@ -3931,14 +3932,14 @@ THE SOFTWARE.
       if (st >= 1) {
         const annT = st === 1 ? t : 1;
         const off = (1 - annT) * 26;
-        Paper.drawRect(ctx, rcx - 84, rcy - sep + 14 + off, 54, 12, { fill: PAL.sage, shadow: 0.4, seed: 1012, jitter: 0.6 });
-        Paper.drawRect(ctx, rcx + 30, rcy + sep - 26 - off, 54, 12, { fill: PAL.sage, shadow: 0.4, seed: 1013, jitter: 0.6 });
+        Paper.drawRect(ctx, rcx + 30, rcy - sep + 14 + off, 54, 12, { fill: PAL.sage, shadow: 0.4, seed: 1012, jitter: 0.6 });
+        Paper.drawRect(ctx, rcx - 84, rcy + sep - 26 - off, 54, 12, { fill: PAL.sage, shadow: 0.4, seed: 1013, jitter: 0.6 });
       }
       if (st >= 2) {
         const extT = st === 2 ? t : 1;
         const extW = 114 * extT;
-        Paper.drawRect(ctx, rcx - 30, rcy - sep + 16, extW, 8, { fill: PAL.bluePale, shadow: 0.2, seed: 1014, jitter: 0.6 });
-        Paper.drawRect(ctx, rcx + 30 - extW, rcy + sep - 24, extW, 8, { fill: PAL.terraPale, shadow: 0.2, seed: 1015, jitter: 0.6 });
+        Paper.drawRect(ctx, rcx + 30 - extW, rcy - sep + 16, extW, 8, { fill: PAL.bluePale, shadow: 0.2, seed: 1014, jitter: 0.6 });
+        Paper.drawRect(ctx, rcx - 30, rcy + sep - 24, extW, 8, { fill: PAL.terraPale, shadow: 0.2, seed: 1015, jitter: 0.6 });
       }
 
       if (st >= 4) {
@@ -4148,23 +4149,27 @@ THE SOFTWARE.
         const ready=!!Mol.renderer();
         if(code===23) drawS6(ctx,ready?3:2,1);
         if(code===14) {
-          drawS5(ctx,3,1);
-          if(ready) {
-            ctx.strokeStyle=PAL.terracotta;
-            ctx.lineWidth=10;
-            ctx.beginPath();ctx.ellipse(283,431,80,31,0,0,Math.PI*2);ctx.stroke();
-          }
+          drawS5(ctx,3,1,ready);
         }
-        if(code===32 || code===34) {
-          drawS7(ctx,ready?1:4,1);
+        if(code===32) drawS7(ctx,1,1);
+        if(code===34) {
+          // Keep the recombinant cell in view beside its close-up.
+          ctx.save();
+          if(ready) ctx.translate(-370,0);
+          drawS7(ctx,2,1,ready);
+          ctx.restore();
         }
         if(code===41) {
           drawS8(ctx,ready?0:2,ready?Mol.interval(p,.56,1):1);
           if(ready) {
             Paper.drawRect(ctx,24,424,432,241,{fill:PAL.cream,seed:823});
             for(let i=0;i<4;i++) {
-              const y=468+i*50, x=167+68*i;
-              Paper.drawRect(ctx,66,y, x-66,10,{fill:PAL.sage});
+              const y=468+i*50, x=181+58*i;
+              Paper.drawRect(ctx,96,y, x-96,10,{fill:PAL.sage});
+              ctx.font=Paper.fSans(24,700);
+              ctx.textAlign="center";
+              ctx.fillStyle=PAL.ink;
+              ctx.fillText("5′",66,y+12);
               Paper.drawTag(ctx,x,y+5,FULL_SEQ[i],{fill:BASE_COL[FULL_SEQ[i]],textColor:PAL.cardstock,fontSize:24});
             }
           }
@@ -4175,7 +4180,8 @@ THE SOFTWARE.
       }
       if (slide===6 || code===55) {
         if (!Mol.renderer()) {
-          (slide===6 ? drawS10 : drawS9)(ctx,4,1);
+          if(slide===6) drawS10(ctx,stage,t);
+          else drawS9(ctx,4,1);
         } else if (slide===6) {
           drawS10(ctx,stage,t);
           Mol.pcr(view("pcr",562,740),ctx,stage,p);
@@ -4183,7 +4189,7 @@ THE SOFTWARE.
           drawS9(ctx,5,Mol.interval(p,.28,.91));
           ctx.clearRect(0,0,805,H);
           Paper.drawRect(ctx,17,16,770,724,{fill:PAL.cardstock,seed:950});
-          Paper.drawTag(ctx,402,694,"36 → 55 °C",{align:"center",fill:PAL.sagePale});
+          Paper.drawTag(ctx,402,694,"RAPD 36 °C → SCAR 55 °C",{align:"center",fill:PAL.sagePale});
           Paper.drawLeader(ctx,747,310,898,266,PAL.terraDk);
           Mol.temperature(view("temp"),ctx,p);
         }
@@ -4239,28 +4245,32 @@ THE SOFTWARE.
     const grow=Mol.interval(stage>6?1:p,.08,.88);
     begin(ctx);
     for(let i=0;i<2;i++) {
-      const mismatch=!second && i===1;
-      const insertion=second && i===1;
-      const y=83+i*122;
-      const n=insertion?32:24;
-      const end=14-(mismatch?0:Math.round(grow*14));
-      const x=207;
-      const scale=31;
+      const mismatch=!second && i===0;
+      const insertion=second && i===0;
+      const y=94+i*108;
+      // Reuse the schematic Sanger fragment. Both alleles share the
+      // primer site, apart from the single mismatch in the first example.
+      const seq="GTTTCGCTCCAG"+(insertion?"GCATACCG":"")+"TGCATGCTAGCTAGGGAGCGAAAC";
+      const n=seq.length, start=n-20;
+      const end=mismatch?start:Math.round((1-grow)*start);
+      const x=220, scale=21;
       const dnaRow=dna("allele"+i+second,n,x,y,scale,
-        {flat:true,mismatch:mismatch?[14]:[]});
+        {seq,flat:true,mismatch:mismatch?[start]:[]});
       dnaRow.pose({paired:j=>j>=end,
-        backbone:(j,b)=>b?(j>=14?P.sage:P.sagePale):(i?P.dustyBlue:P.terracotta),
-        loop:insertion?1:0});
-      tag(i?"B":"A",35,y);
+        backbone:(j,b)=>b?(j>=start?P.sage:P.sagePale):(i?P.terracotta:P.dustyBlue),
+        from:12,to:insertion?20:12,edge:P.mustard});
+      tag(i?"B":"A",32,y);
       if(mismatch) {
-        line(226,y-12,249,y+12,P.terraLight,5);
-        line(249,y-12,226,y+12,P.terraLight,5);
+        const site=x+(start-(n-1)/2)*.34*scale;
+        line(site-12,y-12,site+12,y+12,P.terraLight,5);
+        line(site+12,y-12,site-12,y+12,P.terraLight,5);
+        tag("Bant yok",529,y,P.terraPale,24);
       } else {
-        if(grow<1) put("hand"+i,Mol.polymerase,x+(end-(n-1)/2)*10.54,y,25,0,30);
+        if(grow<1) put("hand"+i,Mol.polymerase,x+(end-(n-1)/2)*.34*scale,y,25,0,30);
         const w=insertion?144:101;
         // Short products travel further from the wells.
         const band=second?(insertion?100:191):y;
-        line(529-w*grow/2,band,529+w*grow/2,band,insertion?P.dustyBlue:P.sagePale,14);
+        line(529-w*grow/2,band,529+w*grow/2,band,second?(insertion?P.dustyBlue:P.terracotta):P.mustard,14);
         if(second && grow>.75)
           tag(insertion?"Üst bant (uzun)":"Alt bant (kısa)",529,band-32,insertion?P.bluePale:P.sagePale,24);
       }
@@ -4293,8 +4303,8 @@ THE SOFTWARE.
       const fall=ramp(t,.25,1);
       for(const s of [-1,1]) {
         const x=330+s*121;
-        put("tube"+s,Mol.tube,x,333,108*appear);
-        tag(s<0?"♀":"♂",x,134,s<0?P.terraPale:P.bluePale,38);
+        put("tube"+s,Mol.tube,x,317,96*appear);
+        tag(s<0?"♀":"♂",x,135,s<0?P.terraPale:P.bluePale,34);
         if(!heat && t<=1) {
           for(let i=0;i<21;i++){
             const u=ramp(fall,i*.021,.57+i*.021);
@@ -4307,7 +4317,7 @@ THE SOFTWARE.
         }
         for(let i=0;i<4;i++) {
           const k=(heat?1:fall)*(1-.45*progress);
-          dna("pool"+s+i,13,x,259+i*29-55*progress,35*k, {colors:()=>P.inkSoft},.6*Math.cos(i*2)*s);
+          dna("pool"+s+i,13,x,252+i*29-43*progress,31*k, {colors:()=>P.inkSoft},.6*Math.cos(i*2)*s);
         }
         if(t>1) {
           for(let i=0;i<5;i++) {
@@ -4316,11 +4326,12 @@ THE SOFTWARE.
               put("rain"+s+i,()=>Mol.primer(10,P.mustard),x+40*Math.sin(i),180+u*115,16,.3*i,162);
           }
           for(const k of [-1,1]) {
-            const y=373-k*16;
+            const y=342-k*16;
             const active=s>0 && progress>.57;
-            const count=heat?20:10;
-            dna("pair"+s+k+active+heat,heat?50:30,x,y,heat?9.5:16,{flat:true,
-              paired:i=>active && i>=(heat?30:20),
+            const count=heat?(k>0?21:20):10;
+            const bases=heat?50:30;
+            dna("pair"+s+k+active+heat,bases,x,y,heat?8:14,{flat:true,
+              paired:i=>active && i>=bases-count,
               colors:(i,b)=>b?(heat?P.sage:P.mustard):(s>0?P.terracotta:P.bluePale)
             },k>0?0:Math.PI,125);
             if(!active && (heat || s>0)) {
@@ -4331,15 +4342,17 @@ THE SOFTWARE.
             }
           }
           if(s>0 && progress>.57) {
-            tag(heat?"ALAMERI F/R":"OPC-06",x,282,heat?P.sagePale:P.mustard);
             if(heat) {
-              for(let i=0;i<3;i++) dna("copy"+i,14,x,409+i*23,12*ramp(progress,.58+i*.1,.8+i*.1));
-              bracket(x-60,474,x+60,"186 bp");
-            } else bracket(x-76,418,x+76,"294 bp");
+              for(let i=0;i<3;i++) dna("copy"+i,14,x,384+i*25,11*ramp(progress,.58+i*.1,.8+i*.1));
+            }
+            bracket(x-54,480,x+54,heat?"186 bp":"294 bp");
           }
         }
       }
-      if(heat) tag(progress<.6?"36 °C":"55 °C",250,542,P.sagePale);
+      if(t>1) {
+        tag(heat?"SCAR · ALAMERI F/R":"RAPD · OPC-06",330,83,heat?P.sagePale:P.mustardPale);
+        tag(heat?"55 °C":"36 °C",330,567,heat?P.sagePale:P.mustardPale);
+      }
     } else if(t<3.1) {
       const insert=ramp(t,2.12,2.4), enter=ramp(t,2.4,2.68), read=ramp(t,2.66,3);
       const size=69-40*enter;
@@ -4350,18 +4363,34 @@ THE SOFTWARE.
       if(read>0) {
         for(let i=0;i<4;i++) {
           const a=176+i*102;
-          tag("×",a,496,P.terraPale,32);
           if(read>i*.2) tag(Mol.motif[i],a+80*(1-read),429,P.cream);
         }
+        tag("GenBank'ta benzeri yok",330,499,P.cream);
       }
     } else {
-      const u=ramp(t,3.1,3.9);
-      dna("sequence",50,330,337,32,{flat:true,colors:i=>i<9||i>=41?P.inkSoft:P.terracotta});
-      for(const s of [-1,1])
-        put("inner"+s,()=>Mol.primer(s>0?21:20,P.sage),330+s*116,337-s*(49+(1-u)*95),17,
-          s>0?Math.PI:0,54);
-      tag("ALAMERI F/R",330,152,P.sagePale);
-      bracket(158,453,502,"186 bp");
+      const split=ramp(t,3.1,3.48), dock=ramp(t,3.49,3.92);
+      const top=Mol.motif.repeat(6);
+      const bottom=Array.from(top,b=>"TGCA"["ACGT".indexOf(b)]).reverse().join("");
+      // Each row uses its own template and paired bases, as on the PCR slide.
+      // Reversing the lower row puts both 3′ ends inside the product.
+      for(const side of [1,-1]) {
+        const y=326-side*87*split, len=side===1?21:20;
+        const end=55, start=end-len;
+        const row=dna("template"+side,60,330,y,25,
+          {seq:side===1?top:bottom,flat:true},side===1?0:Math.PI);
+        row.pose({paired:i=>i>=start && i<end && dock>0,
+          open:(1-dock)*.68,range:[start,end],strength:dock,
+          backbone:(i,b)=>b?P.sage:side===1?P.terracotta:P.dustyBlue});
+        if(dock>.15) {
+          const inner=330+side*(start-29.5)*8.5;
+          const outer=330+side*(end-1-29.5)*8.5;
+          tag("3′",inner,y+side*64);
+          tag("5′",outer,y+side*64);
+          tag(side===1?"ALAMERI R":"ALAMERI F",330+side*123,y-side*73,P.sagePale);
+          after(c=>Paper.drawArrow(c,inner-side*8,y+side*25,inner-side*65,y+side*25,P.sagePale,5));
+        }
+      }
+      bracket(122,511,538,"186 bp");
     }
     paint(p,iris);
   };
@@ -4388,7 +4417,7 @@ THE SOFTWARE.
       v.tag("SCAR",416,119,P.sagePale);
       v.line(310,152,310,481,P.creamDeep,2);
     } else {
-      v.tag("Agaroz ağı",310,100);
+      v.tag("RAPD · Agaroz ağı",310,100);
       v.tag("−",119,216,P.bluePale,32);
       v.tag("+",119,421,P.terraPale,32);
       v.after(c=>Paper.drawArrow(c,119,250,119,385,P.cream,4,true));
@@ -4396,9 +4425,9 @@ THE SOFTWARE.
     for(let i=0;i<6;i++) {
       const scar=compare && i>=3;
       const row=scar ? 1 : i%3;
-      const n=17-row*4;
+      const n=scar?10:17-row*4;
       const x=(compare ? (scar?414:207) : 328)+
-        (compare ? (scar?(i-4)*52:0) : i<3?-61:61)+Math.sin(p*17+i)*16*(1-u);
+        (compare ? (scar?(i-4)*77:0) : i<3?-61:61)+Math.sin(p*17+i)*16*(1-u);
       const y=174+(63+row*111)*u;
       const piece=v.dna("run"+i,n,x,y,compare?13:21,{},.27*Math.cos(p*23+i)*(1-u));
       piece.rotation.x=1.2*u;
@@ -4484,41 +4513,56 @@ THE SOFTWARE.
 
   function sanger(v,p,seq) {
     const u=ramp(p,.13,.57), read=ramp(p,.56,1);
-    const n=4+Math.floor(9*u), x=158+(n-1)*23.8;
-    const template=v.dna("template",14,309,216,70,
+    const n=4+Math.floor(9*u), x=309+(n-7.5)*.34*54;
+    const template=v.dna("template",14,309,211,54,
       {seq:Array.from(seq.slice(0,14),c=>"TGCA"["ACGT".indexOf(c)]).reverse().join(""),flat:true},Math.PI);
     template.pose({paired:i=>i>=14-n,backbone:(i,s)=>s?(i>9?P.sage:P.sagePale):P.dustyBlue});
-    v.put("enzyme",Mol.polymerase,x,188,43,Math.PI,12);
+    v.put("enzyme",Mol.polymerase,x,175,36,Math.PI,12);
     const terminal=u>.94;
     const b=seq[n];
-    v.put("incoming"+b+terminal,()=>terminal?Mol.ddNTP(b):Mol.dNTP(b),x+30,151,57,0,79);
-    v.label("DNA polimeraz",x,182,318-x,-85);
-    v.tag(terminal?"ddNTP":"dNTP",318,292,P.mustardPale);
-    v.tag("5′",141,293);
-    v.tag("3′",Math.max(198,x),terminal?285:235);
+    v.put("incoming"+b+terminal,()=>terminal?Mol.ddNTP(b):Mol.dNTP(b),x+42,159,46,0,79);
+    v.label("DNA polimeraz",x,173,300-x,-84);
+    v.tag(terminal?"ddNTP":"dNTP",318,307,P.mustardPale);
+    v.tag("5′",137,195);
+    v.tag("3′",441,307);
+    // Read successive prefixes from one fixed 5′ end. The last plate is
+    // already the terminating base, so do not append a second nucleotide.
     for(let j=0;j<4;j++) {
-      const y=348+44*j;
-      const k=8+3*j;
+      const y=358+48*j;
+      const prefix=seq.slice(0,j+1);
       const progress=ramp(read,j*.18,.44+j*.18);
-      const right=160+220*progress;
-      v.put("piece"+j,()=>Mol.primer(k,P.sagePale,seq),right-(k-1)*3.4,y+20,20,0,31);
-      v.put("stop"+j,()=>Mol.ddNTP(seq[j]),right+9,y,46,0,58);
-      if(progress>.94) v.tag(seq[j],453-j*14,y,P.cream,24);
+      if(!progress) continue;
+      const right=271+j*.34*38;
+      v.line(206,y-9,271,y-9,P.sagePale,7);
+      v.put("piece"+j,()=>Mol.primer(prefix.length,P.sagePale,prefix),
+        (271+right)/2,y-9+38,38,0,31);
+      v.tag("5′",169,y,P.cream,24);
+      if(progress>.94) v.tag(prefix.at(-1),right+49,y,P.cream,24);
     }
-    v.line(368,322,368,487,P.cream,3);
   }
 
+  // [lens left, top, diameter, source x, source y] in bench pixels.
+  const placements={
+    14:[625,146,470,480,430], 23:[403,145,472,268,375],
+    32:[473,35,620,190,259], 34:[473,35,620,285,370],
+    41:[473,112,620,301,322], 75:[27,174,459,734,428]
+  };
   Mol.benchLens=(v,ctx,code,p,seq)=>{
-    const source={14:[283,431],23:[264,377],32:[190,259],34:[207,350],41:[301,322],75:[386,361]}[code];
+    const [x,y,d,sx,sy]=placements[code];
     const iris=ramp(p,0,.16);
-    Paper.drawLeader(ctx,619,246,...source,P.terraDk);
-    v.begin(ctx,473,35);
+    Paper.drawLeader(ctx,x+d/2,y+d/2,sx,sy,P.terraDk);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(d/620,d/620);
+    v.begin(ctx);
     if(code===23) purify(v,p);
     if(code===14 || code===75) electrophoresis(v,p,code===75);
     if(code===32) ligation(v,p);
     if(code===34) divide(v,p);
     if(code===41) sanger(v,p,seq);
     v.paint(p,iris);
+    ctx.restore();
+    ctx.canvas.dataset.lens=JSON.stringify({x,y,w:d,h:d});
   };
 })();
 
@@ -4607,9 +4651,9 @@ THE SOFTWARE.
         backbone:(i,b)=>b?(i<10?P.sage:P.mustard):P.dustyBlue});
       if(s<0 && off>0)
         put("short",()=>Mol.primer(10),x+55-66*off+jiggle,293+120*off,33*(1-.32*off),Math.PI-.38*off,45);
-      tag(s<0?"10 nt":"20-mer",x,193,s<0?P.mustard:P.sagePale);
+      tag(s<0?"RAPD · 10 nt":"SCAR · 20-mer",x,193,s<0?P.mustard:P.sagePale);
     }
-    tag(u<.5?"36 °C":"55 °C",310,509,P.terraPale,32);
+    tag(u<.5?"RAPD · 36 °C":"SCAR · 55 °C",310,509,P.terraPale,32);
     paint(p,ramp(p,0,.21));
   };
 })();
@@ -5066,7 +5110,7 @@ THE SOFTWARE.
       ctx.textBaseline = "alphabetic";
       ctx.fillStyle = PAL.sageDk;
       ctx.font = Paper.fSerif(30, 700);
-      ctx.fillText("Ko-dominant Markör", 32, py + 42);
+      ctx.fillText("Ko-dominant · genel örnek", 32, py + 42);
 
       if (stage >= 2) {
         ctx.save();
@@ -5184,7 +5228,10 @@ THE SOFTWARE.
         ctx.textAlign = "left";
         ctx.fillStyle = "#8F6112";
         ctx.font = Paper.fSerif(30, 700);
-        ctx.fillText("Dominant Markör", 32, py2 + 42);
+        ctx.fillText("Dominant markör", 32, py2 + 42);
+        Paper.drawTag(ctx, 415, py2 + 32, "ayrı örnek", {
+          align: "center", fill: PAL.mustardPale, fontSize: 24, padX: 12, padY: 5
+        });
 
         ctx.textAlign = "right";
         ctx.fillStyle = PAL.ink;
@@ -5457,12 +5504,46 @@ THE SOFTWARE.
     }
 
     const box=host.parentElement, rows=host.closest(".slide").querySelectorAll(".s16-steps li");
+    const heading=box.previousElementSibling;
+    const resultTitle=heading.textContent;
+    // Without WebGL keep the method visible until the seedlings actually enter.
+    function drawMethod(ctx,stage) {
+      ctx.clearRect(0,0,W,H);
+      const tag=(text,x,y,fill=PAL.cardstock)=>Paper.drawTag(ctx,x,y,text,{
+        align:"center",fontSize:30,fill,padX:20,padY:10
+      });
+      const middle=W/2;
+      if(stage===3) {
+        tag("RAPD · 294 bp",middle,80,PAL.mustardPale);
+        tag("Klonlama → Dizileme",middle,210);
+        tag("GenBank'ta benzeri yok",middle,340,PAL.sagePale);
+      } else if(stage===4) {
+        for(const side of [1,-1]) {
+          const y=195-80*side;
+          Paper.drawRect(ctx,105,y,642,10,{fill:side>0?PAL.terracotta:PAL.dustyBlue});
+          const x=middle+155*side;
+          tag(side>0?"3′ ← ALAMERI R 5′":"5′ ALAMERI F → 3′",x,y+5+side*40,PAL.sagePale);
+        }
+        tag("SCAR · 186 bp",middle,375);
+      } else {
+        const scar=stage===5;
+        tag(stage===1?"DNA havuzları":scar?"SCAR · ALAMERI F/R":"RAPD · OPC-06",middle,70);
+        for(const side of [-1,1]) {
+          const x=middle+side*165;
+          tag(side>0?"21 ♂":"21 ♀",x,168,side>0?PAL.bluePale:PAL.terraPale);
+          if(stage!==1) tag(side<0?"Hedef bant yok":scar?"186 bp":"294 bp",x,250);
+        }
+        if(stage!==1) tag(scar?"55 °C":"36 °C",middle,355,scar?PAL.sagePale:PAL.mustardPale);
+      }
+    }
     let view;
     function render(ctx,stage,p) {
       window.__molLabels=[];
       delete canvas.dataset.lens;
-      const early=stage>=1 && (stage<6 || stage===6 && p<.36);
-      const molecular=early && !!Mol.renderer();
+      const early=stage>=1 && stage<=5;
+      const title=early?"Yöntem":resultTitle;
+      if(heading.textContent!==title) heading.textContent=title;
+      const molecular=(early || stage===6 && p<.36) && !!Mol.renderer();
       box.classList.toggle("molecular",molecular);
       rows.forEach((row,i)=>row.classList.toggle("current",stage===i+1));
       const height=molecular?680:H;
@@ -5473,7 +5554,8 @@ THE SOFTWARE.
         Mol.article(view,ctx,stage,p);
       } else {
         canvas.dataset.render="paper";
-        draw(ctx,early?9:stage,early?1:stage===6?(p-.36)/.64:p);
+        if(early) drawMethod(ctx,stage);
+        else draw(ctx,stage,stage===6?Math.max(0,(p-.36)/.64):p);
       }
     }
     const runner = Paper.createStepRunner(canvas,render,{

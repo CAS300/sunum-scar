@@ -160,12 +160,46 @@
     }
 
     const box=host.parentElement, rows=host.closest(".slide").querySelectorAll(".s16-steps li");
+    const heading=box.previousElementSibling;
+    const resultTitle=heading.textContent;
+    // Without WebGL keep the method visible until the seedlings actually enter.
+    function drawMethod(ctx,stage) {
+      ctx.clearRect(0,0,W,H);
+      const tag=(text,x,y,fill=PAL.cardstock)=>Paper.drawTag(ctx,x,y,text,{
+        align:"center",fontSize:30,fill,padX:20,padY:10
+      });
+      const middle=W/2;
+      if(stage===3) {
+        tag("RAPD · 294 bp",middle,80,PAL.mustardPale);
+        tag("Klonlama → Dizileme",middle,210);
+        tag("GenBank'ta benzeri yok",middle,340,PAL.sagePale);
+      } else if(stage===4) {
+        for(const side of [1,-1]) {
+          const y=195-80*side;
+          Paper.drawRect(ctx,105,y,642,10,{fill:side>0?PAL.terracotta:PAL.dustyBlue});
+          const x=middle+155*side;
+          tag(side>0?"3′ ← ALAMERI R 5′":"5′ ALAMERI F → 3′",x,y+5+side*40,PAL.sagePale);
+        }
+        tag("SCAR · 186 bp",middle,375);
+      } else {
+        const scar=stage===5;
+        tag(stage===1?"DNA havuzları":scar?"SCAR · ALAMERI F/R":"RAPD · OPC-06",middle,70);
+        for(const side of [-1,1]) {
+          const x=middle+side*165;
+          tag(side>0?"21 ♂":"21 ♀",x,168,side>0?PAL.bluePale:PAL.terraPale);
+          if(stage!==1) tag(side<0?"Hedef bant yok":scar?"186 bp":"294 bp",x,250);
+        }
+        if(stage!==1) tag(scar?"55 °C":"36 °C",middle,355,scar?PAL.sagePale:PAL.mustardPale);
+      }
+    }
     let view;
     function render(ctx,stage,p) {
       window.__molLabels=[];
       delete canvas.dataset.lens;
-      const early=stage>=1 && (stage<6 || stage===6 && p<.36);
-      const molecular=early && !!Mol.renderer();
+      const early=stage>=1 && stage<=5;
+      const title=early?"Yöntem":resultTitle;
+      if(heading.textContent!==title) heading.textContent=title;
+      const molecular=(early || stage===6 && p<.36) && !!Mol.renderer();
       box.classList.toggle("molecular",molecular);
       rows.forEach((row,i)=>row.classList.toggle("current",stage===i+1));
       const height=molecular?680:H;
@@ -176,7 +210,8 @@
         Mol.article(view,ctx,stage,p);
       } else {
         canvas.dataset.render="paper";
-        draw(ctx,early?9:stage,early?1:stage===6?(p-.36)/.64:p);
+        if(early) drawMethod(ctx,stage);
+        else draw(ctx,stage,stage===6?Math.max(0,(p-.36)/.64):p);
       }
     }
     const runner = Paper.createStepRunner(canvas,render,{

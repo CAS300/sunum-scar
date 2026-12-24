@@ -116,7 +116,7 @@ svg [data-step]:not(.is-on),
   align-items: flex-start;
   margin-bottom: 22px;
   flex-shrink: 0;
-  padding-left: 190px; /* Clears ← Sunum Portalı pill */
+  padding-left: 248px; /* Fixed portal, including the narrower 1366px projection. */
 }
 
 .ed-series {
@@ -1357,17 +1357,17 @@ svg [data-step]:not(.is-on),
 
 #counter-box {
   position: fixed;
-  bottom: 12px;
+  bottom: 7px;
   right: 14px;
-  padding: 0.32em 0.72em 0.36em;
+  padding: 0.22em 0.62em;
   background: var(--cream);
   color: var(--ink);
   border: 1.5px solid var(--cream-deep);
   box-shadow: var(--paper-shadow-sm);
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 4px;
+  gap: 0.5em;
   z-index: 22;
 }
 
@@ -1382,7 +1382,7 @@ svg [data-step]:not(.is-on),
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 3px;
 }
 
 #step-dots .dot {

@@ -68,7 +68,7 @@
       ctx.textBaseline = "alphabetic";
       ctx.fillStyle = PAL.sageDk;
       ctx.font = Paper.fSerif(30, 700);
-      ctx.fillText("Ko-dominant Markör", 32, py + 42);
+      ctx.fillText("Ko-dominant · genel örnek", 32, py + 42);
 
       if (stage >= 2) {
         ctx.save();
@@ -186,7 +186,10 @@
         ctx.textAlign = "left";
         ctx.fillStyle = "#8F6112";
         ctx.font = Paper.fSerif(30, 700);
-        ctx.fillText("Dominant Markör", 32, py2 + 42);
+        ctx.fillText("Dominant markör", 32, py2 + 42);
+        Paper.drawTag(ctx, 415, py2 + 32, "ayrı örnek", {
+          align: "center", fill: PAL.mustardPale, fontSize: 24, padX: 12, padY: 5
+        });
 
         ctx.textAlign = "right";
         ctx.fillStyle = PAL.ink;

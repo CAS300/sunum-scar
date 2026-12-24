@@ -149,6 +149,22 @@ def verify_overlap(context):
     print("OK: Tüm slayt ve adımlarda SVG metin–çizgi ve metin–metin kesişmesi 0.")
 
 
+def verify_layout(context):
+    install = (ROOT / "tests" / "check_layout.js").read_text(encoding="utf-8")
+    for width, height in [(1366, 768), (1920, 1080)]:
+        page = context.new_page()
+        page.set_viewport_size({"width": width, "height": height})
+        open_deck(page, DECK.as_uri() + "?static=1")
+        page.evaluate(f"({install})()")
+        issues = []
+        for slide_id, step in route_states(page):
+            issues.extend(f"{width} {slide_id}/{step}: {item}"
+                          for item in page.evaluate("checkLayout()"))
+        page.close()
+        check(not issues, "\n".join(issues))
+        print(f"OK: {width}×{height} portal, sayaç ve mercek kesişmesi 0.")
+
+
 def write_fixture(path):
     """Use the shipping engine with synthetic markup and independent scene counters."""
     slides = []
@@ -258,6 +274,7 @@ def main():
         verify_urls(context)
         verify_portal(context)
         verify_overlap(context)
+        verify_layout(context)
         verify_r2(context)
         verify_rewind(context)
         verify_scenes(page, Path(tmp) / "fixture.html")
