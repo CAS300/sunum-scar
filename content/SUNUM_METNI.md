@@ -28,6 +28,12 @@ Görünüm: Office 2007 varsayılan teması — beyaz zemin, mavi Calibri başl�
 ## S1 — Kapak (asıl tema)
 - **SCAR**
 - Sequence Characterized Amplified Region
+- Sekansı Tanımlanmış Çoğaltılmış Bölge
+- Dizi (sekans): DNA'daki baz sırası
+- Tanımlanmış: dizisi okunmuş, biliniyor
+- Çoğaltılmış: PCR ile kopyalanmış
+- Bölge: genomda tek ve belirli bir yer
+- SCAR'ı 1993'te Paran ve Michelmore tanımladı
 - Alt satır: *RAPD'nin belirsiz bandından güvenilir, tek lokuslu bir markere*
 `[N] 1993 · Paran & Michelmore · marul (P93)`
 

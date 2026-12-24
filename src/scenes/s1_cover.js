@@ -107,14 +107,14 @@
     canvas.height=rect.h;
     const card=host.closest(".slide").querySelector(".s1-card");
     const words=card.querySelectorAll("[data-word]");
-    const fragments=card.querySelectorAll("[data-step]");
+    const fragments=host.closest(".slide").querySelectorAll("[data-step]");
     let model=warm;
     warm=null;
     function draw(ctx,stage,p) {
       ctx.clearRect(0,0,rect.w,rect.h);
       const t=stage ? stage-1+p : 0;
       const slide=ease(t);
-      card.style.transform="translateX("+(-447*slide)+"px) rotate(-0.45deg) scale("+(1-.34*slide)+")";
+      card.style.transform="translate("+(-447*slide)+"px,"+(-130*slide)+"px) rotate(-0.45deg) scale("+(1-.34*slide)+")";
       card.style.setProperty("--cover-tab-size",25+10*slide+"px");
       for (const fragment of fragments) {
         const opacity=clamp01((t-Number(fragment.dataset.step)+1)*3);
@@ -133,7 +133,6 @@
         if (model.paint(ctx,t,p===1 || Paper.isStatic())) return;
       }
       canvas.dataset.render="paper";
-      card.style.transform="";
       drawRibbon(ctx);
     }
     function drawRibbon(ctx) {

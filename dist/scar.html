@@ -443,10 +443,69 @@ svg [data-step]:not(.is-on),
 
 /* Keep the type on the same compositing layer in both directions.
    The cover runner drives the reveal with the camera timeline. */
-.s1-card [data-step] {
+.s1-card [data-step],
+.s1-gloss [data-step] {
   transition: none;
   translate: none;
-  will-change: transform, opacity;
+  will-change: opacity;
+}
+
+/* One layer for the whole list: a layer per row made the card's S1/0 rewind
+   intermittently differ by a few tones. */
+.s1-gloss { will-change: opacity; }
+.s1-gloss [data-step] { will-change: auto; }
+
+.s1-turkish {
+  margin: -10px 0 0;
+  color: var(--ink);
+  font-size: 36px;
+  font-weight: 700;
+}
+
+/* Turkish meaning of each word, revealed together with its highlight. */
+.s1-gloss {
+  position: absolute;
+  z-index: 2;
+  left: 92px;
+  top: 716px;
+  width: 850px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 9px;
+}
+
+.s1-gloss li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 18px 6px 8px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 29px;
+  line-height: 1.25;
+  box-shadow: var(--paper-shadow-sm);
+}
+
+.s1-gloss b {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+}
+
+.s1-gloss .t-s { background: var(--terracotta); color: var(--cardstock); }
+.s1-gloss .t-c { background: var(--mustard); color: var(--ink); }
+.s1-gloss .t-a { background: var(--sage); color: var(--cardstock); }
+.s1-gloss .t-r { background: var(--dusty-blue); color: var(--cardstock); }
+
+.s1-gloss .s1-origin {
+  padding: 8px 18px;
+  background: var(--sage-pale);
+  font-size: 27px;
 }
 
 .s1-tagline {
@@ -1527,8 +1586,16 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
       <span class="s1-tile t-s">S</span><span class="s1-tile t-c">C</span><span class="s1-tile t-a">A</span><span class="s1-tile t-r">R</span>
     </h1>
     <p class="s1-expansion" data-step="1"><span data-word>Sequence</span> <span data-word>Characterized</span> <span data-word>Amplified</span> <span data-word>Region</span></p>
+    <p class="s1-turkish" data-step="1">Sekansı Tanımlanmış Çoğaltılmış Bölge</p>
     <p class="s1-tagline" data-step="4">RAPD'nin belirsiz bandından güvenilir, tek lokuslu bir markere</p>
   </div>
+  <ul class="s1-gloss">
+    <li data-step="1"><b class="t-s">S</b><span><strong>Dizi (sekans):</strong> DNA'daki baz sırası</span></li>
+    <li data-step="2"><b class="t-c">C</b><span><strong>Tanımlanmış:</strong> dizisi okunmuş, biliniyor</span></li>
+    <li data-step="3"><b class="t-a">A</b><span><strong>Çoğaltılmış:</strong> PCR ile kopyalanmış</span></li>
+    <li data-step="4"><b class="t-r">R</b><span><strong>Bölge:</strong> genomda tek ve belirli bir yer</span></li>
+    <li class="s1-origin" data-step="4">SCAR'ı 1993'te Paran ve Michelmore tanımladı</li>
+  </ul>
   <aside class="notes" hidden>
     <p>1993 · Paran &amp; Michelmore · marul (P93)</p>
   </aside>
@@ -1688,7 +1755,7 @@ html[data-static="1"] *, html[data-static="1"] *::before, html[data-static="1"] 
         <li class="is-mustard">Örnekler: istenen özelliği taşıyan / taşımayan (<strong>1 · 2 · 3</strong> kuyucuk)</li>
         <li data-step="1">RAPD-PCR ürünleri jel kuyucuklarına yüklenir</li>
         <li data-step="2">Elektroforezde bantlar büyüklüğe göre yürür</li>
-        <li class="is-terra" data-step="3">Yalnız hedef gruptaki bant <strong class="c-target">terrakota halkayla</strong> seçilir</li>
+        <li class="is-terra" data-step="3">Yalnız hedef gruptaki bant <strong class="c-target">kırmızı halkayla</strong> seçilir</li>
       </ul>
       <p class="bench-quote" data-step="3">"İstenen özellikle ilişkili olduğu düşünülen bant" (H)</p>
       <span data-step="4" hidden></span>
@@ -5729,14 +5796,14 @@ THE SOFTWARE.
     canvas.height=rect.h;
     const card=host.closest(".slide").querySelector(".s1-card");
     const words=card.querySelectorAll("[data-word]");
-    const fragments=card.querySelectorAll("[data-step]");
+    const fragments=host.closest(".slide").querySelectorAll("[data-step]");
     let model=warm;
     warm=null;
     function draw(ctx,stage,p) {
       ctx.clearRect(0,0,rect.w,rect.h);
       const t=stage ? stage-1+p : 0;
       const slide=ease(t);
-      card.style.transform="translateX("+(-447*slide)+"px) rotate(-0.45deg) scale("+(1-.34*slide)+")";
+      card.style.transform="translate("+(-447*slide)+"px,"+(-130*slide)+"px) rotate(-0.45deg) scale("+(1-.34*slide)+")";
       card.style.setProperty("--cover-tab-size",25+10*slide+"px");
       for (const fragment of fragments) {
         const opacity=clamp01((t-Number(fragment.dataset.step)+1)*3);
@@ -5755,7 +5822,6 @@ THE SOFTWARE.
         if (model.paint(ctx,t,p===1 || Paper.isStatic())) return;
       }
       canvas.dataset.render="paper";
-      card.style.transform="";
       drawRibbon(ctx);
     }
     function drawRibbon(ctx) {
