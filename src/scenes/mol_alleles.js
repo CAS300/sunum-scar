@@ -40,7 +40,7 @@
     tag(second?"Ara bölgede boy farkı → iki bant":"Primer bölgesi farkı → var / yok",329,26,
         second?P.sagePale:P.mustardPale,24);
     line(402,54,402,246,P.inkSoft,2);
-    paint(p);
+    paint(p,null,true);
     if(!ctx.__batchGrain) {
       ctx.globalCompositeOperation="source-atop";
       ctx.fillStyle=Paper.getPatterns(ctx).light;

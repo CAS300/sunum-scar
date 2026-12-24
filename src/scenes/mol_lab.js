@@ -10,7 +10,7 @@
     }
   }
   function electrophoresis(v,p,compare) {
-    const u=ramp(p,.16,.82), stain=ramp(p,.78,1);
+    const u=compare?ramp(p,.06,.91):ramp(p,.16,.82), stain=ramp(p,.78,1);
     matrix(v,1);
     if(compare) {
       v.tag("RAPD",204,119,P.mustard);
@@ -25,11 +25,15 @@
     for(let i=0;i<6;i++) {
       const scar=compare && i>=3;
       const row=scar ? 1 : i%3;
-      const n=scar?10:17-row*4;
+      // In the comparison the lowest RAPD fragment must be shorter than SCAR.
+      const n=scar?9:compare && row===2?7:17-row*4;
       const x=(compare ? (scar?414:207) : 328)+
-        (compare ? (scar?(i-4)*77:0) : i<3?-61:61)+Math.sin(p*17+i)*16*(1-u);
-      const y=174+(63+row*111)*u;
-      const piece=v.dna("run"+i,n,x,y,compare?13:21,{},.27*Math.cos(p*23+i)*(1-u));
+        (compare ? (scar?(i-4)*77:0) : i<3?-61:61)+Math.sin(p*17+i)*(compare?6:16)*(1-u);
+      const start=compare?180+row*44:174;
+      const y=start+(scar?404-start:237+row*111-start)*u;
+      const piece=v.dna("run"+i,n,x,y,compare?16:21,{},.27*Math.cos(p*23+i)*(1-u));
+      // Compare the spans between terminal phosphates, preserving helix thickness.
+      if(scar) piece.scale.x*=12/(n-1)*186/294;
       piece.rotation.x=1.2*u;
       if(scar && stain>0) {
         v.after(c=>{
@@ -42,8 +46,10 @@
     }
     if(compare) {
       if(stain>0) {
-        v.line(414-83*stain,369,414+83*stain,369,P.terracotta,12);
-        v.label("Boya",424,369,-6,74,P.terraPale);
+        v.tag("294 bp",207,301,P.mustardPale);
+        v.tag("186 bp",414,351,P.sagePale);
+        v.line(414-83*stain,432,414+83*stain,432,P.terracotta,12);
+        v.label("Boya",424,432,-6,56,P.terraPale);
       }
     } else if(u>.65) {
       v.after(c=>{
@@ -87,9 +93,9 @@
     const enter=ramp(p,.12,.36);
     const first=ramp(p,.35,.62), second=ramp(p,.62,.89);
     for(let i=0;i<4;i++) {
-      const x=293-76*enter+(i%2?1:-1)*84*second;
+      const x=293-76*enter+(i%2?1:-1)*80*second;
       const y=319+(i<2?-1:1)*92*first;
-      const scale=101-36*first-25*second;
+      const scale=101-36*first-30*second;
       const visible=(i<2 || first>0) && (!(i%2) || second>0);
       if(!visible) continue;
       const cell=v.put("cell"+i,Mol.ecoli,x,y,scale,-.31);
@@ -101,11 +107,11 @@
       for(const j of [0,1]) {
         const y=243+j*125;
         v.after(c=>Paper.drawShape(c,g=>{
-          g.beginPath();g.arc(476,y,35,0,Math.PI*2);
+          g.beginPath();g.arc(506,y,35,0,Math.PI*2);
         },{fill:j?P.dustyBlue:P.cardstock,shadow:.5}));
-        v.put("example"+j,()=>Mol.plasmid(j?0:1.2),395,y,16);
-        if(!j) v.line(376,217,414,217,P.mustard,8);
-        v.after(c=>Paper.drawArrow(c,426,y,444,y,P.cream,3));
+        v.put("example"+j,()=>Mol.plasmid(j?0:1.2),422,y,16);
+        if(!j) v.line(403,217,441,217,P.mustard,8);
+        v.after(c=>Paper.drawArrow(c,457,y,471,y,P.cream,3));
       }
       v.tag("lacZ",445,440,P.bluePale);
     }
@@ -121,10 +127,10 @@
     const terminal=u>.94;
     const b=seq[n];
     v.put("incoming"+b+terminal,()=>terminal?Mol.ddNTP(b):Mol.dNTP(b),x+42,159,46,0,79);
-    v.label("DNA polimeraz",x,173,300-x,-84);
+    v.label("DNA polimeraz",x,173,300-x,-99);
     v.tag(terminal?"ddNTP":"dNTP",318,307,P.mustardPale);
     v.tag("5′",137,195);
-    v.tag("3′",441,307);
+    v.label("3′",x,157,-62,-32);
     // Read successive prefixes from one fixed 5′ end. The last plate is
     // already the terminating base, so do not append a second nucleotide.
     for(let j=0;j<4;j++) {

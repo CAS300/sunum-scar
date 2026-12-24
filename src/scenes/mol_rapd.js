@@ -122,7 +122,7 @@
       }
       tag("Bant var / yok → dominant (heterozigot ayrılamaz)",570,752,P.mustardPale);
     }
-    paint(p);
+    paint(p,null,stage>0);
   };
 })();
 

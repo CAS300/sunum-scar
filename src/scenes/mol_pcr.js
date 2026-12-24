@@ -64,7 +64,7 @@
       }
       tag("milyarlarca kopya",281,670,P.sagePale,30);
     }
-    paint(p);
+    paint(p,null,true);
   };
 
   Mol.temperature=(v,ctx,p)=>{

@@ -50,11 +50,16 @@
       line(end,y,end,y+14,P.terraLight);
       tag(text,(x+end)/2,y+47,P.terraPale);
     }
-    function paint(p,lens) {
+    function paint(p,lens,approach=false) {
       ctx.save();
       if(lens==null) {
         ctx.fillStyle=P.charcoal;
         ctx.fillRect(rect.x,rect.y,w,h);
+      }
+      const zoom=approach && p>0 && p<1 ? 1+.04*Math.sin(Math.PI*p)**2 : 1;
+      if(camera.zoom!==zoom) {
+        camera.zoom=zoom;
+        camera.updateProjectionMatrix();
       }
       const settled=p===1 || p===0 || Paper.isStatic();
       Mol.paint(ctx,scene,camera,rect,{lens,resolution:settled?1:.72,shadow:settled});
@@ -65,6 +70,8 @@
       }
       ctx.save();
       ctx.translate(rect.x,rect.y);
+      // Match the camera projection for arrows and tags drawn on the 2D layer.
+      if(zoom!==1) ctx.transform(zoom,0,0,zoom,w*(1-zoom)/2,h*(1-zoom)/2);
       for (const draw of overlay) draw(ctx);
       ctx.restore();
       Mol.labels(ctx,camera,tags);

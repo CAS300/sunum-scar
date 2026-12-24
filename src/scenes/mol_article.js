@@ -61,7 +61,7 @@
         tag(heat?"SCAR · ALAMERI F/R":"RAPD · OPC-06",330,83,heat?P.sagePale:P.mustardPale);
         tag(heat?"55 °C":"36 °C",330,567,heat?P.sagePale:P.mustardPale);
       }
-    } else if(t<3.1) {
+    } else if(t<=3) {
       const insert=ramp(t,2.12,2.4), enter=ramp(t,2.4,2.68), read=ramp(t,2.66,3);
       const size=69-40*enter;
       const x=330-105*enter;
@@ -71,34 +71,46 @@
       if(read>0) {
         for(let i=0;i<4;i++) {
           const a=176+i*102;
-          if(read>i*.2) tag(Mol.motif[i],a+80*(1-read),429,P.cream);
+          if(read>i*.2) tag(Mol.motif[i],a+80*(1-read),463,P.cream);
         }
-        tag("GenBank'ta benzeri yok",330,499,P.cream);
+        tag("GenBank'ta benzeri yok",330,531,P.cream);
       }
     } else {
-      const split=ramp(t,3.1,3.48), dock=ramp(t,3.49,3.92);
+      const split=ramp(t,3.04,3.34), dock=ramp(t,3.32,3.55);
+      const grow=ramp(t,3.55,3.87), product=ramp(t,3.87,4);
       const top=Mol.motif.repeat(6);
       const bottom=Array.from(top,b=>"TGCA"["ACGT".indexOf(b)]).reverse().join("");
-      // Each row uses its own template and paired bases, as on the PCR slide.
-      // Reversing the lower row puts both 3′ ends inside the product.
+      tag("SCAR · ALAMERI F/R",330,83,P.sagePale);
+      // The two templates start in register. Both primers extend toward
+      // decreasing local indices, with the lower template rotated by 180°.
       for(const side of [1,-1]) {
-        const y=326-side*87*split, len=side===1?21:20;
+        const y=326-side*94*split, len=side===1?21:20;
         const end=55, start=end-len;
-        const row=dna("template"+side,60,330,y,25,
-          {seq:side===1?top:bottom,flat:true},side===1?0:Math.PI);
-        row.pose({paired:i=>i>=start && i<end && dock>0,
-          open:(1-dock)*.68,range:[start,end],strength:dock,
-          backbone:(i,b)=>b?P.sage:side===1?P.terracotta:P.dustyBlue});
-        if(dock>.15) {
-          const inner=330+side*(start-29.5)*8.5;
-          const outer=330+side*(end-1-29.5)*8.5;
-          tag("3′",inner,y+side*64);
-          tag("5′",outer,y+side*64);
+        const seq=side===1?top:bottom, angle=side===1?0:Math.PI;
+        const x=i=>330+side*(i-29.5)*8.5;
+        const tip=start-(start-5)*grow;
+        const row=dna("template"+side,60,330,y,25,{seq,flat:true},angle);
+        row.pose({paired:i=>dock===1 && i>=Math.round(tip) && i<end,
+          backbone:(i,b)=>b?(i>=start?P.sage:P.sagePale):side===1?P.terracotta:P.dustyBlue});
+        if(dock>0 && dock<1) {
+          put("primer"+side,()=>Mol.primer(len,P.sage,
+            Array.from(seq.slice(start,end),b=>"TGCA"["ACGT".indexOf(b)]).reverse().join("")),
+            x((start+end-1)/2),y+side*56*(1-dock),25*ramp(t,3.32,3.4),angle+Math.PI);
+        }
+        if(dock>0) {
           tag(side===1?"ALAMERI R":"ALAMERI F",330+side*123,y-side*73,P.sagePale);
-          after(c=>Paper.drawArrow(c,inner-side*8,y+side*25,inner-side*65,y+side*25,P.sagePale,5));
+        }
+        if(dock===1) {
+          const inner=x(tip), level=y+side*62;
+          tag("3′",inner,level);
+          tag("5′",x(end-1),level);
+          after(c=>Paper.drawArrow(c,inner+side*98,level,inner+side*34,level,P.sagePale,5));
         }
       }
-      bracket(122,511,538,"186 bp");
+      if(product>0) {
+        dna("product",50,330,326,11*product,{seq:top.slice(5,55)});
+        bracket(330-208*product,525,330+208*product,"186 bp");
+      }
     }
     paint(p,iris);
   };

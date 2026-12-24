@@ -3066,11 +3066,16 @@ THE SOFTWARE.
       line(end,y,end,y+14,P.terraLight);
       tag(text,(x+end)/2,y+47,P.terraPale);
     }
-    function paint(p,lens) {
+    function paint(p,lens,approach=false) {
       ctx.save();
       if(lens==null) {
         ctx.fillStyle=P.charcoal;
         ctx.fillRect(rect.x,rect.y,w,h);
+      }
+      const zoom=approach && p>0 && p<1 ? 1+.04*Math.sin(Math.PI*p)**2 : 1;
+      if(camera.zoom!==zoom) {
+        camera.zoom=zoom;
+        camera.updateProjectionMatrix();
       }
       const settled=p===1 || p===0 || Paper.isStatic();
       Mol.paint(ctx,scene,camera,rect,{lens,resolution:settled?1:.72,shadow:settled});
@@ -3081,6 +3086,8 @@ THE SOFTWARE.
       }
       ctx.save();
       ctx.translate(rect.x,rect.y);
+      // Match the camera projection for arrows and tags drawn on the 2D layer.
+      if(zoom!==1) ctx.transform(zoom,0,0,zoom,w*(1-zoom)/2,h*(1-zoom)/2);
       for (const draw of overlay) draw(ctx);
       ctx.restore();
       Mol.labels(ctx,camera,tags);
@@ -3351,18 +3358,20 @@ THE SOFTWARE.
       }
 
       // Cut-paper scalpel gliding across band
-      const scX = origX - 24 + cutT * 238;
-      const scY = origY - 10 - Math.sin(cutT * Math.PI) * 18;
-      ctx.save();
-      ctx.globalAlpha = moveT > 0.4 ? 0.35 : 1;
-      ctx.translate(scX, scY);
-      ctx.rotate(-0.55);
-      Paper.drawShape(ctx, c => {
-        c.beginPath();
-        c.moveTo(0, 0); c.lineTo(62, -16); c.lineTo(62, 6); c.closePath();
-      }, { fill: PAL.bluePale, shadow: 0.7, stroke: PAL.blueDk, strokeWidth: 1.5 });
-      Paper.drawRect(ctx, 60, -14, 148, 22, { fill: PAL.terracotta, shadow: 0.8, seed: 620 });
-      ctx.restore();
+      if (st !== 3) {
+        const scX = origX - 24 + cutT * 238;
+        const scY = origY - 10 - Math.sin(cutT * Math.PI) * 18;
+        ctx.save();
+        ctx.globalAlpha = moveT > 0.4 ? 0.35 : 1;
+        ctx.translate(scX, scY);
+        ctx.rotate(-0.55);
+        Paper.drawShape(ctx, c => {
+          c.beginPath();
+          c.moveTo(0, 0); c.lineTo(62, -16); c.lineTo(62, 6); c.closePath();
+        }, { fill: PAL.bluePale, shadow: 0.7, stroke: PAL.blueDk, strokeWidth: 1.5 });
+        Paper.drawRect(ctx, 60, -14, 148, 22, { fill: PAL.terracotta, shadow: 0.8, seed: 620 });
+        ctx.restore();
+      }
 
       // Right: Cut-paper Eppendorf microcentrifuge tube
       const tx = st===3 ? 994 : 834, ty = 148;
@@ -3392,15 +3401,17 @@ THE SOFTWARE.
       ctx.restore();
 
       // Dotted trajectory arc
-      ctx.save();
-      ctx.strokeStyle = PAL.terracotta;
-      ctx.lineWidth = 3.5;
-      ctx.setLineDash([9, 8]);
-      ctx.beginPath();
-      ctx.moveTo(origX + 190, origY - 24);
-      ctx.quadraticCurveTo(590, 52, tx, ty - 16);
-      ctx.stroke();
-      ctx.restore();
+      if (st !== 3) {
+        ctx.save();
+        ctx.strokeStyle = PAL.terracotta;
+        ctx.lineWidth = 3.5;
+        ctx.setLineDash([9, 8]);
+        ctx.beginPath();
+        ctx.moveTo(origX + 190, origY - 24);
+        ctx.quadraticCurveTo(590, 52, tx, ty - 16);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Excised gel slice moving into tube
       const sx0 = origX + 100, sy0 = origY + 12;
@@ -4278,7 +4289,7 @@ THE SOFTWARE.
     tag(second?"Ara bölgede boy farkı → iki bant":"Primer bölgesi farkı → var / yok",329,26,
         second?P.sagePale:P.mustardPale,24);
     line(402,54,402,246,P.inkSoft,2);
-    paint(p);
+    paint(p,null,true);
     if(!ctx.__batchGrain) {
       ctx.globalCompositeOperation="source-atop";
       ctx.fillStyle=Paper.getPatterns(ctx).light;
@@ -4353,7 +4364,7 @@ THE SOFTWARE.
         tag(heat?"SCAR · ALAMERI F/R":"RAPD · OPC-06",330,83,heat?P.sagePale:P.mustardPale);
         tag(heat?"55 °C":"36 °C",330,567,heat?P.sagePale:P.mustardPale);
       }
-    } else if(t<3.1) {
+    } else if(t<=3) {
       const insert=ramp(t,2.12,2.4), enter=ramp(t,2.4,2.68), read=ramp(t,2.66,3);
       const size=69-40*enter;
       const x=330-105*enter;
@@ -4363,34 +4374,46 @@ THE SOFTWARE.
       if(read>0) {
         for(let i=0;i<4;i++) {
           const a=176+i*102;
-          if(read>i*.2) tag(Mol.motif[i],a+80*(1-read),429,P.cream);
+          if(read>i*.2) tag(Mol.motif[i],a+80*(1-read),463,P.cream);
         }
-        tag("GenBank'ta benzeri yok",330,499,P.cream);
+        tag("GenBank'ta benzeri yok",330,531,P.cream);
       }
     } else {
-      const split=ramp(t,3.1,3.48), dock=ramp(t,3.49,3.92);
+      const split=ramp(t,3.04,3.34), dock=ramp(t,3.32,3.55);
+      const grow=ramp(t,3.55,3.87), product=ramp(t,3.87,4);
       const top=Mol.motif.repeat(6);
       const bottom=Array.from(top,b=>"TGCA"["ACGT".indexOf(b)]).reverse().join("");
-      // Each row uses its own template and paired bases, as on the PCR slide.
-      // Reversing the lower row puts both 3′ ends inside the product.
+      tag("SCAR · ALAMERI F/R",330,83,P.sagePale);
+      // The two templates start in register. Both primers extend toward
+      // decreasing local indices, with the lower template rotated by 180°.
       for(const side of [1,-1]) {
-        const y=326-side*87*split, len=side===1?21:20;
+        const y=326-side*94*split, len=side===1?21:20;
         const end=55, start=end-len;
-        const row=dna("template"+side,60,330,y,25,
-          {seq:side===1?top:bottom,flat:true},side===1?0:Math.PI);
-        row.pose({paired:i=>i>=start && i<end && dock>0,
-          open:(1-dock)*.68,range:[start,end],strength:dock,
-          backbone:(i,b)=>b?P.sage:side===1?P.terracotta:P.dustyBlue});
-        if(dock>.15) {
-          const inner=330+side*(start-29.5)*8.5;
-          const outer=330+side*(end-1-29.5)*8.5;
-          tag("3′",inner,y+side*64);
-          tag("5′",outer,y+side*64);
+        const seq=side===1?top:bottom, angle=side===1?0:Math.PI;
+        const x=i=>330+side*(i-29.5)*8.5;
+        const tip=start-(start-5)*grow;
+        const row=dna("template"+side,60,330,y,25,{seq,flat:true},angle);
+        row.pose({paired:i=>dock===1 && i>=Math.round(tip) && i<end,
+          backbone:(i,b)=>b?(i>=start?P.sage:P.sagePale):side===1?P.terracotta:P.dustyBlue});
+        if(dock>0 && dock<1) {
+          put("primer"+side,()=>Mol.primer(len,P.sage,
+            Array.from(seq.slice(start,end),b=>"TGCA"["ACGT".indexOf(b)]).reverse().join("")),
+            x((start+end-1)/2),y+side*56*(1-dock),25*ramp(t,3.32,3.4),angle+Math.PI);
+        }
+        if(dock>0) {
           tag(side===1?"ALAMERI R":"ALAMERI F",330+side*123,y-side*73,P.sagePale);
-          after(c=>Paper.drawArrow(c,inner-side*8,y+side*25,inner-side*65,y+side*25,P.sagePale,5));
+        }
+        if(dock===1) {
+          const inner=x(tip), level=y+side*62;
+          tag("3′",inner,level);
+          tag("5′",x(end-1),level);
+          after(c=>Paper.drawArrow(c,inner+side*98,level,inner+side*34,level,P.sagePale,5));
         }
       }
-      bracket(122,511,538,"186 bp");
+      if(product>0) {
+        dna("product",50,330,326,11*product,{seq:top.slice(5,55)});
+        bracket(330-208*product,525,330+208*product,"186 bp");
+      }
     }
     paint(p,iris);
   };
@@ -4410,7 +4433,7 @@ THE SOFTWARE.
     }
   }
   function electrophoresis(v,p,compare) {
-    const u=ramp(p,.16,.82), stain=ramp(p,.78,1);
+    const u=compare?ramp(p,.06,.91):ramp(p,.16,.82), stain=ramp(p,.78,1);
     matrix(v,1);
     if(compare) {
       v.tag("RAPD",204,119,P.mustard);
@@ -4425,11 +4448,15 @@ THE SOFTWARE.
     for(let i=0;i<6;i++) {
       const scar=compare && i>=3;
       const row=scar ? 1 : i%3;
-      const n=scar?10:17-row*4;
+      // In the comparison the lowest RAPD fragment must be shorter than SCAR.
+      const n=scar?9:compare && row===2?7:17-row*4;
       const x=(compare ? (scar?414:207) : 328)+
-        (compare ? (scar?(i-4)*77:0) : i<3?-61:61)+Math.sin(p*17+i)*16*(1-u);
-      const y=174+(63+row*111)*u;
-      const piece=v.dna("run"+i,n,x,y,compare?13:21,{},.27*Math.cos(p*23+i)*(1-u));
+        (compare ? (scar?(i-4)*77:0) : i<3?-61:61)+Math.sin(p*17+i)*(compare?6:16)*(1-u);
+      const start=compare?180+row*44:174;
+      const y=start+(scar?404-start:237+row*111-start)*u;
+      const piece=v.dna("run"+i,n,x,y,compare?16:21,{},.27*Math.cos(p*23+i)*(1-u));
+      // Compare the spans between terminal phosphates, preserving helix thickness.
+      if(scar) piece.scale.x*=12/(n-1)*186/294;
       piece.rotation.x=1.2*u;
       if(scar && stain>0) {
         v.after(c=>{
@@ -4442,8 +4469,10 @@ THE SOFTWARE.
     }
     if(compare) {
       if(stain>0) {
-        v.line(414-83*stain,369,414+83*stain,369,P.terracotta,12);
-        v.label("Boya",424,369,-6,74,P.terraPale);
+        v.tag("294 bp",207,301,P.mustardPale);
+        v.tag("186 bp",414,351,P.sagePale);
+        v.line(414-83*stain,432,414+83*stain,432,P.terracotta,12);
+        v.label("Boya",424,432,-6,56,P.terraPale);
       }
     } else if(u>.65) {
       v.after(c=>{
@@ -4487,9 +4516,9 @@ THE SOFTWARE.
     const enter=ramp(p,.12,.36);
     const first=ramp(p,.35,.62), second=ramp(p,.62,.89);
     for(let i=0;i<4;i++) {
-      const x=293-76*enter+(i%2?1:-1)*84*second;
+      const x=293-76*enter+(i%2?1:-1)*80*second;
       const y=319+(i<2?-1:1)*92*first;
-      const scale=101-36*first-25*second;
+      const scale=101-36*first-30*second;
       const visible=(i<2 || first>0) && (!(i%2) || second>0);
       if(!visible) continue;
       const cell=v.put("cell"+i,Mol.ecoli,x,y,scale,-.31);
@@ -4501,11 +4530,11 @@ THE SOFTWARE.
       for(const j of [0,1]) {
         const y=243+j*125;
         v.after(c=>Paper.drawShape(c,g=>{
-          g.beginPath();g.arc(476,y,35,0,Math.PI*2);
+          g.beginPath();g.arc(506,y,35,0,Math.PI*2);
         },{fill:j?P.dustyBlue:P.cardstock,shadow:.5}));
-        v.put("example"+j,()=>Mol.plasmid(j?0:1.2),395,y,16);
-        if(!j) v.line(376,217,414,217,P.mustard,8);
-        v.after(c=>Paper.drawArrow(c,426,y,444,y,P.cream,3));
+        v.put("example"+j,()=>Mol.plasmid(j?0:1.2),422,y,16);
+        if(!j) v.line(403,217,441,217,P.mustard,8);
+        v.after(c=>Paper.drawArrow(c,457,y,471,y,P.cream,3));
       }
       v.tag("lacZ",445,440,P.bluePale);
     }
@@ -4521,10 +4550,10 @@ THE SOFTWARE.
     const terminal=u>.94;
     const b=seq[n];
     v.put("incoming"+b+terminal,()=>terminal?Mol.ddNTP(b):Mol.dNTP(b),x+42,159,46,0,79);
-    v.label("DNA polimeraz",x,173,300-x,-84);
+    v.label("DNA polimeraz",x,173,300-x,-99);
     v.tag(terminal?"ddNTP":"dNTP",318,307,P.mustardPale);
     v.tag("5′",137,195);
-    v.tag("3′",441,307);
+    v.label("3′",x,157,-62,-32);
     // Read successive prefixes from one fixed 5′ end. The last plate is
     // already the terminating base, so do not append a second nucleotide.
     for(let j=0;j<4;j++) {
@@ -4634,7 +4663,7 @@ THE SOFTWARE.
       }
       tag("milyarlarca kopya",281,670,P.sagePale,30);
     }
-    paint(p);
+    paint(p,null,true);
   };
 
   Mol.temperature=(v,ctx,p)=>{
@@ -4785,7 +4814,7 @@ THE SOFTWARE.
       }
       tag("Bant var / yok → dominant (heterozigot ayrılamaz)",570,752,P.mustardPale);
     }
-    paint(p);
+    paint(p,null,stage>0);
   };
 })();
 

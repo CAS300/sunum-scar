@@ -251,18 +251,20 @@
       }
 
       // Cut-paper scalpel gliding across band
-      const scX = origX - 24 + cutT * 238;
-      const scY = origY - 10 - Math.sin(cutT * Math.PI) * 18;
-      ctx.save();
-      ctx.globalAlpha = moveT > 0.4 ? 0.35 : 1;
-      ctx.translate(scX, scY);
-      ctx.rotate(-0.55);
-      Paper.drawShape(ctx, c => {
-        c.beginPath();
-        c.moveTo(0, 0); c.lineTo(62, -16); c.lineTo(62, 6); c.closePath();
-      }, { fill: PAL.bluePale, shadow: 0.7, stroke: PAL.blueDk, strokeWidth: 1.5 });
-      Paper.drawRect(ctx, 60, -14, 148, 22, { fill: PAL.terracotta, shadow: 0.8, seed: 620 });
-      ctx.restore();
+      if (st !== 3) {
+        const scX = origX - 24 + cutT * 238;
+        const scY = origY - 10 - Math.sin(cutT * Math.PI) * 18;
+        ctx.save();
+        ctx.globalAlpha = moveT > 0.4 ? 0.35 : 1;
+        ctx.translate(scX, scY);
+        ctx.rotate(-0.55);
+        Paper.drawShape(ctx, c => {
+          c.beginPath();
+          c.moveTo(0, 0); c.lineTo(62, -16); c.lineTo(62, 6); c.closePath();
+        }, { fill: PAL.bluePale, shadow: 0.7, stroke: PAL.blueDk, strokeWidth: 1.5 });
+        Paper.drawRect(ctx, 60, -14, 148, 22, { fill: PAL.terracotta, shadow: 0.8, seed: 620 });
+        ctx.restore();
+      }
 
       // Right: Cut-paper Eppendorf microcentrifuge tube
       const tx = st===3 ? 994 : 834, ty = 148;
@@ -292,15 +294,17 @@
       ctx.restore();
 
       // Dotted trajectory arc
-      ctx.save();
-      ctx.strokeStyle = PAL.terracotta;
-      ctx.lineWidth = 3.5;
-      ctx.setLineDash([9, 8]);
-      ctx.beginPath();
-      ctx.moveTo(origX + 190, origY - 24);
-      ctx.quadraticCurveTo(590, 52, tx, ty - 16);
-      ctx.stroke();
-      ctx.restore();
+      if (st !== 3) {
+        ctx.save();
+        ctx.strokeStyle = PAL.terracotta;
+        ctx.lineWidth = 3.5;
+        ctx.setLineDash([9, 8]);
+        ctx.beginPath();
+        ctx.moveTo(origX + 190, origY - 24);
+        ctx.quadraticCurveTo(590, 52, tx, ty - 16);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Excised gel slice moving into tube
       const sx0 = origX + 100, sy0 = origY + 12;
